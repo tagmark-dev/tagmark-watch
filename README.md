@@ -116,7 +116,7 @@ Currently tracked in `targets.json`:
 
 ## Deploying `watch.tagmark.dev` (GitHub Actions + GitHub Pages)
 
-The included workflow [`.github/workflows/watch.yml`](.github/workflows/watch.yml) runs every 6 hours on `macos-15`, downloads new releases, commits updated metadata snapshots/diffs under `data/`, and deploys `site/` to GitHub Pages.
+The included workflow [`.github/workflows/watch.yml`](.github/workflows/watch.yml) runs every 6 hours: a fast `ubuntu-latest` check job polls upstream feeds first and only spins up `macos-latest` when a new release is detected (so unchanged runs deploy in seconds), then commits updated metadata snapshots/diffs under `data/` and deploys `site/` to GitHub Pages.
 
 1. **Create a GitHub repository** (e.g. `tagmark-dev/tagmark-watch`) and push this directory.
 2. **Enable GitHub Pages:**

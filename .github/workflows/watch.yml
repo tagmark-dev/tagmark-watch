@@ -25,8 +25,53 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      has_updates: ${{ steps.dryrun.outputs.has_updates }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
+      - name: Build tagmark-watch
+        run: go build -o ./tagmark-watch ./cmd/tagmark-watch
+
+      - name: Check upstream release feeds
+        id: dryrun
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ARGS="--targets targets.json --data data --dry-run"
+          if [ -n "${{ github.event.inputs.target }}" ]; then
+            ARGS="$ARGS --target ${{ github.event.inputs.target }}"
+          fi
+          OUTPUT=$(./tagmark-watch sync $ARGS)
+          echo "$OUTPUT"
+          if [ "${{ github.event.inputs.force }}" = "true" ] || echo "$OUTPUT" | grep -q "(NEW)"; then
+            echo "has_updates=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_updates=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build static site (no new releases)
+        if: steps.dryrun.outputs.has_updates == 'false'
+        run: ./tagmark-watch build-site --targets targets.json --data data --out site
+
+      - name: Upload static site artifact (no new releases)
+        if: steps.dryrun.outputs.has_updates == 'false'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
   sync:
-    runs-on: macos-15
+    needs: check
+    if: needs.check.outputs.has_updates == 'true'
+    runs-on: macos-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -68,7 +113,8 @@ jobs:
           path: site
 
   deploy:
-    needs: sync
+    needs: [check, sync]
+    if: always() && needs.check.result == 'success' && (needs.sync.result == 'success' || needs.sync.result == 'skipped')
     runs-on: ubuntu-latest
     environment:
       name: github-pages
