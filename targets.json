@@ -1,0 +1,88 @@
+{
+  "site_title": "Tagmark Watch",
+  "site_url": "https://watch.tagmark.dev",
+  "site_description": "Automated binary, entitlement, endpoint, and telemetry diff tracker for AI desktop apps & CLIs.",
+  "targets": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "vendor": "Anthropic",
+      "category": "cli",
+      "homepage": "https://claude.ai/code",
+      "source": {
+        "type": "npm",
+        "package": "@anthropic-ai/claude-code"
+      }
+    },
+    {
+      "id": "codex-cli",
+      "name": "Codex CLI",
+      "vendor": "OpenAI",
+      "category": "cli",
+      "homepage": "https://github.com/openai/codex",
+      "source": {
+        "type": "github_release",
+        "repo": "openai/codex",
+        "asset_pattern": "codex-aarch64-apple-darwin\\.tar\\.gz$",
+        "fallback_npm": "@openai/codex"
+      }
+    },
+    {
+      "id": "claude-desktop",
+      "name": "Claude Desktop",
+      "vendor": "Anthropic",
+      "category": "desktop",
+      "homepage": "https://claude.ai/download",
+      "source": {
+        "type": "squirrel_json",
+        "url": "https://downloads.claude.ai/releases/darwin/universal/RELEASES.json"
+      }
+    },
+    {
+      "id": "chatgpt-desktop",
+      "name": "ChatGPT / Codex Desktop",
+      "vendor": "OpenAI",
+      "category": "desktop",
+      "homepage": "https://chatgpt.com/download",
+      "source": {
+        "type": "sparkle_appcast",
+        "url": "https://persistent.oaistatic.com/codex-app-prod/appcast.xml"
+      }
+    },
+    {
+      "id": "opencode-desktop",
+      "name": "OpenCode Desktop",
+      "vendor": "Anomaly",
+      "category": "desktop",
+      "homepage": "https://opencode.ai/download",
+      "source": {
+        "type": "github_release",
+        "repo": "anomalyco/opencode",
+        "asset_pattern": "opencode-desktop-mac-arm64\\.(dmg|zip)$"
+      }
+    },
+    {
+      "id": "t3-code",
+      "name": "T3 Code",
+      "vendor": "T3 Tools",
+      "category": "desktop",
+      "homepage": "https://github.com/pingdotgg/t3code",
+      "source": {
+        "type": "github_release",
+        "repo": "pingdotgg/t3code",
+        "asset_pattern": "arm64\\.dmg$"
+      }
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "vendor": "Anysphere",
+      "category": "desktop",
+      "homepage": "https://cursor.com",
+      "source": {
+        "type": "json_api",
+        "url": "https://www.cursor.com/api/download?platform=darwin-arm64&releaseTrack=stable"
+      }
+    }
+  ]
+}

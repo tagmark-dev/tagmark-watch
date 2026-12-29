@@ -1,0 +1,37 @@
+{
+  "target": "Claude Code",
+  "from_version": "2.1.357",
+  "to_version": "2.1.358",
+  "generated_at": "2026-12-29T22:14:18.245257Z",
+  "risk_level": "info",
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "findings": null,
+  "modified_files": [
+    {
+      "path": "Contents/Info.plist",
+      "kind": "other",
+      "old_size": 2305,
+      "new_size": 2305,
+      "old_entropy": 5.057,
+      "new_entropy": 5.056,
+      "old_sha256": "e46bfe48b68e7903dd5389605b1ca7dd978074c051254d90e2fe048774870356",
+      "new_sha256": "53f3ee8760af0725766171a5845186677124e675b746fd9bfc4d33ea24e03bbd"
+    },
+    {
+      "path": "Contents/MacOS/claude",
+      "kind": "macho",
+      "old_size": 339726896,
+      "new_size": 339743312,
+      "old_entropy": 6.891,
+      "new_entropy": 6.891,
+      "old_sha256": "4c40d6fb7cbac09dd86f1eeacf57c87f658b4a59d55a9c0c99fd9a43c5303a30",
+      "new_sha256": "3d2258f595959d3fc8034b80c91dde095774637dbaddc791b21f5013c35e1763"
+    }
+  ]
+}

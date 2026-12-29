@@ -1,0 +1,1108 @@
+{
+  "target": "ChatGPT / Codex Desktop",
+  "from_version": "26.1218.42203",
+  "to_version": "26.1218.102019",
+  "generated_at": "2026-12-29T22:14:18.248362Z",
+  "risk_level": "info",
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "findings": null,
+  "modified_files": [
+    {
+      "path": "Contents/Frameworks/Sparkle.framework/Versions/B/Autoupdate",
+      "kind": "macho",
+      "old_size": 709808,
+      "new_size": 709808,
+      "old_entropy": 5.997,
+      "new_entropy": 5.997,
+      "old_sha256": "82c0b1719039c1dc6d755356917e23afee7fa4a80b92c4fdf02c9c170ad82cf4",
+      "new_sha256": "ab5bf1d496dbaddfe6b4addfd3d7a9d6d68b5db95ea44f4076045a108f33d3fc"
+    },
+    {
+      "path": "Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle",
+      "kind": "macho",
+      "old_size": 976080,
+      "new_size": 976080,
+      "old_entropy": 6.184,
+      "new_entropy": 6.184,
+      "old_sha256": "e492f322233e751ebc8904565f548e19102c7a8332748156db940ebc0687febf",
+      "new_sha256": "360bb68e6d973f3031f12c30e015ba5fb647aefe3ce28f259b96cc080e4f5759"
+    },
+    {
+      "path": "Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app/Contents/MacOS/Updater",
+      "kind": "macho",
+      "old_size": 289520,
+      "new_size": 289520,
+      "old_entropy": 5.159,
+      "new_entropy": 5.158,
+      "old_sha256": "6746aae6b941ede4a34842541eb72996bea0613ef3bf08910f5d2606b68b7319",
+      "new_sha256": "7773f80d67820e570eac079c352161661cc7c1ba6c89b43f6b5fb7c97c3bfee9"
+    },
+    {
+      "path": "Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices/Downloader.xpc/Contents/MacOS/Downloader",
+      "kind": "macho",
+      "old_size": 188208,
+      "new_size": 188208,
+      "old_entropy": 4.095,
+      "new_entropy": 4.095,
+      "old_sha256": "aadf05cfaed5fa0321c5275dbe0d88b725fb9233e881538bdf87073dab92d3b0",
+      "new_sha256": "3477a8e146574805cce6e8c5f257fa0c44080cca72cffe7260e8aa73de7a93d1"
+    },
+    {
+      "path": "Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices/Installer.xpc/Contents/MacOS/Installer",
+      "kind": "macho",
+      "old_size": 223328,
+      "new_size": 223328,
+      "old_entropy": 4.461,
+      "new_entropy": 4.461,
+      "old_sha256": "3352cc287cdb6d91f0919a65c522ecdf5b1f331550ad76a036899506067c641a",
+      "new_sha256": "da8fbb814d75ddcdf6dd98468006464cf16cf14bbafed9d09ecee807ca1773d5"
+    },
+    {
+      "path": "Contents/Info.plist",
+      "kind": "other",
+      "old_size": 21248,
+      "new_size": 21249,
+      "old_entropy": 4.893,
+      "new_entropy": 4.893,
+      "old_sha256": "3ce525d322013e734d2ec4754f8dddcb654e8d05022b3999f0de1b8ec59fd1ed",
+      "new_sha256": "6f41a9899a5de009b1891eb3ad96678fffaad558d9efa62cc1b1f8609de9cf2b"
+    },
+    {
+      "path": "Contents/MacOS/ChatGPT",
+      "kind": "macho",
+      "old_size": 52592,
+      "new_size": 52592,
+      "old_entropy": 2.549,
+      "new_entropy": 2.55,
+      "old_sha256": "9d14234bf91a531739c3b79691b329d9004d2e2aafa8161ab1a6b55fec801707",
+      "new_sha256": "aa966b9a351ecb6aecfa31ae6dc4c54c1dff5829ea7f1435d143368594dcce57"
+    },
+    {
+      "path": "Contents/PlugIns/CodexDockTilePlugin.docktileplugin/Contents/MacOS/CodexDockTilePlugin",
+      "kind": "macho",
+      "old_size": 98880,
+      "new_size": 98880,
+      "old_entropy": 4.191,
+      "new_entropy": 4.192,
+      "old_sha256": "a8acc77e30563221f002ef8247f0dc57bbc9e8cbfc5f370fe10928e5a553e042",
+      "new_sha256": "785bf665afb40ca229b45132462a39a142ab32bee310a821cb734f0be48e8c5f"
+    },
+    {
+      "path": "Contents/Resources/Skydive.app/Contents/Frameworks/LiveKitWebRTC.framework/Versions/A/LiveKitWebRTC",
+      "kind": "macho",
+      "old_size": 12366912,
+      "new_size": 12366912,
+      "old_entropy": 7.03,
+      "new_entropy": 7.03,
+      "old_sha256": "8acb2777395f3cb2129ed1bd162ffb274a050281a0744db0bcbed8bf041896ab",
+      "new_sha256": "dc19eff1b8562c0341d90ee6f4e3699f79b3343c8867ed20aab3b74374ed8abc"
+    },
+    {
+      "path": "Contents/Resources/Skydive.app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1414,
+      "new_size": 1414,
+      "old_entropy": 5.225,
+      "new_entropy": 5.225,
+      "old_sha256": "0cbf3bda78a27524a62d4d6fd51a605da6d70fd45b531752ac577fbb21a16ced",
+      "new_sha256": "2107ae30ae0dee8cc803352b43db21c0d7519b9ea00af27cadc4fc4511713f22"
+    },
+    {
+      "path": "Contents/Resources/Skydive.app/Contents/MacOS/Skydive",
+      "kind": "macho",
+      "old_size": 18157856,
+      "new_size": 18258016,
+      "old_entropy": 6.654,
+      "new_entropy": 6.656,
+      "old_sha256": "6304c1cb303711ab6c3aa5f5cc2753b3dbe404c291750c4c3bbb234f29742f04",
+      "new_sha256": "e0212b54f26ce32745234735853a6da2a00bc130f72f1af5e2bb54f359f4314b"
+    },
+    {
+      "path": "Contents/Resources/Skydive.app/Contents/SharedSupport/SkydiveHelper.app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 526,
+      "new_size": 526,
+      "old_entropy": 5.243,
+      "new_entropy": 5.243,
+      "old_sha256": "bdcd2f8fac68cb713d18876c70cf588601e22de59bd058a17c60aa61a94dae33",
+      "new_sha256": "166dfda7b4d83d6dd26ddaadbe2635dc35baa4eb2919164488ac34c2d62f7d17"
+    },
+    {
+      "path": "Contents/Resources/Skydive.app/Contents/SharedSupport/SkydiveHelper.app/Contents/MacOS/SkydiveHelper",
+      "kind": "macho",
+      "old_size": 253104,
+      "new_size": 253104,
+      "old_entropy": 5.99,
+      "new_entropy": 5.99,
+      "old_sha256": "16cff30e297e7c74415ce93aff5db371afa86a0e24094f381d10e9a6808f9275",
+      "new_sha256": "a121a3f09e6c7b4d21d83d7d5a2f8b2170ef3447e9048f4da90992a704a645cc"
+    },
+    {
+      "path": "Contents/Resources/Spot.app/Contents/Frameworks/OpenAIXPlat.framework/Versions/A/OpenAIXPlat",
+      "kind": "macho",
+      "old_size": 24087184,
+      "new_size": 24087184,
+      "old_entropy": 6.988,
+      "new_entropy": 6.988,
+      "old_sha256": "19aae1db0005e4a75e30e0c1514b3cca225fcfa272e75ef9ecbda2e23ee1a9b3",
+      "new_sha256": "85f34e607a748bf4e3de8d0e418d8ea147202c2babe4a22f450c54b41c96ea62"
+    },
+    {
+      "path": "Contents/Resources/Spot.app/Contents/Frameworks/Sentry.framework/Versions/A/Sentry",
+      "kind": "macho",
+      "old_size": 32832,
+      "new_size": 32832,
+      "old_entropy": 3.045,
+      "new_entropy": 3.045,
+      "old_sha256": "a80b3a83a2da58e65245a63ab63b66f647c34d213068f819046e69bd4b240831",
+      "new_sha256": "1abb59675c5c25bad233d94bb701cb993bfda525fbf4cb4ac47a8509981f7c28"
+    },
+    {
+      "path": "Contents/Resources/Spot.app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 2003,
+      "new_size": 2003,
+      "old_entropy": 5.197,
+      "new_entropy": 5.198,
+      "old_sha256": "652f9ed6af547a123a98d50bac78389cd96d3552e439679154e6d19f9db1c4ae",
+      "new_sha256": "f89050a68e131626d1ba63a4ad8619181b6d7a65c8bbf68b4d07b260d12294be"
+    },
+    {
+      "path": "Contents/Resources/Spot.app/Contents/MacOS/ChatGPT Dot",
+      "kind": "macho",
+      "old_size": 28075200,
+      "new_size": 28075200,
+      "old_entropy": 6.622,
+      "new_entropy": 6.622,
+      "old_sha256": "1e105651a26c097377f0c7b534211e7efc95ba9703c76bb5241f5774bfaeda11",
+      "new_sha256": "e8f3c0ad5b1e64a2e1abdab9837489840bd88c4d64e7f7596def4debee4a10ae"
+    },
+    {
+      "path": "Contents/Resources/Spot.app/Contents/Resources/HighlightSwift_HighlightSwift.bundle/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1278,
+      "new_size": 1278,
+      "old_entropy": 5.215,
+      "new_entropy": 5.217,
+      "old_sha256": "38c1058161e3242adb1279369554e790e4754218751d63a90f2998ad8e7c5910",
+      "new_sha256": "0e3f3de44b68fb7e0da68e011c8b49a869fe6a280ec29ddb09b76071cc014725"
+    },
+    {
+      "path": "Contents/Resources/Spot.app/Contents/Resources/Package_Core.bundle/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1244,
+      "new_size": 1244,
+      "old_entropy": 5.188,
+      "new_entropy": 5.189,
+      "old_sha256": "7459cd9762892d3ea5153dde3db3b02c072cde72fd04833ee487c6bbb20c0ee9",
+      "new_sha256": "74a55f8f72f794c30eacf4d461d5c1d8fb4adfc230ba46f8391b2c6d077ca868"
+    },
+    {
+      "path": "Contents/Resources/Spot.app/Contents/Resources/Package_MainDotTranscript.bundle/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1270,
+      "new_size": 1270,
+      "old_entropy": 5.189,
+      "new_entropy": 5.19,
+      "old_sha256": "ece6c97fd5043237ba01c055608d7a8f7fce05cca711c26be12053e0f4d9afdc",
+      "new_sha256": "93edea6b2e8a41c2190f2ddcfc21c1c27f9bc54682d81499ca0adf687ffc1ed3"
+    },
+    {
+      "path": "Contents/Resources/Spot.app/Contents/Resources/Package_SkyPermissions.bundle/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1264,
+      "new_size": 1264,
+      "old_entropy": 5.183,
+      "new_entropy": 5.184,
+      "old_sha256": "8f8887efc4e55f1054c561b99bb660019f34d8aa2faca260aea44e8b4b2d080b",
+      "new_sha256": "c3a5c2f3c73b68ba1bcf371016ff42bb9ab120a14889279f9a08b63721e4b2a4"
+    },
+    {
+      "path": "Contents/Resources/Spot.app/Contents/Resources/Package_SlimCore.bundle/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1252,
+      "new_size": 1252,
+      "old_entropy": 5.191,
+      "new_entropy": 5.192,
+      "old_sha256": "49c430d94b0d36195b857ffc6856354d32727e4f1a9cce1754910ba83972d89d",
+      "new_sha256": "d86e33b09a48618969eaec080f21935ae1f0b9a45c3479225b9851813243becd"
+    },
+    {
+      "path": "Contents/Resources/Spot.app/Contents/Resources/ShortcutRecorder_ShortcutRecorder.bundle/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1286,
+      "new_size": 1286,
+      "old_entropy": 5.194,
+      "new_entropy": 5.196,
+      "old_sha256": "37864258906ef68778f0fdedec1f05a0bc2365d5eda79d1e6ca13b66a1d1f9a3",
+      "new_sha256": "431f5f11a0baee46aef650a01c0ce9d844212de13142c376ac7f3cd44db80d68"
+    },
+    {
+      "path": "Contents/Resources/Spot.app/Contents/Resources/SwiftProtobuf_SwiftProtobuf.bundle/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1276,
+      "new_size": 1276,
+      "old_entropy": 5.224,
+      "new_entropy": 5.226,
+      "old_sha256": "66d3f100fb0790cf43474ce3b54ce705dd106b043ff4c2d0e9c56afa7ef9428a",
+      "new_sha256": "59505d49c57dd7796b47d1ed1b9579a1dc76999a2d458239bc451af312519f96"
+    },
+    {
+      "path": "Contents/Resources/Spot.app/Contents/Resources/swift-multipart-formdata_MultipartFormData.bundle/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1305,
+      "new_size": 1305,
+      "old_entropy": 5.209,
+      "new_entropy": 5.211,
+      "old_sha256": "fae6aca7f0bccf0de368352bb50c490af791c0c40d0b0f9da12e14c92045d00f",
+      "new_sha256": "c1185447ca7c3c640a4c708cbe3e8523af1d8ab7b52bcf9e25a1ded48062db94"
+    },
+    {
+      "path": "Contents/Resources/app.asar",
+      "kind": "asar",
+      "old_size": 29406247,
+      "new_size": 29407003,
+      "old_entropy": 6.133,
+      "new_entropy": 6.133,
+      "old_sha256": "570cb30a72896ff474fc12611ad51dbea549ceeed23e26ccd1a69ce8877bd067",
+      "new_sha256": "ae9f7458936080367bfb1f6f1f371cf8651557f06545f0c1fd0e5c03086eb5f9"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@worklouder/device-kit-oai/node_modules/@worklouder/wl-device-kit/dist/native/darwin/permissions.node",
+      "kind": "node_addon",
+      "old_size": 136656,
+      "new_size": 136656,
+      "old_entropy": 2.665,
+      "new_entropy": 2.665,
+      "old_sha256": "6ad6960292fa544b2d0e1a7dc21128e0fcdea1c8c5b468839543787d360ba0be",
+      "new_sha256": "ea8f22507cea06d0f45a6e4ae14a150d169dddfe62f051790fbe92970ee4d34c"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@worklouder/device-kit-oai/node_modules/@worklouder/wl-device-kit/node_modules/node-hid/prebuilds/HID-darwin-arm64/node-napi-v4.node",
+      "kind": "node_addon",
+      "old_size": 239584,
+      "new_size": 239584,
+      "old_entropy": 5.582,
+      "new_entropy": 5.582,
+      "old_sha256": "1004ff6a9d124c164fb2b7f5618b87c1f14a126de2d4bf54aa4aa0c76b5af249",
+      "new_sha256": "89572fd90c1e6ec12b6c48637c059b2324173f71fe6d08674e2aa30a8dc5c10f"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@worklouder/device-kit-oai/node_modules/@worklouder/wl-device-kit/node_modules/serialport/node_modules/@serialport/bindings-cpp/prebuilds/darwin-x64+arm64/node.napi.node",
+      "kind": "node_addon",
+      "old_size": 323648,
+      "new_size": 323648,
+      "old_entropy": 5.152,
+      "new_entropy": 5.152,
+      "old_sha256": "9087d58c4fd7f4cb240ebce7ae67f9b19fe1b76712918fb842d14b81609a4384",
+      "new_sha256": "e4da2f606756bcbfca7fff2a5cd654ba62ae007542f6d7b444800fc63940d8df"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node",
+      "kind": "node_addon",
+      "old_size": 1880064,
+      "new_size": 1880064,
+      "old_entropy": 6.608,
+      "new_entropy": 6.608,
+      "old_sha256": "69b492f687868c1cb6c6950a969b02c743dea2d643f2eeacd1b7533737348201",
+      "new_sha256": "dcaf5fc1401c15669fe55e8faab058fee3ce851b2583623c4a93595ff5dcc161"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/node-pty/build/Release/pty.node",
+      "kind": "node_addon",
+      "old_size": 101344,
+      "new_size": 101344,
+      "old_entropy": 3.987,
+      "new_entropy": 3.987,
+      "old_sha256": "fafbc124965dba7bb67454196e6250ef0c5d1f64e081c23bfa3eafd6146a403a",
+      "new_sha256": "423e6c65831091e67bc246a67c6e75bf72de0cf3020f09ebbc3debc3b6b8dc72"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/node-pty/build/Release/spawn-helper",
+      "kind": "macho",
+      "old_size": 68448,
+      "new_size": 68448,
+      "old_entropy": 1.99,
+      "new_entropy": 1.989,
+      "old_sha256": "f3dfe64c0ed0394c94c7cce3de9c744b7393970b86b374c95c7e78cabf524101",
+      "new_sha256": "8482ca02d4134b747d2dbf16c9cbea0af23e48f608e72631287c6e27f348ae34"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/objc-js/prebuilds/darwin-arm64/node.napi.armv8.node",
+      "kind": "node_addon",
+      "old_size": 641040,
+      "new_size": 641040,
+      "old_entropy": 6.383,
+      "new_entropy": 6.383,
+      "old_sha256": "b194ef0baa64d4ff524fcd31bb2318982f08aaa272c40d5f66a08e5c63495e61",
+      "new_sha256": "4ee3fe0929e0bd1bcd1d0efb617007af49f5cff26649a4d533130db6f1ec4508"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+      "kind": "macho",
+      "old_size": 302921152,
+      "new_size": 302755088,
+      "old_entropy": 6.85,
+      "new_entropy": 6.849,
+      "old_sha256": "c68f403062f1cba98f8ea05f9162a318b3adc9097001ebf02ed71a58e5c42b36",
+      "new_sha256": "f1216cc853fff4bb8a82febef6aa2b6f5569741df1d35fd69c778127b9e1e268"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/bin/codex-code-mode-host",
+      "kind": "macho",
+      "old_size": 59711008,
+      "new_size": 59711792,
+      "old_entropy": 6.806,
+      "new_entropy": 6.805,
+      "old_sha256": "c75693bb6190622fb137b70b47623e66185d5c2f613d6599ddc15fc15288fc4c",
+      "new_sha256": "69a71ba527d74a50c4a45791875390c202e589dd2c713ea7d1c8205087a6b933"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-path/rg",
+      "kind": "macho",
+      "old_size": 3849760,
+      "new_size": 3849760,
+      "old_entropy": 6.704,
+      "new_entropy": 6.704,
+      "old_sha256": "6acd81ac17daa8afa01729c9a5486f4d220c48afe0ea0eb15e20d8429e7d1b68",
+      "new_sha256": "027fc00c87e24e3182523b321ce8a236939192c5b78426264cd2350c88cc6f62"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/bin/codex-voice-host",
+      "kind": "macho",
+      "old_size": 10375344,
+      "new_size": 10375264,
+      "old_entropy": 6.878,
+      "new_entropy": 6.878,
+      "old_sha256": "c5be6d5765158b83f616dba6b438fa5c5a33b22e17974554423bc7726f5ec291",
+      "new_sha256": "2f5c76e36b3d8ebfc52a15df462ebfee2f9ca22e8186e012961e5dee7a3c9285"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/lib/libffi.8.dylib",
+      "kind": "dylib",
+      "old_size": 136768,
+      "new_size": 136768,
+      "old_entropy": 3.195,
+      "new_entropy": 3.195,
+      "old_sha256": "315c37b5a04380311da4274a21123779a987e05ac4c8b22c79fdec1ff7af621d",
+      "new_sha256": "357da90ae523be15b830b4d8c9cd1888c55f3fb250e51c7d12b3882bf9a96e0f"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/lib/libgio-2.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 1903344,
+      "new_size": 1903344,
+      "old_entropy": 6.449,
+      "new_entropy": 6.449,
+      "old_sha256": "a764186649b24f489829f775c533125ef759dc875c14c05d8935350539aa8a91",
+      "new_sha256": "3d94f0a1910c8eece575d810e9532c586172f57b70753b4fe8d3cea1380216d3"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/lib/libglib-2.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 1354064,
+      "new_size": 1354064,
+      "old_entropy": 6.232,
+      "new_entropy": 6.232,
+      "old_sha256": "2278b7366151f1276941ca87d0860854a4f0041f4a80ae651789ad932548c45c",
+      "new_sha256": "9b9ad2409e6ee54ad71c09ff7d072349114f1ed22e1b20a77b0483936a4dbad2"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/lib/libgmodule-2.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 68720,
+      "new_size": 68720,
+      "old_entropy": 2.554,
+      "new_entropy": 2.555,
+      "old_sha256": "64e145862c37ed2071f55e615293c16ff40e1cac1840e0783125b073d8a1d493",
+      "new_sha256": "621424fe761b77f3c1828854289e1c8cb53d9e1461ce7eac843939b91b65cc8d"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/lib/libgobject-2.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 417008,
+      "new_size": 417008,
+      "old_entropy": 6.125,
+      "new_entropy": 6.125,
+      "old_sha256": "84ac4ce26395cdffaa1e388db251897e3499f468b8e7d74b50a2cb9c02388877",
+      "new_sha256": "f55d30d0f4ea6755bb083a3f9e7737f467f9cc7cdaac0264f3c693c1e3239697"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/lib/libgstapp-1.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 151984,
+      "new_size": 151984,
+      "old_entropy": 4.671,
+      "new_entropy": 4.671,
+      "old_sha256": "fe3f411f920707ff88e3da44f2f997f8d1116ec92bda4be0e2e413bd425c84a5",
+      "new_sha256": "5c6722d32f98d25728e20e18257df2532dd7f6aeb0cf801a1ef0fded12ae46c8"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/lib/libgstaudio-1.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 560384,
+      "new_size": 560384,
+      "old_entropy": 6.496,
+      "new_entropy": 6.497,
+      "old_sha256": "4576deb816fbc6aa3ea9be917eec2b3300914ba9a3f6b179beb9d7ab74df63e4",
+      "new_sha256": "9579c12e957b7230ac597a0ca337e0752026d5e43d205621df7fafbcc7d88864"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/lib/libgstbase-1.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 520256,
+      "new_size": 520256,
+      "old_entropy": 6.503,
+      "new_entropy": 6.503,
+      "old_sha256": "658039182d1a36f49709317711a9420eda1d3a20f940ac1a2da936ddbb35ec7b",
+      "new_sha256": "8f8d4001b5d6e220209fcf7abefa8a879b7bf543a197325dd5a85b662f35817b"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/lib/libgstnet-1.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 115920,
+      "new_size": 115920,
+      "old_entropy": 4.396,
+      "new_entropy": 4.395,
+      "old_sha256": "43df744f69d9cf86a51db632a92ae1df0b9a9131452206fdf23b64c51eb66678",
+      "new_sha256": "b19f3bd88a5864035f6e443610097b0c10e3b21f98aa788c195307a848aa758d"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/lib/libgstpbutils-1.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 323568,
+      "new_size": 323568,
+      "old_entropy": 5.866,
+      "new_entropy": 5.866,
+      "old_sha256": "998e34fb70a1f6cef13d27d164a7938e0aed4b8753ab07b017d227e2f7e6b628",
+      "new_sha256": "0d20a780e360702ccf478427867b1eec352e0b3aee0151406ab8aa05d5686ba8"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/lib/libgstreamer-1.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 1357856,
+      "new_size": 1357856,
+      "old_entropy": 6.482,
+      "new_entropy": 6.482,
+      "old_sha256": "454cc6606247910fc9093acab4b689da3bcc5fc1b400dac278c2af0a43453ce4",
+      "new_sha256": "177d21484c4a64beff4e42dd99518230d90f2c63dbcc21a202b8ee36f32657d1"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/lib/libgstrtp-1.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 222192,
+      "new_size": 222192,
+      "old_entropy": 5.342,
+      "new_entropy": 5.342,
+      "old_sha256": "c4e9155ea5ac9b1725bb59c8cf6f675ef416a89e3178c434cb47a3f55a3c005d",
+      "new_sha256": "0298012cd75fb836cf8d87ad9eec9a53a83d563e95255cc80efda68ac39740d5"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/lib/libgsttag-1.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 283280,
+      "new_size": 283280,
+      "old_entropy": 5.829,
+      "new_entropy": 5.829,
+      "old_sha256": "d9ca43f808bbefcbd9e0cbd9145cdc73799613ca9311dc8f363478b357bfa68c",
+      "new_sha256": "0b79485ea6884086b90683e67f53f4bf91ec87d43561365b1569d7d16619247b"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/lib/libgstvideo-1.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 948944,
+      "new_size": 948944,
+      "old_entropy": 6.599,
+      "new_entropy": 6.599,
+      "old_sha256": "052bb5516817b303e7580c24a5c22b47d2c85ba8914d7ae9553cdcc39fb9827c",
+      "new_sha256": "37aed54fbc121002f1b2caf672b030e060bda2eb4509eae82bd811bb19103410"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/lib/libintl.8.dylib",
+      "kind": "dylib",
+      "old_size": 50080,
+      "new_size": 50080,
+      "old_entropy": 2.34,
+      "new_entropy": 2.341,
+      "old_sha256": "9b8cb3a3fc3ad40057999700ebb1e33ca5221e9f8551eb02e9fe9edb2c9e8a41",
+      "new_sha256": "ba798da38f23b8d448b77324ccdc058e735e33ba987f18626ef9ea81c12035af"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/lib/libopus.0.dylib",
+      "kind": "dylib",
+      "old_size": 520480,
+      "new_size": 520480,
+      "old_entropy": 6.805,
+      "new_entropy": 6.805,
+      "old_sha256": "63d518134de236438937da479611689d9586fe7b7f849ece8616b19cf403d2ed",
+      "new_sha256": "ad6499350625fac00ebd6f3c0214a0747aaae427625d530cfd43e7d35b79108a"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/lib/libpcre2-8.0.dylib",
+      "kind": "dylib",
+      "old_size": 456832,
+      "new_size": 456832,
+      "old_entropy": 6.009,
+      "new_entropy": 6.009,
+      "old_sha256": "b549622b6a592aea472f5ae67c77a74eb4d6a95e144643fd09845f14e653d6cd",
+      "new_sha256": "f3ce6c1ad1168c487efcf5b63267e54c29479fc1a82b29a379a2c5fe7b07b23a"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/lib/libz.1.dylib",
+      "kind": "dylib",
+      "old_size": 139712,
+      "new_size": 139712,
+      "old_entropy": 5.093,
+      "new_entropy": 5.093,
+      "old_sha256": "745bd3cbc9850bfc63c524693bd121b5fb0a1034509dc2802f52b3bc81906bec",
+      "new_sha256": "32fec55c1fb561596ab680d9382cb3a81e92be756c438637fb6ef61353c8ef05"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/plugins/libgstapp.dylib",
+      "kind": "dylib",
+      "old_size": 49872,
+      "new_size": 49872,
+      "old_entropy": 2.353,
+      "new_entropy": 2.353,
+      "old_sha256": "7661da0f49aa6c338c8a0b95e4bb48e1d09c7cd2b86b9ab56a9f4d37f0578ba0",
+      "new_sha256": "b1a8e516077e2719a0b72303f7a9c968403e8cf88414ea39b2dbf13f101a2940"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/plugins/libgstaudioconvert.dylib",
+      "kind": "dylib",
+      "old_size": 93344,
+      "new_size": 93344,
+      "old_entropy": 3.389,
+      "new_entropy": 3.388,
+      "old_sha256": "919f9d471db7a1dd021171ad4053d4f0f96120871b40dd086e3c3713187718b5",
+      "new_sha256": "e9273cd6af96113d128610c642bf4bda6687de221ee7155e2f02dbce3181a3d4"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/plugins/libgstaudioresample.dylib",
+      "kind": "dylib",
+      "old_size": 91696,
+      "new_size": 91696,
+      "old_entropy": 3.266,
+      "new_entropy": 3.265,
+      "old_sha256": "66b4bc05e87ee974727d43cb277fac0da181a865a5cc5293c017ba45a1feba89",
+      "new_sha256": "2a2301c2b5e34f22c3cfb41525f466f85168c737c91becd1d51456c87435bccf"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/plugins/libgstcoreelements.dylib",
+      "kind": "dylib",
+      "old_size": 458832,
+      "new_size": 458832,
+      "old_entropy": 6.181,
+      "new_entropy": 6.181,
+      "old_sha256": "39b1ba01ca601217b5a1c56ab3ee82f0bb799b40e746c2895678c966a0b1e592",
+      "new_sha256": "6a6ea1b9d9920006f06075c3042b6eef64e53881bc41775f55d3f3123d30eeec"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/plugins/libgstopus.dylib",
+      "kind": "dylib",
+      "old_size": 131120,
+      "new_size": 131120,
+      "old_entropy": 3.902,
+      "new_entropy": 3.901,
+      "old_sha256": "e304a0fa9ead7a35a063bd45bab56c3b87bbe413cf181d0a0a09ae37c4b3b4ee",
+      "new_sha256": "2c8b5d5d0ce5688e5fb715b305a0bd9d42c601d83bd470241ccaf1ee546906d9"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/plugins/libgstrtp.dylib",
+      "kind": "dylib",
+      "old_size": 674960,
+      "new_size": 674960,
+      "old_entropy": 6.401,
+      "new_entropy": 6.401,
+      "old_sha256": "3bda0c14fe67c9547dc0cd346bc254e88948f8da189d1f8deba8412fcf16532e",
+      "new_sha256": "15ecbd0479fdc84ee60d6e382b931a7ba7b71a75a55edc1d1c6b1d09a13b1337"
+    },
+    {
+      "path": "Contents/Resources/codex-cli/codex-resources/voice/plugins/libgstrtpmanager.dylib",
+      "kind": "dylib",
+      "old_size": 538400,
+      "new_size": 538400,
+      "old_entropy": 6.35,
+      "new_entropy": 6.35,
+      "old_sha256": "130257484442802b3953a1c38cfad88424989eee97ba8b9fc9b61e9529696a4d",
+      "new_sha256": "4bc59f89623955b3e69aa01f6703264f17f52fe59f1ddebd75a07770da730c91"
+    },
+    {
+      "path": "Contents/Resources/cua_node/bin/node",
+      "kind": "macho",
+      "old_size": 116549200,
+      "new_size": 116549200,
+      "old_entropy": 6.763,
+      "new_entropy": 6.763,
+      "old_sha256": "1cd30b16ed56533ff3bddc261ba8ba0957d4fe82cdfdfc05b02cb5f3e16fd083",
+      "new_sha256": "0f200ec1414e3598e977628298aec8bc4a1ab6f44b53cdb626d5cee42f0c976d"
+    },
+    {
+      "path": "Contents/Resources/cua_node/bin/node_repl",
+      "kind": "macho",
+      "old_size": 22638592,
+      "new_size": 22638592,
+      "old_entropy": 6.953,
+      "new_entropy": 6.953,
+      "old_sha256": "c2dbc8659987a2e80a1a56fc29d7f32ddce3f7288e8e2c399104412cf27c7d1c",
+      "new_sha256": "291a4adcfe2469440eec4b6aa0f9af16dfadc927fd05f4d3025c4544fc02ae19"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@img/sharp-darwin-arm64/lib/sharp-darwin-arm64-0.35.6.node",
+      "kind": "node_addon",
+      "old_size": 296384,
+      "new_size": 296384,
+      "old_entropy": 5.85,
+      "new_entropy": 5.85,
+      "old_sha256": "51ba24ce363b175a231f4d50a2a60f2592211fb0a3e0aaec2c02630a75d3f6d0",
+      "new_sha256": "3e9f0b5248e043f5aeb0aa7b600a363ad907594598e994ae090d2ef03497b5d0"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@img/sharp-libvips-darwin-arm64/lib/libvips-cpp.8.18.8.dylib",
+      "kind": "dylib",
+      "old_size": 18397824,
+      "new_size": 18397824,
+      "old_entropy": 6.788,
+      "new_entropy": 6.788,
+      "old_sha256": "1a550e5d9e11d53de2d8e619faa7b97f3d0283664b402fd7a32fec223b2f9f1d",
+      "new_sha256": "e57bcc690215183e540f88e2c1e04ae234cb743285cd46fc1eb56268d108cc43"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 2474,
+      "new_size": 2474,
+      "old_entropy": 5.249,
+      "new_entropy": 5.25,
+      "old_sha256": "e16ffdb817f8c36cfb97f512276202d7af3373a8104d0298c7b4162bae1da2fa",
+      "new_sha256": "c3071080a81759481b3b8962f86e169196d9c4317076cd7b9175615d724410e8"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/MacOS/SkyComputerUseService",
+      "kind": "macho",
+      "old_size": 19491136,
+      "new_size": 19491136,
+      "old_entropy": 6.653,
+      "new_entropy": 6.652,
+      "old_sha256": "4e44ac0355c780c7230db7c25b11f97f4eaa78a201ac110e5018312352657d66",
+      "new_sha256": "8ebda1a5d7ca136ce65099e5061243b5c4178e31387f78c32780c1d1b03116ef"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/Resources/Package_Appshot.bundle/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1250,
+      "new_size": 1250,
+      "old_entropy": 5.201,
+      "new_entropy": 5.202,
+      "old_sha256": "b8a28dbdcb3123a11db9d49c29592a2c1a1eeaf094f1e762e14a3aa8dcb251d3",
+      "new_sha256": "e1b2be787a77c7526f6411f97ee122ed10ff2e40560ff645eb23c38df7b539a9"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/Resources/Package_ComputerUse.bundle/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1258,
+      "new_size": 1258,
+      "old_entropy": 5.194,
+      "new_entropy": 5.195,
+      "old_sha256": "9c8773615275fa9ee541635717b9779b51da4785f13935746b114869bb030189",
+      "new_sha256": "9796760e6512e6f010048884434a6f78c6a048403e502a3c36f3ddcf104e17f2"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/Resources/Package_SkyPermissions.bundle/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1264,
+      "new_size": 1264,
+      "old_entropy": 5.183,
+      "new_entropy": 5.184,
+      "old_sha256": "cac7474895bdfe9e32db8d9f9a6aef6780c9ce1ff162acb5f83576f7b5735353",
+      "new_sha256": "2cda6fc796624a11277e82f48a512a7d90b1b57c7c3ac90b7bd0fdb790691687"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/Resources/Package_SlimCore.bundle/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1252,
+      "new_size": 1252,
+      "old_entropy": 5.191,
+      "new_entropy": 5.192,
+      "old_sha256": "602143ba4ece3bf0b46f006a8f9857fcb827dd9e2ab71140ab710161882436ea",
+      "new_sha256": "ec09505b1d94efb7cb8a3449f89ecec5b52846e89fe36f58640c6d2baa58d4f1"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/Resources/SwiftProtobuf_SwiftProtobuf.bundle/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1276,
+      "new_size": 1276,
+      "old_entropy": 5.224,
+      "new_entropy": 5.226,
+      "old_sha256": "66d3f100fb0790cf43474ce3b54ce705dd106b043ff4c2d0e9c56afa7ef9428a",
+      "new_sha256": "59505d49c57dd7796b47d1ed1b9579a1dc76999a2d458239bc451af312519f96"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/SharedSupport/CUALockScreenGuardian.app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1615,
+      "new_size": 1615,
+      "old_entropy": 5.227,
+      "new_entropy": 5.228,
+      "old_sha256": "53800b6f7a49b7efa9f956854fa79396e270257fd47a77619f126c529a32cd34",
+      "new_sha256": "f0d1a6fec6cae853e759c1c27c3b137da03fb06e8696c67495425011c62182f2"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/SharedSupport/CUALockScreenGuardian.app/Contents/MacOS/CUALockScreenGuardian",
+      "kind": "macho",
+      "old_size": 19220800,
+      "new_size": 19220800,
+      "old_entropy": 6.652,
+      "new_entropy": 6.652,
+      "old_sha256": "af29bb9fbd216d840336c79c4d2a1181888a38debca50a9e89e99533262adf9f",
+      "new_sha256": "f31b7f15043b3a35df6f770641663601014e7424c84ce1b9e7c53c8879597a29"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/SharedSupport/CUALockScreenGuardian.app/Contents/Resources/Package_Appshot.bundle/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1250,
+      "new_size": 1250,
+      "old_entropy": 5.201,
+      "new_entropy": 5.202,
+      "old_sha256": "b8a28dbdcb3123a11db9d49c29592a2c1a1eeaf094f1e762e14a3aa8dcb251d3",
+      "new_sha256": "e1b2be787a77c7526f6411f97ee122ed10ff2e40560ff645eb23c38df7b539a9"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/SharedSupport/CUALockScreenGuardian.app/Contents/Resources/Package_ComputerUse.bundle/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1258,
+      "new_size": 1258,
+      "old_entropy": 5.194,
+      "new_entropy": 5.195,
+      "old_sha256": "9c8773615275fa9ee541635717b9779b51da4785f13935746b114869bb030189",
+      "new_sha256": "9796760e6512e6f010048884434a6f78c6a048403e502a3c36f3ddcf104e17f2"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/SharedSupport/CUALockScreenGuardian.app/Contents/Resources/Package_SkyPermissions.bundle/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1264,
+      "new_size": 1264,
+      "old_entropy": 5.183,
+      "new_entropy": 5.184,
+      "old_sha256": "cac7474895bdfe9e32db8d9f9a6aef6780c9ce1ff162acb5f83576f7b5735353",
+      "new_sha256": "2cda6fc796624a11277e82f48a512a7d90b1b57c7c3ac90b7bd0fdb790691687"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/SharedSupport/CUALockScreenGuardian.app/Contents/Resources/Package_SlimCore.bundle/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1252,
+      "new_size": 1252,
+      "old_entropy": 5.191,
+      "new_entropy": 5.192,
+      "old_sha256": "602143ba4ece3bf0b46f006a8f9857fcb827dd9e2ab71140ab710161882436ea",
+      "new_sha256": "ec09505b1d94efb7cb8a3449f89ecec5b52846e89fe36f58640c6d2baa58d4f1"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/SharedSupport/CUALockScreenGuardian.app/Contents/Resources/SwiftProtobuf_SwiftProtobuf.bundle/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1276,
+      "new_size": 1276,
+      "old_entropy": 5.224,
+      "new_entropy": 5.226,
+      "old_sha256": "66d3f100fb0790cf43474ce3b54ce705dd106b043ff4c2d0e9c56afa7ef9428a",
+      "new_sha256": "59505d49c57dd7796b47d1ed1b9579a1dc76999a2d458239bc451af312519f96"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1667,
+      "new_size": 1667,
+      "old_entropy": 5.218,
+      "new_entropy": 5.219,
+      "old_sha256": "93b1897e4ff8308c41847d4fc06d852da12a8155943c61227d65128614d722dc",
+      "new_sha256": "439acc27d8aa19bbff8ab304eaf9585979e080dcd8e924100824363466014335"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/SharedSupport/Codex Computer Use Installer.app/Contents/MacOS/Codex Computer Use Installer",
+      "kind": "macho",
+      "old_size": 90480,
+      "new_size": 90480,
+      "old_entropy": 3.339,
+      "new_entropy": 3.34,
+      "old_sha256": "e6cbed0d438dbf2f858ec7fa521771ef0225e2a6d9202a86bc93282a981738c0",
+      "new_sha256": "5ddbabef03f40e768f69c40f74e8004064eddf3a78d62b82c4d432202f073197"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPlugin.bundle/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1553,
+      "new_size": 1553,
+      "old_entropy": 5.234,
+      "new_entropy": 5.235,
+      "old_sha256": "b02525e13cbc5b7d533a7aca679eb103117e5aed7f9eb3d0c05681989f3f4437",
+      "new_sha256": "1a93eba3a1a940ec0313cbf96f9f1ccab9a42d80b3bace5d292d625d0f487e3e"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPlugin.bundle/Contents/MacOS/CodexComputerUseAuthorizationPlugin",
+      "kind": "macho",
+      "old_size": 68272,
+      "new_size": 68272,
+      "old_entropy": 2.596,
+      "new_entropy": 2.595,
+      "old_sha256": "64c95812a308fa16ff74b6455310c7b85ce959513fedcad50d2b8763c82bb9bc",
+      "new_sha256": "c1f343542bbea457a21a485b61c53abc07a1af1f79f60e2aaf11f89d24b415dc"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPluginInstallerTool",
+      "kind": "macho",
+      "old_size": 110064,
+      "new_size": 110064,
+      "old_entropy": 4.288,
+      "new_entropy": 4.288,
+      "old_sha256": "e27757d30e01a4d43a4747982871acbd9a542f2a072b106900af7c0faad9d321",
+      "new_sha256": "b7d3cebcad22a3787eae97e7676c65485e3015fc929d496f34666da0220ff21a"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1492,
+      "new_size": 1492,
+      "old_entropy": 5.22,
+      "new_entropy": 5.221,
+      "old_sha256": "d027d92d086eb2700e9269f31bcbec59cbf9de551209f819210a75c595360d13",
+      "new_sha256": "6d25a8d030b2ba78202f65ccabe87d97940af016daabe3d8aad92079ab7d8b8b"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient",
+      "kind": "macho",
+      "old_size": 9254576,
+      "new_size": 9254576,
+      "old_entropy": 6.62,
+      "new_entropy": 6.621,
+      "old_sha256": "44a559554fc5236a9a6a6c8f8a6ad05b52a5894a07c356f17410292f43c4962f",
+      "new_sha256": "dd10fcaa0788a741c24b0333ffdeb06764c44a77b2bce61b64314552231d5dd1"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/sky/Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/Resources/SwiftProtobuf_SwiftProtobuf.bundle/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1276,
+      "new_size": 1276,
+      "old_entropy": 5.224,
+      "new_entropy": 5.226,
+      "old_sha256": "66d3f100fb0790cf43474ce3b54ce705dd106b043ff4c2d0e9c56afa7ef9428a",
+      "new_sha256": "59505d49c57dd7796b47d1ed1b9579a1dc76999a2d458239bc451af312519f96"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/classic-level/prebuilds/darwin-x64+arm64/classic-level.node",
+      "kind": "node_addon",
+      "old_size": 764016,
+      "new_size": 764016,
+      "old_entropy": 6.334,
+      "new_entropy": 6.334,
+      "old_sha256": "302cd16e64b6f528cfb8af71289e71d4e50171fc02a9018d6a246145d46f3b6c",
+      "new_sha256": "9b57484bf501977dede05f5372c33054d7b79810a2b17f94acbe0e9984920622"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/fsevents/fsevents.node",
+      "kind": "node_addon",
+      "old_size": 197696,
+      "new_size": 197696,
+      "old_entropy": 3.18,
+      "new_entropy": 3.179,
+      "old_sha256": "caf041b64da94c994a04af6fbfdf2291c54f82a73a918972069f24e29d4399c2",
+      "new_sha256": "9b8a1e2753c1324356e4e0358386b259a246ca1c66b4597da4353d7a99e48744"
+    },
+    {
+      "path": "Contents/Resources/native/airpods-mute.node",
+      "kind": "node_addon",
+      "old_size": 113376,
+      "new_size": 113376,
+      "old_entropy": 4.142,
+      "new_entropy": 4.141,
+      "old_sha256": "a2a88149a3a1a357eb43ed5fe49c6d05d5666940c0b93c8908b6dc280507071b",
+      "new_sha256": "81fc6c1cc2be5041efd9a27a1a7b8da7c5c7a0e30c015a801b737bc9d5b553f8"
+    },
+    {
+      "path": "Contents/Resources/native/bare-modifier-monitor",
+      "kind": "macho",
+      "old_size": 285968,
+      "new_size": 285968,
+      "old_entropy": 5.735,
+      "new_entropy": 5.735,
+      "old_sha256": "15e66b3d9ca2f626676afe1bb270d18e0f9f4be05f9ede1b98ffae2f18be969d",
+      "new_sha256": "c48958a08d2b9e9989bde03464ff7c82365b51d1cf549831b4d8b14298c3f209"
+    },
+    {
+      "path": "Contents/Resources/native/browser-use-peer-authorization.node",
+      "kind": "node_addon",
+      "old_size": 106288,
+      "new_size": 106288,
+      "old_entropy": 4.007,
+      "new_entropy": 4.007,
+      "old_sha256": "8c9f66165586c6bfb7786a6f4fa0cd0b3ebde83ea59b88e372f54408c20bd142",
+      "new_sha256": "6d97b8479c21d6a037ee433919da11d0285ef0748366bbbbe2fe2d57ff59334c"
+    },
+    {
+      "path": "Contents/Resources/native/dictation-ducking",
+      "kind": "macho",
+      "old_size": 70720,
+      "new_size": 70720,
+      "old_entropy": 2.713,
+      "new_entropy": 2.712,
+      "old_sha256": "b5c2782bdc99a509e755ca94d1f994ea97b09c46dc0133bfafb3c6c39a7d9c01",
+      "new_sha256": "bd5fa83d8072b891e2a4f8c304480ba7acf68001b759256e38aa640d24b362ff"
+    },
+    {
+      "path": "Contents/Resources/native/hid-topology-watcher.node",
+      "kind": "node_addon",
+      "old_size": 132496,
+      "new_size": 132496,
+      "old_entropy": 4.21,
+      "new_entropy": 4.21,
+      "old_sha256": "0257c7cfc478701db04e7a2d66be69fc9e396888c5f3abdb05b980a6687fb656",
+      "new_sha256": "0d904e28a183b9831d27185043b0a3b6964890f56cbeb6c950c98aa1348c2624"
+    },
+    {
+      "path": "Contents/Resources/native/input-monitoring-permission.node",
+      "kind": "node_addon",
+      "old_size": 77552,
+      "new_size": 77552,
+      "old_entropy": 3.173,
+      "new_entropy": 3.174,
+      "old_sha256": "cdf527ca687807c7527ca2d7625033649bef17f8f0bc11ce2d29bd373e65f4a6",
+      "new_sha256": "7ba782b5a0381234791a8656b3d81562cba0b6fd188053003c6972af0bcda010"
+    },
+    {
+      "path": "Contents/Resources/native/launch-services-helper",
+      "kind": "macho",
+      "old_size": 267312,
+      "new_size": 267312,
+      "old_entropy": 5.632,
+      "new_entropy": 5.632,
+      "old_sha256": "7cd84256c6d7abc859bdb56fe3fac2c94526497f3c48880dd066024a71aa21c0",
+      "new_sha256": "a4a3a6c8fe9b6901ceb5e5e77f0c303c8bb5aacd2fbb314216afb6f6eb44bdfa"
+    },
+    {
+      "path": "Contents/Resources/native/meetings-lid-monitor",
+      "kind": "macho",
+      "old_size": 112096,
+      "new_size": 112096,
+      "old_entropy": 4.414,
+      "new_entropy": 4.415,
+      "old_sha256": "ee348e571454b988bd305eb23de25a963533f59662b40359ef3449d0b0a8da4b",
+      "new_sha256": "38f729c1d1424c00897de4038f53103252bbd4c7b77bd774c847daa989ec9359"
+    },
+    {
+      "path": "Contents/Resources/native/remote-control-device-key.node",
+      "kind": "node_addon",
+      "old_size": 166720,
+      "new_size": 166720,
+      "old_entropy": 4.589,
+      "new_entropy": 4.589,
+      "old_sha256": "0c9943b8fea8115367ad8976af8080c795c9f72f633a96be957c12d40e3876f4",
+      "new_sha256": "aa7fde052db7b57b7489ae1d545198e873d2d58b9dac8251f756783578fe7834"
+    },
+    {
+      "path": "Contents/Resources/native/shared-texture.node",
+      "kind": "node_addon",
+      "old_size": 110912,
+      "new_size": 110912,
+      "old_entropy": 4.149,
+      "new_entropy": 4.149,
+      "old_sha256": "23c7dba6e99ad66730aae59668dfe24d8c1e4b5bafacea0705f8701a397ccae3",
+      "new_sha256": "158eb309697389ef50e2371b46ff2a38414f13be5a85ca928906c2c889ed96af"
+    },
+    {
+      "path": "Contents/Resources/native/sky.node",
+      "kind": "node_addon",
+      "old_size": 1506880,
+      "new_size": 1506880,
+      "old_entropy": 6.331,
+      "new_entropy": 6.331,
+      "old_sha256": "ea7261f132bb5736f7c81ed5a9d4d47b3ab8cda566d7ce8b9eb3f96578a3b9fb",
+      "new_sha256": "3c27b0ecc63977465b9b4df13f181812a90c75700d578a2b89ba021189dfbd5b"
+    },
+    {
+      "path": "Contents/Resources/native/sparkle.node",
+      "kind": "node_addon",
+      "old_size": 283216,
+      "new_size": 283216,
+      "old_entropy": 5.525,
+      "new_entropy": 5.524,
+      "old_sha256": "ec3867b0a347d7e1caafe7518586c168759af55fe241c91ae68a4dff62cf8311",
+      "new_sha256": "d0be1ef7c61e8135edaa79fb5181990d2d97634d78bf00bab8d48b179a13c13e"
+    },
+    {
+      "path": "Contents/Resources/native/system-audio-spectrum",
+      "kind": "macho",
+      "old_size": 119840,
+      "new_size": 119840,
+      "old_entropy": 4.75,
+      "new_entropy": 4.751,
+      "old_sha256": "0e318d9150db5cdfbe28abbf8f7e05369e5de6b0092d75548b52242c54b6e1c1",
+      "new_sha256": "585ee347ef0a792ee9b1e1ada20a032b5ba130b19831779455455293df402fe2"
+    },
+    {
+      "path": "Contents/Resources/native/usb_webauthn.node",
+      "kind": "node_addon",
+      "old_size": 4819392,
+      "new_size": 4819392,
+      "old_entropy": 6.66,
+      "new_entropy": 6.66,
+      "old_sha256": "c1e51cb5937af6988cf928cc396f4c55b57de36c9fd28a9ce2ab3179b58a9607",
+      "new_sha256": "51890876f5635d035008cf9500a65afe3f7553229a5530d05c0a6d2e0e37e341"
+    },
+    {
+      "path": "Contents/Resources/plugins/openai-bundled/plugins/browser/node_modules/classic-level/prebuilds/darwin-x64+arm64/classic-level.node",
+      "kind": "node_addon",
+      "old_size": 764016,
+      "new_size": 764016,
+      "old_entropy": 6.334,
+      "new_entropy": 6.334,
+      "old_sha256": "59a1d2c27031c77c876da9f8fe3fdf7fa6c4385de5a850dd13a3759466aea228",
+      "new_sha256": "9755402f9d9bbae31e1458d49538d14e68c6594810b988be83836a7fcbfc7eeb"
+    },
+    {
+      "path": "Contents/Resources/plugins/openai-bundled/plugins/chrome/extension-host/macos/arm64/ChatGPT for Chrome",
+      "kind": "macho",
+      "old_size": 933600,
+      "new_size": 933600,
+      "old_entropy": 6.66,
+      "new_entropy": 6.66,
+      "old_sha256": "bebd94f890ae7ed8e97d94edf5c40a0410af113fb72d03647b003d80be89e9eb",
+      "new_sha256": "9623ea8822a20655f9242c8e071023e4effb0537e19e1d48b4c817734ae841da"
+    },
+    {
+      "path": "Contents/Resources/webview.asar",
+      "kind": "asar",
+      "old_size": 430512574,
+      "new_size": 430526714,
+      "old_entropy": 7.116,
+      "new_entropy": 7.116,
+      "old_sha256": "f04021257ee168f138eaf327a37da2ec86663c97db4a6248baafbbc2e2fd2134",
+      "new_sha256": "a86afd07a59a80f4f4f2c980f919725d1f862be4206926edbe06f2d278ecbaa1"
+    }
+  ],
+  "removed_endpoints": [
+    "/backend-api/Invalid",
+    "/backend-api/User",
+    "/backend-api/a",
+    "/backend-api/aura/browser-use-metadataturn",
+    "/backend-api/client_requestfailed",
+    "/backend-api/codex",
+    "/backend-api/codexmodel",
+    "/backend-api/conversation/voice/skydive/feedback/complete",
+    "/backend-api/could",
+    "/backend-api/event",
+    "/backend-api/events/stream",
+    "/backend-api/failed",
+    "/backend-api/internal",
+    "/backend-api/loggoals.max_goal_token_budget",
+    "/backend-api/plugins/export/curated.tmp/pluginsgit",
+    "/backend-api/tbo/primary",
+    "/backend-api/tungstenite",
+    "/backend-api/wham/app/appcastarm64app_versionos-versionplan_typeversion",
+    "/backend-api/wham/usage"
+  ]
+}

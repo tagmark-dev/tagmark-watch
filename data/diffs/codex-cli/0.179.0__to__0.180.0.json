@@ -1,0 +1,326 @@
+{
+  "target": "Codex CLI",
+  "from_version": "0.179.0",
+  "to_version": "0.180.0",
+  "generated_at": "2026-12-29T22:14:18.245777Z",
+  "risk_level": "medium",
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 1,
+    "low": 0,
+    "info": 0
+  },
+  "findings": [
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: codex-cloud-backend.chatgpt.com"
+    }
+  ],
+  "modified_files": [
+    {
+      "path": "bin/codex",
+      "kind": "macho",
+      "old_size": 298985840,
+      "new_size": 302923248,
+      "old_entropy": 6.85,
+      "new_entropy": 6.85,
+      "old_sha256": "dff4bebb18d09865a49a8175b4872cbeebeef752e60cdce0d061fa94ad5ab7bf",
+      "new_sha256": "80203a1d83c9e8ec14ae4089f33adc3cd0d9df1007498cb129f14b2fe811316c"
+    },
+    {
+      "path": "bin/codex-code-mode-host",
+      "kind": "macho",
+      "old_size": 59678976,
+      "new_size": 59711888,
+      "old_entropy": 6.807,
+      "new_entropy": 6.806,
+      "old_sha256": "688664cd7a94fd10e14f5620356fef2114141ddd419e0da50c7d6aacffd332cf",
+      "new_sha256": "00038cc642d3e9ffe1d0418f984aa3c2947639db734116958d767293149fecad"
+    },
+    {
+      "path": "bin/codex-exec-server",
+      "kind": "macho",
+      "old_size": 67683232,
+      "new_size": 68151488,
+      "old_entropy": 6.819,
+      "new_entropy": 6.819,
+      "old_sha256": "8d9361ccc12afba5d15ced0bf87cba3ce91ba81a189e2066909cc77fc64cf525",
+      "new_sha256": "c5f609284de26e22f5bd89af8e56a0cb5c5060fc3f4683471e5f69803a1e3989"
+    },
+    {
+      "path": "codex-path/rg",
+      "kind": "macho",
+      "old_size": 3849760,
+      "new_size": 3849760,
+      "old_entropy": 6.704,
+      "new_entropy": 6.704,
+      "old_sha256": "8add767c59552481cb779f1ff74897d9dee97968b19bd88e06bc17abfd792443",
+      "new_sha256": "0ae3c100a34a2038f67ea4d9d28c7a4c545b35f64f3d3cb7446398b5dc1c7d71"
+    },
+    {
+      "path": "codex-resources/voice/bin/codex-voice-host",
+      "kind": "macho",
+      "old_size": 10383232,
+      "new_size": 10375344,
+      "old_entropy": 6.879,
+      "new_entropy": 6.878,
+      "old_sha256": "1ee5398133d5785563fac8267554b3ea74ad5273e829a4ad3970f075e4897924",
+      "new_sha256": "bc7a9051ceb829703422205677a75c714c1f7f92d880f8559a07098218bf8197"
+    },
+    {
+      "path": "codex-resources/voice/lib/libffi.8.dylib",
+      "kind": "dylib",
+      "old_size": 136768,
+      "new_size": 136768,
+      "old_entropy": 3.195,
+      "new_entropy": 3.196,
+      "old_sha256": "6092170bc028a77c4b4380cd5f24adfe4f5294edb2e4c40ff800adf617f4ec2f",
+      "new_sha256": "c39285d574c17f2e054f764a51265f78143461be7f1a127ce6d8b07686cd81c3"
+    },
+    {
+      "path": "codex-resources/voice/lib/libgio-2.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 1903344,
+      "new_size": 1903344,
+      "old_entropy": 6.449,
+      "new_entropy": 6.449,
+      "old_sha256": "bdfa77f6532e5515540e52a9e901e545a5b1f8de64e79622095d98ee1b0c245f",
+      "new_sha256": "499275c7fe3d9cd9b5f150899b52c7574e427ce59f5bab8691985c3aa215cc1a"
+    },
+    {
+      "path": "codex-resources/voice/lib/libglib-2.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 1354064,
+      "new_size": 1354064,
+      "old_entropy": 6.232,
+      "new_entropy": 6.232,
+      "old_sha256": "b70e0b6b46a0514f3ff8dfe01a3c64000012de0bbe7f7e1aa16d58444cc47184",
+      "new_sha256": "3b1879db512afc5e03bb8a1ba085243af49dc94b29d8d52fae61915a551dd103"
+    },
+    {
+      "path": "codex-resources/voice/lib/libgmodule-2.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 68720,
+      "new_size": 68720,
+      "old_entropy": 2.554,
+      "new_entropy": 2.555,
+      "old_sha256": "77e7e4571b9d59e0e1a8899639927c5ab0b42b5a09e51d502d60ac6978c795e3",
+      "new_sha256": "c2a75b7e0d832ff6f1c20f1ba436e3a486337025eef2654a53b0dfd391f2e1be"
+    },
+    {
+      "path": "codex-resources/voice/lib/libgobject-2.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 417008,
+      "new_size": 417008,
+      "old_entropy": 6.124,
+      "new_entropy": 6.124,
+      "old_sha256": "bf96138fe8231dbe68a87b45ef9dfdd8b03113942761f744e12ec16732ff98d7",
+      "new_sha256": "937a0e56bd014f7593e1eda832fffa87d332be9be205de96807fe0a8323c75db"
+    },
+    {
+      "path": "codex-resources/voice/lib/libgstapp-1.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 151984,
+      "new_size": 151984,
+      "old_entropy": 4.671,
+      "new_entropy": 4.671,
+      "old_sha256": "549e7db5c9583ef02ca6c17c0dc73d77808397623264f3cccc76f023fc6df56b",
+      "new_sha256": "f55f5f13eb702d135cb7083b1e4ddb072fafd4e66a0c65fc9e6b28f6dfa0a914"
+    },
+    {
+      "path": "codex-resources/voice/lib/libgstaudio-1.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 560384,
+      "new_size": 560384,
+      "old_entropy": 6.497,
+      "new_entropy": 6.497,
+      "old_sha256": "eedf8b2eff0f43ae15369651232b7f371283fa64dba3ad5175ce03c8dd1e0e8e",
+      "new_sha256": "6327a2f1502af7af4df10a10bc104c8b98bb389e3b711b881b5d295c8fbf4cf4"
+    },
+    {
+      "path": "codex-resources/voice/lib/libgstbase-1.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 520256,
+      "new_size": 520256,
+      "old_entropy": 6.503,
+      "new_entropy": 6.503,
+      "old_sha256": "25208a93bd14c60eee6d19989d8c129bb06b54caca13f5f55dea76551d8f3da2",
+      "new_sha256": "a52984e4808ab5bfae06040b232529523eb70ece0ce7d7cdfbe8ef3193e3e6ed"
+    },
+    {
+      "path": "codex-resources/voice/lib/libgstnet-1.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 115920,
+      "new_size": 115920,
+      "old_entropy": 4.396,
+      "new_entropy": 4.396,
+      "old_sha256": "fb83885ebb8adb95de2ecc6034401a1132f6925534acead389b0553378506862",
+      "new_sha256": "1663df78a18817edc8e54f4cc77d8593113db1af13973aa98e048219f8052177"
+    },
+    {
+      "path": "codex-resources/voice/lib/libgstpbutils-1.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 323568,
+      "new_size": 323568,
+      "old_entropy": 5.867,
+      "new_entropy": 5.866,
+      "old_sha256": "0a6d67aa716fd6482bf5ee84d144b95a2eac49489159dbe34dc78c3316f1b7ee",
+      "new_sha256": "d2f2b78a3c03ea5f10f5738fae3e564ebc8d6613a3c06b0096df840a7edc550f"
+    },
+    {
+      "path": "codex-resources/voice/lib/libgstreamer-1.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 1357856,
+      "new_size": 1357856,
+      "old_entropy": 6.482,
+      "new_entropy": 6.482,
+      "old_sha256": "545a6a1b84c9534249eef2a43804edaae87eaa41858a45391317ff08f5bf8b2a",
+      "new_sha256": "3408e3b51380d481f248c5d45d8b8c0256becb42b4f2233022e10866e514003d"
+    },
+    {
+      "path": "codex-resources/voice/lib/libgstrtp-1.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 222192,
+      "new_size": 222192,
+      "old_entropy": 5.343,
+      "new_entropy": 5.342,
+      "old_sha256": "a7968f7ceb3a616b030b3bd5a0d59e83fa6f7e8c2713c194f78fb790656a9f2a",
+      "new_sha256": "6e7e1f43ea73626d458cbb099b7d9580b37e2838b314de7bae8d94d6493ae938"
+    },
+    {
+      "path": "codex-resources/voice/lib/libgsttag-1.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 283280,
+      "new_size": 283280,
+      "old_entropy": 5.829,
+      "new_entropy": 5.829,
+      "old_sha256": "ecf4d49d6bee90413c74b30d872cf851c6ceccbba4be8352ffa20129cd93cc8a",
+      "new_sha256": "43ce721dac26785343f06fce504d4bbf82a60f80667c02686844080080f0f081"
+    },
+    {
+      "path": "codex-resources/voice/lib/libgstvideo-1.0.0.dylib",
+      "kind": "dylib",
+      "old_size": 948944,
+      "new_size": 948944,
+      "old_entropy": 6.599,
+      "new_entropy": 6.599,
+      "old_sha256": "61c881d6032d414e8977beee2ec0334e29fde2600d6829635e02f05a71221a3e",
+      "new_sha256": "73c4b9b68a221c9579de8d2677867f654ad148b71b7197a5ed29764570cddd1e"
+    },
+    {
+      "path": "codex-resources/voice/lib/libintl.8.dylib",
+      "kind": "dylib",
+      "old_size": 50080,
+      "new_size": 50080,
+      "old_entropy": 2.341,
+      "new_entropy": 2.34,
+      "old_sha256": "c5346fcfd70d53b67062b9562774155c0dc068ea67f17b16a3132a5025f89fdc",
+      "new_sha256": "e3e3e4722642a33536a12b1df080066d3c86f747a93c56c24333f75f087169c5"
+    },
+    {
+      "path": "codex-resources/voice/lib/libopus.0.dylib",
+      "kind": "dylib",
+      "old_size": 520480,
+      "new_size": 520480,
+      "old_entropy": 6.805,
+      "new_entropy": 6.805,
+      "old_sha256": "b8f84d06c5ab3b4069eb590f1c0535e3523870e1a531c638388c86c9a90d371a",
+      "new_sha256": "6871e28ba1d09b77650271b4e87d819f90e7c91002a827044155e314a9da832e"
+    },
+    {
+      "path": "codex-resources/voice/lib/libpcre2-8.0.dylib",
+      "kind": "dylib",
+      "old_size": 456832,
+      "new_size": 456832,
+      "old_entropy": 6.009,
+      "new_entropy": 6.009,
+      "old_sha256": "bbc4691fed73db4c0e6d5473ad465e864a755b06e99900b54d372dbe3f3dae3f",
+      "new_sha256": "3f9fecb77d4c85f2237cec658f1c8ea5d53de890981e4f73ff2e72d3415796a7"
+    },
+    {
+      "path": "codex-resources/voice/lib/libz.1.dylib",
+      "kind": "dylib",
+      "old_size": 139712,
+      "new_size": 139712,
+      "old_entropy": 5.094,
+      "new_entropy": 5.093,
+      "old_sha256": "01c11e82b6594642ea9f158ed705311f7cd9390e1bde68e1955755aae7d3f0e2",
+      "new_sha256": "31b41511a99793b824d025e530f745d4ac3ec1d276f5d57c32f8e3138c62a1ca"
+    },
+    {
+      "path": "codex-resources/voice/plugins/libgstapp.dylib",
+      "kind": "dylib",
+      "old_size": 49872,
+      "new_size": 49872,
+      "old_entropy": 2.353,
+      "new_entropy": 2.354,
+      "old_sha256": "479da010ab4454fb165370f78c6de67dd3edc687a8472da22f6589f58ad82a23",
+      "new_sha256": "0a45c0eadf3c7f6b41b6f49d1f49dbac6f8312c26207326a21e5510c06b79704"
+    },
+    {
+      "path": "codex-resources/voice/plugins/libgstaudioconvert.dylib",
+      "kind": "dylib",
+      "old_size": 93344,
+      "new_size": 93344,
+      "old_entropy": 3.39,
+      "new_entropy": 3.388,
+      "old_sha256": "32dc79367653877666e98a5ad7b012e54b4439cba820876148171953a26a9e05",
+      "new_sha256": "5b4217fda30a774a6b2be969e63b114671b89f0c25ccc3ead17548a6b6a78340"
+    },
+    {
+      "path": "codex-resources/voice/plugins/libgstaudioresample.dylib",
+      "kind": "dylib",
+      "old_size": 91696,
+      "new_size": 91696,
+      "old_entropy": 3.267,
+      "new_entropy": 3.268,
+      "old_sha256": "47b8e807357f430c29cd611b8dd103dea4f2bf89d75ef87061abef14b6cd4389",
+      "new_sha256": "1e54cd3eaa788b8d1730cccbef3be980b33656f0abe5e6062405fdf7b5e581f1"
+    },
+    {
+      "path": "codex-resources/voice/plugins/libgstcoreelements.dylib",
+      "kind": "dylib",
+      "old_size": 458832,
+      "new_size": 458832,
+      "old_entropy": 6.181,
+      "new_entropy": 6.181,
+      "old_sha256": "5c3c8c0cb2aca9d23bc48aaf5e5593ea7516e2fc0deb9ffc2755834db9070bb8",
+      "new_sha256": "117a036058b5d07d72bc375222b484f93a3c880a4a2e5555fe9f6f4ae379e0bd"
+    },
+    {
+      "path": "codex-resources/voice/plugins/libgstopus.dylib",
+      "kind": "dylib",
+      "old_size": 131120,
+      "new_size": 131120,
+      "old_entropy": 3.902,
+      "new_entropy": 3.901,
+      "old_sha256": "13c944532f1f2c53b8176d65c52a37012fd03b84ec845a9d9a37e8ab7ec71cdb",
+      "new_sha256": "f7b6619866698b90ae0a6990301651082d565e66281c66b235e2bd00e825bdd8"
+    },
+    {
+      "path": "codex-resources/voice/plugins/libgstrtp.dylib",
+      "kind": "dylib",
+      "old_size": 674960,
+      "new_size": 674960,
+      "old_entropy": 6.401,
+      "new_entropy": 6.401,
+      "old_sha256": "7a98c169713968a091b838215d8361ed0c30583e5c0195a486d909c6bbba7f5c",
+      "new_sha256": "70d19a592cffd3fc26aa7c10e1b987d3f837a58efa47f08c1d911e964393cf8d"
+    },
+    {
+      "path": "codex-resources/voice/plugins/libgstrtpmanager.dylib",
+      "kind": "dylib",
+      "old_size": 538400,
+      "new_size": 538400,
+      "old_entropy": 6.35,
+      "new_entropy": 6.35,
+      "old_sha256": "cfbd536dd522d28ec4db2294a4dc8b50ef4853004c6e78393a8e1f408df8d443",
+      "new_sha256": "015b98c6f0aeac5c27965a39e479e5d0517e79ad08d116470f09a24a2e266dd4"
+    }
+  ],
+  "added_domains": [
+    "codex-cloud-backend.chatgpt.com"
+  ]
+}

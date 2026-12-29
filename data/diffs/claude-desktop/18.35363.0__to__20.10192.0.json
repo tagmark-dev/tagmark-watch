@@ -1,0 +1,2418 @@
+{
+  "target": "Claude Desktop",
+  "from_version": "18.35363.0",
+  "to_version": "20.10192.0",
+  "generated_at": "2026-12-29T22:14:18.246724Z",
+  "risk_level": "critical",
+  "summary": {
+    "critical": 125,
+    "high": 4,
+    "medium": 21,
+    "low": 0,
+    "info": 0
+  },
+  "findings": [
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c00d06c82-oQ7rr3us.wasm",
+      "detail": "size=5.9 KB entropy=5.787",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c00d06c82-oQ7rr3us.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c027dd034-DGIy3dKH.wasm",
+      "detail": "size=3.3 KB entropy=5.786",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c027dd034-DGIy3dKH.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c0f635d0e-CZPv1iQu.wasm",
+      "detail": "size=997 B entropy=5.677",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c0f635d0e-CZPv1iQu.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c14703658-BMUHk05F.wasm",
+      "detail": "size=1.0 KB entropy=5.483",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c14703658-BMUHk05F.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c15f9976d-Dvqdn1Pu.wasm",
+      "detail": "size=5.2 KB entropy=5.935",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c15f9976d-Dvqdn1Pu.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c1b1ed905-CO75UGhr.wasm",
+      "detail": "size=2.9 KB entropy=5.580",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c1b1ed905-CO75UGhr.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c1e35bcba-DzUKAd0J.wasm",
+      "detail": "size=29.8 KB entropy=5.997",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c1e35bcba-DzUKAd0J.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c1f2174ca-nbhlEFgG.wasm",
+      "detail": "size=15.1 KB entropy=5.675",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c1f2174ca-nbhlEFgG.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c202fd05a-BHb_9Oks.wasm",
+      "detail": "size=1014 B entropy=5.546",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c202fd05a-BHb_9Oks.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c238b8d81-CZN9NG32.wasm",
+      "detail": "size=1.5 KB entropy=5.522",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c238b8d81-CZN9NG32.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c23eeeb43-B7cj28Bo.wasm",
+      "detail": "size=10.7 KB entropy=5.883",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c23eeeb43-B7cj28Bo.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c25f7e525-CLcbYzcV.wasm",
+      "detail": "size=8.6 KB entropy=5.636",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c25f7e525-CLcbYzcV.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c272ceadb-D-OixPFR.wasm",
+      "detail": "size=3.3 KB entropy=5.135",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c272ceadb-D-OixPFR.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c29bcfb9f-DJ8VaeTW.wasm",
+      "detail": "size=1.9 KB entropy=5.767",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c29bcfb9f-DJ8VaeTW.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c2ab4f27a-Cvocg1P-.wasm",
+      "detail": "size=3.6 KB entropy=5.113",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c2ab4f27a-Cvocg1P-.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c2b9abafd-DeiUdJRt.wasm",
+      "detail": "size=9.1 KB entropy=5.938",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c2b9abafd-DeiUdJRt.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c2c066a21-BxwpXLQQ.wasm",
+      "detail": "size=1.5 KB entropy=5.803",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c2c066a21-BxwpXLQQ.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c2c5f2cba-CSmT7RwI.wasm",
+      "detail": "size=10.5 KB entropy=5.843",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c2c5f2cba-CSmT7RwI.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c2d2dee7a-J0N97DZC.wasm",
+      "detail": "size=595 B entropy=5.504",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c2d2dee7a-J0N97DZC.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c2f0056df-CqakXbn1.wasm",
+      "detail": "size=560 B entropy=5.472",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c2f0056df-CqakXbn1.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c2f2d399f--7L49iAb.wasm",
+      "detail": "size=8.9 KB entropy=5.843",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c2f2d399f--7L49iAb.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c3015ca4f-CeoIxepH.wasm",
+      "detail": "size=76.0 KB entropy=5.417",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c3015ca4f-CeoIxepH.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c32c0d97f-BAlnqCK7.wasm",
+      "detail": "size=1.4 KB entropy=5.676",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c32c0d97f-BAlnqCK7.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c344735b7-D4k-pvaf.wasm",
+      "detail": "size=1.1 KB entropy=5.422",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c344735b7-D4k-pvaf.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c34d1f91f-BBHPegRt.wasm",
+      "detail": "size=4.7 KB entropy=5.710",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c34d1f91f-BBHPegRt.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c393b7e38-ChQHmTwV.wasm",
+      "detail": "size=1.6 KB entropy=5.766",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c393b7e38-ChQHmTwV.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c393cb7f5-DrlX3uQX.wasm",
+      "detail": "size=1.9 KB entropy=5.467",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c393cb7f5-DrlX3uQX.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c39410d2b-BmRgFwOM.wasm",
+      "detail": "size=1.7 KB entropy=5.166",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c39410d2b-BmRgFwOM.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c3f5ead17-BXcPqaoS.wasm",
+      "detail": "size=582 B entropy=5.233",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c3f5ead17-BXcPqaoS.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c41323917-DLsjlHgt.wasm",
+      "detail": "size=3.5 KB entropy=5.358",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c41323917-DLsjlHgt.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c4204e4de-B4ymwbLQ.wasm",
+      "detail": "size=1.2 KB entropy=5.683",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c4204e4de-B4ymwbLQ.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c456a0fa1-q8QQm9eg.wasm",
+      "detail": "size=1.2 KB entropy=5.523",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c456a0fa1-q8QQm9eg.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c45932699-DDpcYslz.wasm",
+      "detail": "size=1.6 KB entropy=5.557",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c45932699-DDpcYslz.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c466deec7-BwtNRE2o.wasm",
+      "detail": "size=2.0 KB entropy=5.567",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c466deec7-BwtNRE2o.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c47224073-CLUN6hMJ.wasm",
+      "detail": "size=11.2 KB entropy=6.007",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c47224073-CLUN6hMJ.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c4a8a08f0-BnoM5RAU.wasm",
+      "detail": "size=9.2 KB entropy=5.570",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c4a8a08f0-BnoM5RAU.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c4b43b0ae-DKTUw6TH.wasm",
+      "detail": "size=7.6 KB entropy=5.618",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c4b43b0ae-DKTUw6TH.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c4d90362d-xI_cKx36.wasm",
+      "detail": "size=367 B entropy=5.513",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c4d90362d-xI_cKx36.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c4f1362eb-CrP3pfLO.wasm",
+      "detail": "size=8.3 KB entropy=5.849",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c4f1362eb-CrP3pfLO.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c4f15e97f-mqe71sMQ.wasm",
+      "detail": "size=682 B entropy=5.618",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c4f15e97f-mqe71sMQ.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c4fba3bc0-DlF61RWt.wasm",
+      "detail": "size=3.1 KB entropy=5.793",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c4fba3bc0-DlF61RWt.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c51aaf9db-D7uNiLQ9.wasm",
+      "detail": "size=3.1 KB entropy=5.694",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c51aaf9db-D7uNiLQ9.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c53e066b0-Dy3_Tqg7.wasm",
+      "detail": "size=1.9 KB entropy=5.198",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c53e066b0-Dy3_Tqg7.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c53f5f7ef-CbGX2NCF.wasm",
+      "detail": "size=6.9 KB entropy=5.113",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c53f5f7ef-CbGX2NCF.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c5669b8e4-C0xnc-dr.wasm",
+      "detail": "size=9.3 KB entropy=5.934",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c5669b8e4-C0xnc-dr.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c572cda51-BV3jReOD.wasm",
+      "detail": "size=2.1 KB entropy=5.436",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c572cda51-BV3jReOD.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c57c2877c-DVBDu4nE.wasm",
+      "detail": "size=3.1 KB entropy=4.937",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c57c2877c-DVBDu4nE.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c58e53d13-xgLs8dmo.wasm",
+      "detail": "size=7.1 KB entropy=5.941",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c58e53d13-xgLs8dmo.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c590fc197-DEMTb7Nj.wasm",
+      "detail": "size=3.1 KB entropy=5.708",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c590fc197-DEMTb7Nj.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c5b61aa1a-ua7Mf4w1.wasm",
+      "detail": "size=247 B entropy=4.922",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c5b61aa1a-ua7Mf4w1.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c5df398e7-DHj8jY7S.wasm",
+      "detail": "size=4.8 KB entropy=4.907",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c5df398e7-DHj8jY7S.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c5e4c8dfa-Bvl3s1Zt.wasm",
+      "detail": "size=1.1 KB entropy=5.529",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c5e4c8dfa-Bvl3s1Zt.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c5f202e7a-BZEv3slh.wasm",
+      "detail": "size=3.4 KB entropy=5.911",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c5f202e7a-BZEv3slh.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c5f3f4681-Cyoq1ZTz.wasm",
+      "detail": "size=4.4 KB entropy=5.626",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c5f3f4681-Cyoq1ZTz.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c606eaf84-CJxu3B4m.wasm",
+      "detail": "size=2.0 KB entropy=5.763",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c606eaf84-CJxu3B4m.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c60c05c63-DijYQHS1.wasm",
+      "detail": "size=2.4 KB entropy=5.742",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c60c05c63-DijYQHS1.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c60f5ad19-6tckorGD.wasm",
+      "detail": "size=620 B entropy=5.520",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c60f5ad19-6tckorGD.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c6217c07f-BXWpCywX.wasm",
+      "detail": "size=7.6 KB entropy=5.729",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c6217c07f-BXWpCywX.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c628cb567-DzPoP0NY.wasm",
+      "detail": "size=311 B entropy=5.089",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c628cb567-DzPoP0NY.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c62da6734-Bp1TfH4m.wasm",
+      "detail": "size=1.0 KB entropy=5.694",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c62da6734-Bp1TfH4m.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c64e88b02-Dn3ZIG-n.wasm",
+      "detail": "size=4.3 KB entropy=5.762",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c64e88b02-Dn3ZIG-n.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c6ba1412f-CqI8S0ih.wasm",
+      "detail": "size=1.6 KB entropy=5.683",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c6ba1412f-CqI8S0ih.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c6eedc03a-jkvoruiL.wasm",
+      "detail": "size=17.0 KB entropy=5.379",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c6eedc03a-jkvoruiL.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c70cc9c17-B1hkPB1s.wasm",
+      "detail": "size=9.1 KB entropy=5.989",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c70cc9c17-B1hkPB1s.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c714ab9fb-B143kWvj.wasm",
+      "detail": "size=6.9 KB entropy=5.849",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c714ab9fb-B143kWvj.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c72812e30-DzpbcFsy.wasm",
+      "detail": "size=3.7 KB entropy=5.653",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c72812e30-DzpbcFsy.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c72b4ff96-Ch-id98K.wasm",
+      "detail": "size=722 B entropy=5.696",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c72b4ff96-Ch-id98K.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c74b56586-6vIWtYTE.wasm",
+      "detail": "size=3.8 KB entropy=5.742",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c74b56586-6vIWtYTE.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c76c45088-v_a3XXBM.wasm",
+      "detail": "size=1.9 KB entropy=5.153",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c76c45088-v_a3XXBM.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c76ededa5-XQZdh_Gp.wasm",
+      "detail": "size=3.8 KB entropy=4.980",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c76ededa5-XQZdh_Gp.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c78282a10-BnfSihnL.wasm",
+      "detail": "size=8.4 KB entropy=5.936",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c78282a10-BnfSihnL.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c7c5cc52f-D2z2tIIw.wasm",
+      "detail": "size=1.5 KB entropy=5.631",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c7c5cc52f-D2z2tIIw.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c7dccd50a-BRSP8fa2.wasm",
+      "detail": "size=7.7 KB entropy=5.328",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c7dccd50a-BRSP8fa2.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c7f9d3e4a-psw--ABG.wasm",
+      "detail": "size=980 B entropy=5.492",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c7f9d3e4a-psw--ABG.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c80791b3a-BRW_prFX.wasm",
+      "detail": "size=3.2 KB entropy=5.843",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c80791b3a-BRW_prFX.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c8134b840-CyeNQ1IE.wasm",
+      "detail": "size=7.0 KB entropy=6.018",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c8134b840-CyeNQ1IE.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c818056db-X04Py24b.wasm",
+      "detail": "size=10.1 KB entropy=5.873",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c818056db-X04Py24b.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c81b53456-h4jQ7gKx.wasm",
+      "detail": "size=1.4 KB entropy=5.208",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c81b53456-h4jQ7gKx.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c8277e091-BgL1OfIx.wasm",
+      "detail": "size=6.2 KB entropy=5.864",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c8277e091-BgL1OfIx.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c832688f4-OIBbwP5o.wasm",
+      "detail": "size=619 B entropy=5.624",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c832688f4-OIBbwP5o.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c83e4a96a-BYj1nb9U.wasm",
+      "detail": "size=1.8 KB entropy=5.803",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c83e4a96a-BYj1nb9U.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c8c8cf553-TfqU4xZC.wasm",
+      "detail": "size=2.6 KB entropy=5.704",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c8c8cf553-TfqU4xZC.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c93769d01-BBPBo1MG.wasm",
+      "detail": "size=5.5 KB entropy=5.820",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c93769d01-BBPBo1MG.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c93f725a0-EmCu42Hy.wasm",
+      "detail": "size=8.1 KB entropy=5.740",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c93f725a0-EmCu42Hy.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c94f59083-DzeYyDep.wasm",
+      "detail": "size=10.7 KB entropy=5.974",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c94f59083-DzeYyDep.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c951c1f75-CNptwgH0.wasm",
+      "detail": "size=11.3 KB entropy=5.999",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c951c1f75-CNptwgH0.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c9d409b75-jjPmiT25.wasm",
+      "detail": "size=2.0 KB entropy=5.741",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c9d409b75-jjPmiT25.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/c9e3669d1-Dj7a73j3.wasm",
+      "detail": "size=2.4 KB entropy=5.657",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c9e3669d1-Dj7a73j3.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/ca20d785d-BzvjYwHv.wasm",
+      "detail": "size=10.6 KB entropy=5.860",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/ca20d785d-BzvjYwHv.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/ca8a64cef-U7XG9Bcd.wasm",
+      "detail": "size=1.4 KB entropy=5.142",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/ca8a64cef-U7XG9Bcd.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/ca942cb04-E-lFLz2f.wasm",
+      "detail": "size=1.4 KB entropy=5.621",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/ca942cb04-E-lFLz2f.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cac5c74b6-C4Nrqjs8.wasm",
+      "detail": "size=22.0 KB entropy=5.589",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cac5c74b6-C4Nrqjs8.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cad3699fc-C8eulzzS.wasm",
+      "detail": "size=4.6 KB entropy=5.775",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cad3699fc-C8eulzzS.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/caf7c7e06-CR9d-BgN.wasm",
+      "detail": "size=1.1 KB entropy=5.593",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/caf7c7e06-CR9d-BgN.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cb2f0ad03-DNQXqf7p.wasm",
+      "detail": "size=3.8 KB entropy=5.723",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cb2f0ad03-DNQXqf7p.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cb3073067-BvxPIign.wasm",
+      "detail": "size=4.6 KB entropy=5.878",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cb3073067-BvxPIign.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cb644d7b7-DFQiOUxN.wasm",
+      "detail": "size=1.8 KB entropy=5.730",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cb644d7b7-DFQiOUxN.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cb6efd606-BPHcFcC1.wasm",
+      "detail": "size=7.1 KB entropy=5.593",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cb6efd606-BPHcFcC1.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cbaad2c48-BB3mSNQ7.wasm",
+      "detail": "size=3.9 KB entropy=5.817",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cbaad2c48-BB3mSNQ7.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cbb141276-CbVHUZa8.wasm",
+      "detail": "size=2.7 KB entropy=5.733",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cbb141276-CbVHUZa8.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cbea456a6-DmwBuwOQ.wasm",
+      "detail": "size=7.5 KB entropy=5.628",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cbea456a6-DmwBuwOQ.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cc24ec540-zFOY3yKC.wasm",
+      "detail": "size=703 B entropy=5.697",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cc24ec540-zFOY3yKC.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cc2e285cb-TR5m9nYI.wasm",
+      "detail": "size=3.7 KB entropy=5.933",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cc2e285cb-TR5m9nYI.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cc38f933e-ClObQQii.wasm",
+      "detail": "size=654 B entropy=5.616",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cc38f933e-ClObQQii.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cc41da48d-CcP29pzp.wasm",
+      "detail": "size=2.8 KB entropy=5.818",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cc41da48d-CcP29pzp.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cc7a628cb-fXXEI9kU.wasm",
+      "detail": "size=4.5 KB entropy=5.720",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cc7a628cb-fXXEI9kU.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/ccd5dbf36-CgiT308D.wasm",
+      "detail": "size=2.2 KB entropy=5.765",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/ccd5dbf36-CgiT308D.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/ccddc72c9-BRGpIa66.wasm",
+      "detail": "size=3.6 KB entropy=5.490",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/ccddc72c9-BRGpIa66.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cd574d4bb-Cvw6N6PT.wasm",
+      "detail": "size=13.4 KB entropy=5.940",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cd574d4bb-Cvw6N6PT.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cd711b551-CoZz_Q0n.wasm",
+      "detail": "size=10.7 KB entropy=5.495",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cd711b551-CoZz_Q0n.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cdc1d71bb-DPg0Awf4.wasm",
+      "detail": "size=2.2 KB entropy=5.731",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cdc1d71bb-DPg0Awf4.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cdd5b9598-DSDls41x.wasm",
+      "detail": "size=987 B entropy=5.639",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cdd5b9598-DSDls41x.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cde9b9ed7-y15FUE4h.wasm",
+      "detail": "size=21.1 KB entropy=5.959",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cde9b9ed7-y15FUE4h.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cdea12ffb-C1idkz1m.wasm",
+      "detail": "size=550 B entropy=5.585",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cdea12ffb-C1idkz1m.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/ce05180da-iGL61j6w.wasm",
+      "detail": "size=9.2 KB entropy=5.765",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/ce05180da-iGL61j6w.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/ce1bfd762-CeYVE942.wasm",
+      "detail": "size=9.1 KB entropy=5.894",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/ce1bfd762-CeYVE942.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/ce37e8d91-BJPFJcf3.wasm",
+      "detail": "size=10.0 KB entropy=5.537",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/ce37e8d91-BJPFJcf3.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/ce4498598-Dfo8jyXN.wasm",
+      "detail": "size=3.1 KB entropy=5.822",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/ce4498598-Dfo8jyXN.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cec18ad9a-CtGKxpAv.wasm",
+      "detail": "size=1.3 KB entropy=5.611",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cec18ad9a-CtGKxpAv.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cee434023-3YINbcHe.wasm",
+      "detail": "size=2.6 KB entropy=5.737",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cee434023-3YINbcHe.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cf80b6383-D9uoh75R.wasm",
+      "detail": "size=10.3 KB entropy=5.912",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cf80b6383-D9uoh75R.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cf83a0aa1-g1_vuwJv.wasm",
+      "detail": "size=7.1 KB entropy=5.917",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cf83a0aa1-g1_vuwJv.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cf8dbbbdb-BoNL_kOV.wasm",
+      "detail": "size=6.2 KB entropy=5.766",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cf8dbbbdb-BoNL_kOV.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cfc35fdc7-BvGfGbvh.wasm",
+      "detail": "size=15.2 KB entropy=5.946",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cfc35fdc7-BvGfGbvh.wasm"
+    },
+    {
+      "severity": "critical",
+      "category": "wasm_module",
+      "title": "New WebAssembly module added: Contents/Resources/ion-dist.asar::assets/v1/cfd0f538d-FPsnzfQ0.wasm",
+      "detail": "size=2.1 KB entropy=5.467",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cfd0f538d-FPsnzfQ0.wasm"
+    },
+    {
+      "severity": "high",
+      "category": "native_binary",
+      "title": "New native binary/module added: Contents/Frameworks/libPointerGuard.dylib",
+      "detail": "kind=dylib size=115.5 KB entropy=2.146",
+      "path": "Contents/Frameworks/libPointerGuard.dylib"
+    },
+    {
+      "severity": "high",
+      "category": "native_binary",
+      "title": "New native binary/module added: Contents/Frameworks/libScriptText.dylib",
+      "detail": "kind=dylib size=83.4 MB entropy=5.559",
+      "path": "Contents/Frameworks/libScriptText.dylib"
+    },
+    {
+      "severity": "high",
+      "category": "native_binary",
+      "title": "New native binary/module added: Contents/Helpers/Claude Opal Newt.app/Contents/Helpers/Claude Opal Newt Preview.app/Contents/MacOS/opal-newt",
+      "detail": "kind=macho size=56.6 KB entropy=2.850",
+      "path": "Contents/Helpers/Claude Opal Newt.app/Contents/Helpers/Claude Opal Newt Preview.app/Contents/MacOS/opal-newt"
+    },
+    {
+      "severity": "high",
+      "category": "native_binary",
+      "title": "New native binary/module added: Contents/Helpers/Claude Opal Newt.app/Contents/MacOS/opal-newt",
+      "detail": "kind=macho size=54.5 KB entropy=2.650",
+      "path": "Contents/Helpers/Claude Opal Newt.app/Contents/MacOS/opal-newt"
+    },
+    {
+      "severity": "medium",
+      "category": "binary_asset",
+      "title": "New binary data file added: Contents/Resources/smol-bin.x64.img",
+      "detail": "kind=opaque_bin size=32.0 MB entropy=5.533",
+      "path": "Contents/Resources/smol-bin.x64.img"
+    },
+    {
+      "severity": "medium",
+      "category": "entitlements",
+      "title": "Added/changed macOS entitlement: com.apple.developer.associated-domains",
+      "detail": "value=[webcredentials:claude.ai]"
+    },
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: amazon.com"
+    },
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: api.salesforce.com"
+    },
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: assets.claude.com"
+    },
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: auth.claude.com"
+    },
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: auth.staging.ant.dev"
+    },
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: contoso.sharepoint.com"
+    },
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: dev.azure.com"
+    },
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: gmail.googleapis.com"
+    },
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: google.com"
+    },
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: hcaptcha.com"
+    },
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: illustrativemathematics.org"
+    },
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: media.defense.gov"
+    },
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: openscied.org"
+    },
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: outlook.office.com"
+    },
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: protobuf.dev"
+    },
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: sealed-entry.claude.ai"
+    },
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: sts.windows.net"
+    },
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: www.claude.ai"
+    },
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: www.facebook.com"
+    }
+  ],
+  "added_entitlements": {
+    "com.apple.developer.associated-domains": "[webcredentials:claude.ai]"
+  },
+  "added_files": [
+    {
+      "path": "Contents/Frameworks/libPointerGuard.dylib",
+      "kind": "dylib",
+      "size": 118272,
+      "sha256": "45c54e3039581e553ef5e2c7c00f12706240e4cbad693c0eea745f52bb2095da",
+      "entropy": 2.146
+    },
+    {
+      "path": "Contents/Frameworks/libScriptText.dylib",
+      "kind": "dylib",
+      "size": 87463056,
+      "sha256": "ad1ab0ae3a674023988570da4fd6791c1078b3dcc793430aed23692e404cd404",
+      "entropy": 5.559
+    },
+    {
+      "path": "Contents/Helpers/Claude Opal Newt.app/Contents/Helpers/Claude Opal Newt Preview.app/Contents/Info.plist",
+      "kind": "other",
+      "size": 1609,
+      "sha256": "a131727be429a35b3d6a9d82d1c03eb182e745d625a7bf2f719df6191c2a11e7",
+      "entropy": 5.087
+    },
+    {
+      "path": "Contents/Helpers/Claude Opal Newt.app/Contents/Helpers/Claude Opal Newt Preview.app/Contents/MacOS/opal-newt",
+      "kind": "macho",
+      "size": 57952,
+      "sha256": "3083738a7d9db9c325672dc5e862b111251cce78dda9a9f1b41c8f584c01422e",
+      "entropy": 2.85
+    },
+    {
+      "path": "Contents/Helpers/Claude Opal Newt.app/Contents/Info.plist",
+      "kind": "other",
+      "size": 1585,
+      "sha256": "f598c8bc5e540df91f4df2c95a39aada47049d7390eaff484a7167fb69af83ac",
+      "entropy": 5.079
+    },
+    {
+      "path": "Contents/Helpers/Claude Opal Newt.app/Contents/MacOS/opal-newt",
+      "kind": "macho",
+      "size": 55808,
+      "sha256": "042ce65615c4ca1c634c2690211a49d55fc9a9eee9572743e1692ab56915a086",
+      "entropy": 2.65
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c00d06c82-oQ7rr3us.wasm",
+      "kind": "wasm",
+      "size": 6051,
+      "sha256": "09b5975f76c591e1587ad1084ce4ed6a441ccf47629a54e6eaac369fb6350035",
+      "entropy": 5.787
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c027dd034-DGIy3dKH.wasm",
+      "kind": "wasm",
+      "size": 3341,
+      "sha256": "011562b08de6301f16d8940a7061f7adcf07728bcb38841ecbd02a76e3b1d01f",
+      "entropy": 5.786
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c0f635d0e-CZPv1iQu.wasm",
+      "kind": "wasm",
+      "size": 997,
+      "sha256": "0208bc53e337eb263f92166a32deb881ed6db6bda5f3a98102f48dc0140cb504",
+      "entropy": 5.677
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c14703658-BMUHk05F.wasm",
+      "kind": "wasm",
+      "size": 1027,
+      "sha256": "109396941aeb9f2afbcd391c37266f6411464b92b6a7d02d11a04b4033b530db",
+      "entropy": 5.483
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c15f9976d-Dvqdn1Pu.wasm",
+      "kind": "wasm",
+      "size": 5315,
+      "sha256": "b4041dad7251173d2e55ad59ed0a4d632b361be9a5a990efffc51d68f38ac198",
+      "entropy": 5.935
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c1b1ed905-CO75UGhr.wasm",
+      "kind": "wasm",
+      "size": 2992,
+      "sha256": "22d63ce7d16e48ff92fd7aecd1146dea9e55dc7b4af2e3f75353764bee3145b8",
+      "entropy": 5.58
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c1e35bcba-DzUKAd0J.wasm",
+      "kind": "wasm",
+      "size": 30484,
+      "sha256": "c7809ca617562fa1a5ca4cd78fdddd5ac51b78d1b0d4369c102102fef4dbefb8",
+      "entropy": 5.997
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c1f2174ca-nbhlEFgG.wasm",
+      "kind": "wasm",
+      "size": 15424,
+      "sha256": "ef01eaec819b9967af2735b4c422e618fe88940f606f4f797587e6bc762f9e73",
+      "entropy": 5.675
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c202fd05a-BHb_9Oks.wasm",
+      "kind": "wasm",
+      "size": 1014,
+      "sha256": "8cdc5c912b19b301fc8b392fd0b30c978a1b330383bcf2a17e407e4329e53c1b",
+      "entropy": 5.546
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c238b8d81-CZN9NG32.wasm",
+      "kind": "wasm",
+      "size": 1557,
+      "sha256": "5c9640cad466825afc4473c892ada8367fbc3b19a0729f5570ccfb9c43bf0efb",
+      "entropy": 5.522
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c23eeeb43-B7cj28Bo.wasm",
+      "kind": "wasm",
+      "size": 10987,
+      "sha256": "d022c34db84dd8ce4fe9df265b7f95f07e8dfb410be7396bf02d0316bee22132",
+      "entropy": 5.883
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c25f7e525-CLcbYzcV.wasm",
+      "kind": "wasm",
+      "size": 8852,
+      "sha256": "f66f18af550b4ce7e944ec543242a3e52a51c993e7def0dfb466e52f62fbdaa0",
+      "entropy": 5.636
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c272ceadb-D-OixPFR.wasm",
+      "kind": "wasm",
+      "size": 3361,
+      "sha256": "fb2032769e09bf75a53e8f51d833d740cd952d411ed4c1cf735e3dc722795e7e",
+      "entropy": 5.135
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c29bcfb9f-DJ8VaeTW.wasm",
+      "kind": "wasm",
+      "size": 1931,
+      "sha256": "32f29e9cf41a6fdf948b0602ec432fdec660262da92962e700370dacf52db357",
+      "entropy": 5.767
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c2ab4f27a-Cvocg1P-.wasm",
+      "kind": "wasm",
+      "size": 3703,
+      "sha256": "4e0b4ba3c1e5a3bd14f2ca66bd4274575de2876231217c3a221f304360dc4dc5",
+      "entropy": 5.113
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c2b9abafd-DeiUdJRt.wasm",
+      "kind": "wasm",
+      "size": 9352,
+      "sha256": "b0c3ff832615da5ed361cb498d0a9264d40fe42300186dfcf2d7ae987d6b1276",
+      "entropy": 5.938
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c2c066a21-BxwpXLQQ.wasm",
+      "kind": "wasm",
+      "size": 1582,
+      "sha256": "5b40f8540d75e252f5a9484a95abbdf836d7f4846b3ac62e78ffe7e4a5a86e8a",
+      "entropy": 5.803
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c2c5f2cba-CSmT7RwI.wasm",
+      "kind": "wasm",
+      "size": 10781,
+      "sha256": "ab384e786ddebd3bc76a5bf986955854a013cc4bd76af5d277cbf26dca80e6f9",
+      "entropy": 5.843
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c2d2dee7a-J0N97DZC.wasm",
+      "kind": "wasm",
+      "size": 595,
+      "sha256": "64fd101e563cc8ed9a677bf536adf9c451d3fc418dddf75d02d79a14b264d450",
+      "entropy": 5.504
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c2f0056df-CqakXbn1.wasm",
+      "kind": "wasm",
+      "size": 560,
+      "sha256": "95bf390eca0add021e9cf812dd49c42c0f31c6d4fc14ab27b498b4329c6a5ad7",
+      "entropy": 5.472
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c2f2d399f--7L49iAb.wasm",
+      "kind": "wasm",
+      "size": 9144,
+      "sha256": "3c0cde9cf35b77e5a11b2603fcdddca9213ad78c379e740a7c825a00806c24be",
+      "entropy": 5.843
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c3015ca4f-CeoIxepH.wasm",
+      "kind": "wasm",
+      "size": 77820,
+      "sha256": "92f96d8b37f57d8bcdd62a7131595012e8d041b5e51d4b059f8992296810fecc",
+      "entropy": 5.417
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c32c0d97f-BAlnqCK7.wasm",
+      "kind": "wasm",
+      "size": 1475,
+      "sha256": "033ed971c099d0045db72633f380af67e31496db0ba94a02848bdf8b3541b8e0",
+      "entropy": 5.676
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c344735b7-D4k-pvaf.wasm",
+      "kind": "wasm",
+      "size": 1087,
+      "sha256": "e2538c96c0b29690df674a5fa1e49618b8d8a2965fb6e9716254730b1428d25e",
+      "entropy": 5.422
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c34d1f91f-BBHPegRt.wasm",
+      "kind": "wasm",
+      "size": 4799,
+      "sha256": "54f62a9eb97e7e83a10d4e99925c8af0b02c3d3a30c1fbc7cb7fa13655e21a27",
+      "entropy": 5.71
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c393b7e38-ChQHmTwV.wasm",
+      "kind": "wasm",
+      "size": 1671,
+      "sha256": "6888fd78e71547fe3c505222326ec8e6701eb93fb979bc014de0819391e54db9",
+      "entropy": 5.766
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c393cb7f5-DrlX3uQX.wasm",
+      "kind": "wasm",
+      "size": 1909,
+      "sha256": "7199b7cdafb9500411c38eb590b021f1b1308a9197785d4e09fd66ecf32b8199",
+      "entropy": 5.467
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c39410d2b-BmRgFwOM.wasm",
+      "kind": "wasm",
+      "size": 1783,
+      "sha256": "f6aa5d72e98284c0f87335abaa1435def8f449c0fdddfafff2a65f78062290ea",
+      "entropy": 5.166
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c3f5ead17-BXcPqaoS.wasm",
+      "kind": "wasm",
+      "size": 582,
+      "sha256": "db39cbb459ff5a2f6cd79fa36500c27a8a9dc767cb3ca05992ea2877e382e4d4",
+      "entropy": 5.233
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c41323917-DLsjlHgt.wasm",
+      "kind": "wasm",
+      "size": 3596,
+      "sha256": "9976e55770917c9eb886816c07bc6e01c25696e41d1ea1c9eb98d4bc58f12bd9",
+      "entropy": 5.358
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c4204e4de-B4ymwbLQ.wasm",
+      "kind": "wasm",
+      "size": 1190,
+      "sha256": "04906e198db3ef321376dfc8c42550504522333e9571243a5ca90bc8f8e36aa2",
+      "entropy": 5.683
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c456a0fa1-q8QQm9eg.wasm",
+      "kind": "wasm",
+      "size": 1243,
+      "sha256": "6450c9270d14803a6126c60d0a8be3ff8119290201264c3bff136c571555c58f",
+      "entropy": 5.523
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c45932699-DDpcYslz.wasm",
+      "kind": "wasm",
+      "size": 1624,
+      "sha256": "7e14268f36647eb11bb173e71cc2060949b23ff0dd54b69a73d0100008068ab4",
+      "entropy": 5.557
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c466deec7-BwtNRE2o.wasm",
+      "kind": "wasm",
+      "size": 2079,
+      "sha256": "ccd8dfbccec748199c23e6331c2dd65e3298286bda9e0e373b72b08d5f290563",
+      "entropy": 5.567
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c47224073-CLUN6hMJ.wasm",
+      "kind": "wasm",
+      "size": 11425,
+      "sha256": "346b9e9b6d85d6d84be353585a841edd19c922bac38933d583ece0ceea6a8d06",
+      "entropy": 6.007
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c4a8a08f0-BnoM5RAU.wasm",
+      "kind": "wasm",
+      "size": 9436,
+      "sha256": "9f29fede4d03f71aaa59cb9e9e3ad516cea553ecc77fa2c1d66f3bd39f4fb45d",
+      "entropy": 5.57
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c4b43b0ae-DKTUw6TH.wasm",
+      "kind": "wasm",
+      "size": 7807,
+      "sha256": "b28275a0d9caf1d82749f88ed374ba859a68dd8f97bb9a80f60f1b1c64ceed70",
+      "entropy": 5.618
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c4d90362d-xI_cKx36.wasm",
+      "kind": "wasm",
+      "size": 367,
+      "sha256": "9aa622f7b479537ec214ec0af2c94f4dca2ec698712008346b844c2ba927f3b2",
+      "entropy": 5.513
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c4f1362eb-CrP3pfLO.wasm",
+      "kind": "wasm",
+      "size": 8478,
+      "sha256": "c2ad6aa9200ff2c28ff1db1ec90db3c92e0f3b40a6c9b52ee8d1dee02aeb659c",
+      "entropy": 5.849
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c4f15e97f-mqe71sMQ.wasm",
+      "kind": "wasm",
+      "size": 682,
+      "sha256": "3ee94eb3bacd917a0512e9f1cb037ad11fc07de616c13ae6bc449a92847e9554",
+      "entropy": 5.618
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c4fba3bc0-DlF61RWt.wasm",
+      "kind": "wasm",
+      "size": 3170,
+      "sha256": "5f5ff7edd642fedf5b97e60bc2a88533243d321b379ed57ca36571b0055d6f5c",
+      "entropy": 5.793
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c51aaf9db-D7uNiLQ9.wasm",
+      "kind": "wasm",
+      "size": 3170,
+      "sha256": "a7efd3b85f79a741502b5691db0937d804d725c3a7e872b963806cbb5d9b73fd",
+      "entropy": 5.694
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c53e066b0-Dy3_Tqg7.wasm",
+      "kind": "wasm",
+      "size": 1921,
+      "sha256": "de69855e00a55e66fc1b2faa76a5fa11a396f55916b15eb3178a80a7154efc92",
+      "entropy": 5.198
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c53f5f7ef-CbGX2NCF.wasm",
+      "kind": "wasm",
+      "size": 7032,
+      "sha256": "6230b33e6666c6dba02f389b6abe2ca38d82c9c25c781ecf3b516de89a4a1b44",
+      "entropy": 5.113
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c5669b8e4-C0xnc-dr.wasm",
+      "kind": "wasm",
+      "size": 9513,
+      "sha256": "f5317e390840374b2b5b2b97c34df4a69a249ebdbf1d44081841c36c3f713df6",
+      "entropy": 5.934
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c572cda51-BV3jReOD.wasm",
+      "kind": "wasm",
+      "size": 2153,
+      "sha256": "ea08ee24c578c076521da0fd90af541610faf15654065c9bc58779d4ef62a1a8",
+      "entropy": 5.436
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c57c2877c-DVBDu4nE.wasm",
+      "kind": "wasm",
+      "size": 3215,
+      "sha256": "3aafeffe5f1e3ca14c955176579e4e2fc82ddef635531f2307c819b1af99589f",
+      "entropy": 4.937
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c58e53d13-xgLs8dmo.wasm",
+      "kind": "wasm",
+      "size": 7319,
+      "sha256": "6bcd1f8e4446736228c7a22c717c1f8e330ec67e3a45a6f4be96550f0154b6e1",
+      "entropy": 5.941
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c590fc197-DEMTb7Nj.wasm",
+      "kind": "wasm",
+      "size": 3163,
+      "sha256": "a92158faa7d1c8e454689b5df579f648da394314c6b76ddc2bc8c42db1bbe1f6",
+      "entropy": 5.708
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c5b61aa1a-ua7Mf4w1.wasm",
+      "kind": "wasm",
+      "size": 247,
+      "sha256": "b87eba9c1e66150d44b98a8a68e6948db896e0ea7e09d4393d888fdf353d16d3",
+      "entropy": 4.922
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c5df398e7-DHj8jY7S.wasm",
+      "kind": "wasm",
+      "size": 4944,
+      "sha256": "73bb13299a1544bced8d83798ffc898226e74cc28e84795da10d0fc64f094d6b",
+      "entropy": 4.907
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c5e4c8dfa-Bvl3s1Zt.wasm",
+      "kind": "wasm",
+      "size": 1083,
+      "sha256": "b25719b8c943202b154c277424647c79e42a39af6af6959650045297eb2e336e",
+      "entropy": 5.529
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c5f202e7a-BZEv3slh.wasm",
+      "kind": "wasm",
+      "size": 3469,
+      "sha256": "6fd0fd36d8a6eb90bed862cd126e3284b2654313b57c87d0d7ee2bafd072124c",
+      "entropy": 5.911
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c5f3f4681-Cyoq1ZTz.wasm",
+      "kind": "wasm",
+      "size": 4534,
+      "sha256": "44845e61c13c08a1b37b3be6aa5579c8162b41cbc38b1a713f1e5274e57d15e8",
+      "entropy": 5.626
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c606eaf84-CJxu3B4m.wasm",
+      "kind": "wasm",
+      "size": 2031,
+      "sha256": "45c0d8ccc0390448fd8bf2115ffa3ced2a194b694fae41f46c174223de1a6bd2",
+      "entropy": 5.763
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c60c05c63-DijYQHS1.wasm",
+      "kind": "wasm",
+      "size": 2413,
+      "sha256": "3d1199270e0c94d2757bfcf306c41816674e22145d64b1a11938baf03099ad1e",
+      "entropy": 5.742
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c60f5ad19-6tckorGD.wasm",
+      "kind": "wasm",
+      "size": 620,
+      "sha256": "b29d81125775526a781b2be7fd7839b116d0ea26b5f75c7e7d78e7e0a066572e",
+      "entropy": 5.52
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c6217c07f-BXWpCywX.wasm",
+      "kind": "wasm",
+      "size": 7829,
+      "sha256": "556ff8e71872ffef71db65f21f916045daba30d9fc786b313d1abb7f1d5a23be",
+      "entropy": 5.729
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c628cb567-DzPoP0NY.wasm",
+      "kind": "wasm",
+      "size": 311,
+      "sha256": "4488466292dfe1d97bb34ebc8fcc876514d29092cc605a6f32df9c5cd51de91f",
+      "entropy": 5.089
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c62da6734-Bp1TfH4m.wasm",
+      "kind": "wasm",
+      "size": 1062,
+      "sha256": "fe4bedde50a4cb9950ee2beedae4795c06e6ecc370d5ff68e4f7034890ab86d2",
+      "entropy": 5.694
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c64e88b02-Dn3ZIG-n.wasm",
+      "kind": "wasm",
+      "size": 4394,
+      "sha256": "002e3d1fd6fe12a28bd26b47c446e184d638cd5f280bf614dac5ae89db06982c",
+      "entropy": 5.762
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c6ba1412f-CqI8S0ih.wasm",
+      "kind": "wasm",
+      "size": 1606,
+      "sha256": "eec9b29befe2e8e658e391188cbe0ae8d1fe42f2e08c18e3bd329e55e83ef5b2",
+      "entropy": 5.683
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c6eedc03a-jkvoruiL.wasm",
+      "kind": "wasm",
+      "size": 17448,
+      "sha256": "7e6f98447ad668ea1e2b6b83d5597f9fc813777b6309a98e2f45a45f2616fc47",
+      "entropy": 5.379
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c70cc9c17-B1hkPB1s.wasm",
+      "kind": "wasm",
+      "size": 9304,
+      "sha256": "3ab364c30f39ac8e353b0c69b7e8877b83b6be25fd001da57c8827e221506081",
+      "entropy": 5.989
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c714ab9fb-B143kWvj.wasm",
+      "kind": "wasm",
+      "size": 7037,
+      "sha256": "54e4ab80da0291d73e2e1cf78a9999217797a79bd5f3b541b15a3b3a2d882e43",
+      "entropy": 5.849
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c72812e30-DzpbcFsy.wasm",
+      "kind": "wasm",
+      "size": 3779,
+      "sha256": "23748001b79ac5f43d39d93128c55ada34f9e53d837e83f25a115345ea91f71b",
+      "entropy": 5.653
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c72b4ff96-Ch-id98K.wasm",
+      "kind": "wasm",
+      "size": 722,
+      "sha256": "b2a5bc63801bd68d71c00ec363a5d639d32b50191d5dde9d819561b4e39f794d",
+      "entropy": 5.696
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c74b56586-6vIWtYTE.wasm",
+      "kind": "wasm",
+      "size": 3882,
+      "sha256": "b82073a4a16e5ccb34d15fe92da80f3e610e61db32d08dc24590e6d2433d5433",
+      "entropy": 5.742
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c76c45088-v_a3XXBM.wasm",
+      "kind": "wasm",
+      "size": 1981,
+      "sha256": "d9199a16d1605a145e59c5a04c89243928cb8b0ed9c537d606550ed86fabf50c",
+      "entropy": 5.153
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c76ededa5-XQZdh_Gp.wasm",
+      "kind": "wasm",
+      "size": 3928,
+      "sha256": "e236d0caf6266c7d507b8ad4313e2d73c53aaa32695e80b9412692c3a7fd5c23",
+      "entropy": 4.98
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c78282a10-BnfSihnL.wasm",
+      "kind": "wasm",
+      "size": 8597,
+      "sha256": "5246c3c92ba222045f37e9a07459e331869b773893125a5792d3e69e03d424c6",
+      "entropy": 5.936
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c7c5cc52f-D2z2tIIw.wasm",
+      "kind": "wasm",
+      "size": 1566,
+      "sha256": "d6b00c0ef484eb392769f08900bc32c4e26923fefe787cc0a1bdd6a304b87e62",
+      "entropy": 5.631
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c7dccd50a-BRSP8fa2.wasm",
+      "kind": "wasm",
+      "size": 7848,
+      "sha256": "e97c81899ed5237d9a68c21ee0a461816c1c50e91a69e12a845f7a1bad8f6682",
+      "entropy": 5.328
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c7f9d3e4a-psw--ABG.wasm",
+      "kind": "wasm",
+      "size": 980,
+      "sha256": "2b25aac78cf43171bcc1ce52b998266384ada5bfbfd44eb769042d20d1027dca",
+      "entropy": 5.492
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c80791b3a-BRW_prFX.wasm",
+      "kind": "wasm",
+      "size": 3324,
+      "sha256": "9fe6bf52fe0bda23188d0c7370771d4b5d92428ead5a1d7cd1d045e7c5bad66f",
+      "entropy": 5.843
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c8134b840-CyeNQ1IE.wasm",
+      "kind": "wasm",
+      "size": 7170,
+      "sha256": "4fbb05d7ae5c056f6c0459e975891ea9f27f73d91862d989c1fd824eb260f58e",
+      "entropy": 6.018
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c818056db-X04Py24b.wasm",
+      "kind": "wasm",
+      "size": 10344,
+      "sha256": "eb68df19e719f2591f031ba4686db18593b6ee6db793eec0cc4136109f713b1b",
+      "entropy": 5.873
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c81b53456-h4jQ7gKx.wasm",
+      "kind": "wasm",
+      "size": 1444,
+      "sha256": "b0b010c9b5d237f081dd665f61fefca7d7779c3ba609b4fede59d3468987da38",
+      "entropy": 5.208
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c8277e091-BgL1OfIx.wasm",
+      "kind": "wasm",
+      "size": 6379,
+      "sha256": "dee709858b48112e145294238ce37a2f0b982ed6853563800aea38f2daa15ebe",
+      "entropy": 5.864
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c832688f4-OIBbwP5o.wasm",
+      "kind": "wasm",
+      "size": 619,
+      "sha256": "1c6611521e2f39979e55caa7c103c7831e4916f6ac3c0cda30c20a6f851b08ea",
+      "entropy": 5.624
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c83e4a96a-BYj1nb9U.wasm",
+      "kind": "wasm",
+      "size": 1795,
+      "sha256": "3deb0983e86f95cf39d085d2509c93204accf7f85a48225cc15b1120df39fc92",
+      "entropy": 5.803
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c8c8cf553-TfqU4xZC.wasm",
+      "kind": "wasm",
+      "size": 2632,
+      "sha256": "8abf79ea5fe5b1d6d3f845c1849a3cbe91a283b8844d6d1e2e4bcc2cf0b796ab",
+      "entropy": 5.704
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c93769d01-BBPBo1MG.wasm",
+      "kind": "wasm",
+      "size": 5632,
+      "sha256": "024d67273acefca73f3a5e97ca865cef43b4aa556b5403d1a89de9f984be50b4",
+      "entropy": 5.82
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c93f725a0-EmCu42Hy.wasm",
+      "kind": "wasm",
+      "size": 8255,
+      "sha256": "a8817daf55312c8a3c34b85ec43c1e9e0e7f47644c1d9691542275c8e72df0f6",
+      "entropy": 5.74
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c94f59083-DzeYyDep.wasm",
+      "kind": "wasm",
+      "size": 10991,
+      "sha256": "87a7e17dace9028558ec0640ef52eca5dea45371c4394b4949a9e0905f817de5",
+      "entropy": 5.974
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c951c1f75-CNptwgH0.wasm",
+      "kind": "wasm",
+      "size": 11575,
+      "sha256": "ac888aec3716897943f0035c6f647d76187d6549d2f0e3d9616ce34d5aab3be8",
+      "entropy": 5.999
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c9d409b75-jjPmiT25.wasm",
+      "kind": "wasm",
+      "size": 2078,
+      "sha256": "cd9df088e1052ec4a6e8b481a77db0a24fdb451add359ac452a81b1e236f9ed5",
+      "entropy": 5.741
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c9e3669d1-Dj7a73j3.wasm",
+      "kind": "wasm",
+      "size": 2497,
+      "sha256": "466339c820932410398ff046517a354b46c93688a4057b5350b5cf35285d2095",
+      "entropy": 5.657
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/ca20d785d-BzvjYwHv.wasm",
+      "kind": "wasm",
+      "size": 10900,
+      "sha256": "f6f5d0a3ab54bb52f9a2e206809f3d7658667a6024ee1dec7e44da5081294322",
+      "entropy": 5.86
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/ca8a64cef-U7XG9Bcd.wasm",
+      "kind": "wasm",
+      "size": 1421,
+      "sha256": "d982c35ea8bacf878edff14768ac58445a6f367391ae2a9282e84702c98bdc06",
+      "entropy": 5.142
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/ca942cb04-E-lFLz2f.wasm",
+      "kind": "wasm",
+      "size": 1453,
+      "sha256": "927cdd671ef4f3181a2e537ec4541fbe23413b8dcd019149d2a5631a2f016837",
+      "entropy": 5.621
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cac5c74b6-C4Nrqjs8.wasm",
+      "kind": "wasm",
+      "size": 22534,
+      "sha256": "7b5ac4b0d8a745895f31b1d8b3b0f9188321b0d1f5ad445390b12bf78db70395",
+      "entropy": 5.589
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cad3699fc-C8eulzzS.wasm",
+      "kind": "wasm",
+      "size": 4733,
+      "sha256": "4737fff9b7abaa33c0213a77e2d3ec3a0fb2ea640c9a514c09350642633c823f",
+      "entropy": 5.775
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/caf7c7e06-CR9d-BgN.wasm",
+      "kind": "wasm",
+      "size": 1129,
+      "sha256": "247fa63521ad0d96518d14bed76bb5953c195b58411bfbbe4bbcdcf74694efe5",
+      "entropy": 5.593
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cb2f0ad03-DNQXqf7p.wasm",
+      "kind": "wasm",
+      "size": 3848,
+      "sha256": "6711eb9a07553815c79baed285f5b0b855726ebcc49a81d6a1c22e8d44e0ddbd",
+      "entropy": 5.723
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cb3073067-BvxPIign.wasm",
+      "kind": "wasm",
+      "size": 4715,
+      "sha256": "e1b02f821663ea5420636dd1b7b3c0b57c63ec985aeca887b9c69835700f86ed",
+      "entropy": 5.878
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cb644d7b7-DFQiOUxN.wasm",
+      "kind": "wasm",
+      "size": 1854,
+      "sha256": "4b0ff013fa21cd5e6d7e4e61f2eaedce27f2df04f4d5db5a08410cac8854f139",
+      "entropy": 5.73
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cb6efd606-BPHcFcC1.wasm",
+      "kind": "wasm",
+      "size": 7241,
+      "sha256": "20de77606939016ef061b44287d62d0398e591076f2f7d614357a663ed33f038",
+      "entropy": 5.593
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cbaad2c48-BB3mSNQ7.wasm",
+      "kind": "wasm",
+      "size": 4042,
+      "sha256": "261f9a5150cdae6f3e03c2f30307f1ec95c1641905126a92d1f9eb97317ca4e1",
+      "entropy": 5.817
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cbb141276-CbVHUZa8.wasm",
+      "kind": "wasm",
+      "size": 2745,
+      "sha256": "04f15c948b5a42fa47e7b15e63398911c3afb3953b49a95a7ebd54b106cf950f",
+      "entropy": 5.733
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cbea456a6-DmwBuwOQ.wasm",
+      "kind": "wasm",
+      "size": 7657,
+      "sha256": "9ede9460a6449dfe89d4fbedb6fb7b50cba8533e7d461bcaad34ab70e833d0df",
+      "entropy": 5.628
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cc24ec540-zFOY3yKC.wasm",
+      "kind": "wasm",
+      "size": 703,
+      "sha256": "16e90f95934a5f6e30f9a06bb8ec2d2fe141a17192051d960c0fda65ce24af1c",
+      "entropy": 5.697
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cc2e285cb-TR5m9nYI.wasm",
+      "kind": "wasm",
+      "size": 3739,
+      "sha256": "b82e8e591be65f016e2e4480ddd3c34c073eb05bcbc917ffadc92efecc78b3a1",
+      "entropy": 5.933
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cc38f933e-ClObQQii.wasm",
+      "kind": "wasm",
+      "size": 654,
+      "sha256": "03a5b0de11c247de14c8d45c24648ccbb4fed247fcae0b2f9f5ea2c220be88cd",
+      "entropy": 5.616
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cc41da48d-CcP29pzp.wasm",
+      "kind": "wasm",
+      "size": 2912,
+      "sha256": "bb4451f7c7f7dbba84c95669673b6c01ac4deec09b68cf9fab0449874f367de8",
+      "entropy": 5.818
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cc7a628cb-fXXEI9kU.wasm",
+      "kind": "wasm",
+      "size": 4649,
+      "sha256": "c34db5c3bcd751ed72cc52bd5a6285161a9402ac110816fe067b83bb73c34a2b",
+      "entropy": 5.72
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/ccd5dbf36-CgiT308D.wasm",
+      "kind": "wasm",
+      "size": 2209,
+      "sha256": "958813bf6d69e77d5d5e5c9c4ed52e2cf190aa20f1ff28f1726e9a97c2dc261e",
+      "entropy": 5.765
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/ccddc72c9-BRGpIa66.wasm",
+      "kind": "wasm",
+      "size": 3673,
+      "sha256": "2e6358569a30e85e6c4d2f8ecb0c4967a880cf145d4bee5231e1bfee8990716e",
+      "entropy": 5.49
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cd574d4bb-Cvw6N6PT.wasm",
+      "kind": "wasm",
+      "size": 13717,
+      "sha256": "09d51e4cc6a6c15800f46904d80d29e0c854bb5b37352e3bff1439baf29a77ae",
+      "entropy": 5.94
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cd711b551-CoZz_Q0n.wasm",
+      "kind": "wasm",
+      "size": 10959,
+      "sha256": "dfc08078ba9ab5f869dde6e66b19b2ac83aa62a5d881255cdb1669c9349c2c56",
+      "entropy": 5.495
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cdc1d71bb-DPg0Awf4.wasm",
+      "kind": "wasm",
+      "size": 2220,
+      "sha256": "54b2dab1e9e8f80c2bad67a1d61ae2135cce2f64d6a0db424c7c24873706c1b7",
+      "entropy": 5.731
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cdd5b9598-DSDls41x.wasm",
+      "kind": "wasm",
+      "size": 987,
+      "sha256": "2524234ff6f4afa9913ba07d2310a705c0af0ab7430d8f03642daf2c9ee5048d",
+      "entropy": 5.639
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cde9b9ed7-y15FUE4h.wasm",
+      "kind": "wasm",
+      "size": 21619,
+      "sha256": "e3168931491c0d68e22275ef18f9ce1966e97ac8eccf9046f77b9f72785c6142",
+      "entropy": 5.959
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cdea12ffb-C1idkz1m.wasm",
+      "kind": "wasm",
+      "size": 550,
+      "sha256": "6d6079f79349e2761fc2c7ba8b62d7f939435cac3d339ed098a7b1cc77db705e",
+      "entropy": 5.585
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/ce05180da-iGL61j6w.wasm",
+      "kind": "wasm",
+      "size": 9447,
+      "sha256": "86ddaf827e2a5b66be32f202cbaa6c169849fbca1f36f57620c1db46e1a00a40",
+      "entropy": 5.765
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/ce1bfd762-CeYVE942.wasm",
+      "kind": "wasm",
+      "size": 9272,
+      "sha256": "703ac29fcb1696d3c41291e71c4f7dd459ac60aed65b469f2a5de41d6d9a9bad",
+      "entropy": 5.894
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/ce37e8d91-BJPFJcf3.wasm",
+      "kind": "wasm",
+      "size": 10235,
+      "sha256": "9d8333cb9c48e6c0fdf72b9587cab6218a92784b8221a3ffdf60260618dd1b8a",
+      "entropy": 5.537
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/ce4498598-Dfo8jyXN.wasm",
+      "kind": "wasm",
+      "size": 3184,
+      "sha256": "d8fb5103342f3490f05284cb8861f57114b262bbfaed79ef7c527e97de1f22d8",
+      "entropy": 5.822
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cec18ad9a-CtGKxpAv.wasm",
+      "kind": "wasm",
+      "size": 1327,
+      "sha256": "136c9b32e0d18d83be85d161798ec445226288eb34d666ea86893673c51734e3",
+      "entropy": 5.611
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cee434023-3YINbcHe.wasm",
+      "kind": "wasm",
+      "size": 2622,
+      "sha256": "bb3b6a5155893d2fe47739d989491b57dc6bd3c057b6d34440a7a67e6dcbaea1",
+      "entropy": 5.737
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cf80b6383-D9uoh75R.wasm",
+      "kind": "wasm",
+      "size": 10540,
+      "sha256": "e13514ad04b6b9b7f31753769df9e5145755ddea13e2e52ed84df14d9752c015",
+      "entropy": 5.912
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cf83a0aa1-g1_vuwJv.wasm",
+      "kind": "wasm",
+      "size": 7221,
+      "sha256": "1ce7bbab49ba45adfe3ff79d84750c66c963f62af07906a2c351d3c33b2ce497",
+      "entropy": 5.917
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cf8dbbbdb-BoNL_kOV.wasm",
+      "kind": "wasm",
+      "size": 6327,
+      "sha256": "c344c120ac869b6d0bfbf9da76ead9f54acad2855e1fccee35d912ea6a5415cb",
+      "entropy": 5.766
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cfc35fdc7-BvGfGbvh.wasm",
+      "kind": "wasm",
+      "size": 15591,
+      "sha256": "e418c7734ddc5d15a8dd84eeadba341bf3730d5e39b697ded02c1aac0e874bb0",
+      "entropy": 5.946
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cfd0f538d-FPsnzfQ0.wasm",
+      "kind": "wasm",
+      "size": 2135,
+      "sha256": "c7f8ad9ec23e45da3c5629891775e60fc57b73a4ad311ba86178e5cb58c0822c",
+      "entropy": 5.467
+    },
+    {
+      "path": "Contents/Resources/smol-bin.x64.img",
+      "kind": "opaque_bin",
+      "size": 33554432,
+      "sha256": "f22cd0d9d913ad2040e8b4ef15dd0430699dc1a643886b8c5868fd47bb8c2598",
+      "entropy": 5.533
+    }
+  ],
+  "removed_files": [
+    {
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cf4728005-C0phcBAH.wasm",
+      "kind": "wasm",
+      "size": 8252611,
+      "sha256": "d097a3e96b6ef0adf4b860bd230631d46b7bb7c49950169c53a4f460e11dbaf1",
+      "entropy": 5.92
+    }
+  ],
+  "modified_files": [
+    {
+      "path": "Contents/Frameworks/Claude Helper (GPU).app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1616,
+      "new_size": 2157,
+      "old_entropy": 4.98,
+      "new_entropy": 5.006,
+      "old_sha256": "793a307ffac10082018d6725b707129a5b8552c59ae8b92ab88dff28b70862d9",
+      "new_sha256": "da6dcd33897bebe539c46ade4a5971ca0edbdf7e82fa20d88dd023e0d40f67bd"
+    },
+    {
+      "path": "Contents/Frameworks/Claude Helper (GPU).app/Contents/MacOS/Claude Helper (GPU)",
+      "kind": "macho",
+      "old_size": 221216,
+      "new_size": 483392,
+      "old_entropy": 5.802,
+      "new_entropy": 5.732,
+      "old_sha256": "bcc8ca4d340e8854b7f54c2814594265316baaa8a9cc35531ba04e1f3d77956c",
+      "new_sha256": "5d47d6bf7d9301c14fcff5d834cb8d310f85ab1ceb8adb7c0901d663263fe06a"
+    },
+    {
+      "path": "Contents/Frameworks/Claude Helper (Plugin).app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1625,
+      "new_size": 2166,
+      "old_entropy": 4.969,
+      "new_entropy": 4.998,
+      "old_sha256": "2f95499daebacbe61000082e7707e2703b5dcef3c2d4092a940aa3627460cad5",
+      "new_sha256": "36aee841bee84d87ebba0ac8c8501fcdf84202db473b73a38957c19acb9d681f"
+    },
+    {
+      "path": "Contents/Frameworks/Claude Helper (Plugin).app/Contents/MacOS/Claude Helper (Plugin)",
+      "kind": "macho",
+      "old_size": 221488,
+      "new_size": 483664,
+      "old_entropy": 5.806,
+      "new_entropy": 5.738,
+      "old_sha256": "fa174f0fed9ec8e257c26c418faa73c53e2140b64145d7747fc68e094409029a",
+      "new_sha256": "1c755669bdb41bb20cc3f6ac1fe3be834edfb83d76f50a69800dd6a8e8110d45"
+    },
+    {
+      "path": "Contents/Frameworks/Claude Helper (Renderer).app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1631,
+      "new_size": 2172,
+      "old_entropy": 4.961,
+      "new_entropy": 4.991,
+      "old_sha256": "91830566b82d19b1af2cd2707c46e2530e0a78fbe935ef98d6636266a3949f39",
+      "new_sha256": "c4e9d5c68768237e4bffe8433f52d8b51484747299806b6470ea14f0b552fa3f"
+    },
+    {
+      "path": "Contents/Frameworks/Claude Helper (Renderer).app/Contents/MacOS/Claude Helper (Renderer)",
+      "kind": "macho",
+      "old_size": 221216,
+      "new_size": 483392,
+      "old_entropy": 5.801,
+      "new_entropy": 5.733,
+      "old_sha256": "a07ab44011452ecedbc46f0f1569a0faa4d0130372180461c1cad91252830935",
+      "new_sha256": "61f5db6922651fcefb96597ddc1def3a00064e6172f59c67c65c0ea13d055f56"
+    },
+    {
+      "path": "Contents/Frameworks/Claude Helper.app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1591,
+      "new_size": 2132,
+      "old_entropy": 4.945,
+      "new_entropy": 4.977,
+      "old_sha256": "8755cd3dd8272651bec2b754b0ce0b6a7bf9a0a5bd9393af21be6dd22fae1781",
+      "new_sha256": "94914c35d275650774e35448cd2eb04d7ee80b34078466f36209692a121ecf69"
+    },
+    {
+      "path": "Contents/Frameworks/Claude Helper.app/Contents/MacOS/Claude Helper",
+      "kind": "macho",
+      "old_size": 223072,
+      "new_size": 485248,
+      "old_entropy": 5.823,
+      "new_entropy": 5.768,
+      "old_sha256": "cd861c7c04db7f1b01e59210c941a7d8b53c67a7f174bd935fe6ad1ae641808a",
+      "new_sha256": "25ffd15b27c50e29231b2f96fd7ccfbf027236036d7524328227798e62ee9631"
+    },
+    {
+      "path": "Contents/Helpers/Claude iOS Sim.app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 533,
+      "new_size": 1119,
+      "old_entropy": 5.21,
+      "new_entropy": 5.094,
+      "old_sha256": "bfe38bdf74f62758c2d0cc67c57362377a9efecdf7925c3f0e3e4f6d06716107",
+      "new_sha256": "ca11e7c71785fe7c7eaa9c8531a6d66a5421dda400d5a6db990967305b37af00"
+    },
+    {
+      "path": "Contents/Helpers/Claude iOS Sim.app/Contents/MacOS/claude-ios-sim",
+      "kind": "macho",
+      "old_size": 6440768,
+      "new_size": 14829408,
+      "old_entropy": 6.551,
+      "new_entropy": 6.653,
+      "old_sha256": "396f793874585540c247b32edc7b84e00eb188e333a34f54a51b0226634fa958",
+      "new_sha256": "1094fe5a1b74ba8bc87a29d253261e6c8825f0232ec41be1d24c34191578ddc0"
+    },
+    {
+      "path": "Contents/Helpers/Claude iOS Sim.app/Contents/Resources/SimulatorFrameworkBridge-iOS",
+      "kind": "macho",
+      "old_size": 4874096,
+      "new_size": 5127184,
+      "old_entropy": 6.433,
+      "new_entropy": 6.384,
+      "old_sha256": "cbbd239e9ad8b8d671f55b2dcb476cc7fccd9f8c00ebd95c45611b85ac817280",
+      "new_sha256": "76a0b29ba9866f701728cb37c4a9d130d626958d6fb54f75ad0292f156ba4983"
+    },
+    {
+      "path": "Contents/Helpers/alt-tool-runner",
+      "kind": "macho",
+      "old_size": 1529792,
+      "new_size": 3217360,
+      "old_entropy": 6.65,
+      "new_entropy": 6.758,
+      "old_sha256": "50d75a62daac922df4a783c11fa9d46314db7bf3bfad1f785c889c4f10be4369",
+      "new_sha256": "e665e613d69ef99d8218214b1e1f136b2f94f34bab3f840622c7fef0a1511799"
+    },
+    {
+      "path": "Contents/Helpers/app-cu-helper",
+      "kind": "macho",
+      "old_size": 1019216,
+      "new_size": 2068032,
+      "old_entropy": 6.484,
+      "new_entropy": 6.596,
+      "old_sha256": "1f210394a5317141a2bd1c97039f2a5e022d826ecbde76d97f90e0879a509ef3",
+      "new_sha256": "c8f6c09a41a02606010b48ea65df25bfd807bb3b8c0328e76059e026fb450021"
+    },
+    {
+      "path": "Contents/Helpers/artifact-app-installer",
+      "kind": "macho",
+      "old_size": 72656,
+      "new_size": 138176,
+      "old_entropy": 3.237,
+      "new_entropy": 3.404,
+      "old_sha256": "5e3998936622d767f58c13e44537d38bfc47968761a9d023284d257b127d681a",
+      "new_sha256": "f492dc3831a9907c61fb786140ed05f498dc3ddf2fbbf1d96d74d2f3c7f09a4b"
+    },
+    {
+      "path": "Contents/Helpers/artifact-app-notifier",
+      "kind": "macho",
+      "old_size": 98640,
+      "new_size": 180624,
+      "old_entropy": 3.386,
+      "new_entropy": 3.546,
+      "old_sha256": "87413cee63673c527b50371f3c31ba9af0fcecff5a1b5aae5d52eff11132dc58",
+      "new_sha256": "5ba8f57e38fb8bfaca70b56afe3c1cfb708aba8daae480d3a19772dae80b0eb7"
+    },
+    {
+      "path": "Contents/Helpers/chrome-native-host",
+      "kind": "macho",
+      "old_size": 1114960,
+      "new_size": 2311088,
+      "old_entropy": 6.504,
+      "new_entropy": 6.59,
+      "old_sha256": "a385f3b47a84af15ad0fdd68fff2b9653849ffc77c732eed8724ca3b16bf5908",
+      "new_sha256": "f34eba3da677cc8dd37bdcb6f7a63f1b61eafe1ec2164d915e6ef965d26e051c"
+    },
+    {
+      "path": "Contents/Helpers/claude-ssh-askpass",
+      "kind": "macho",
+      "old_size": 2350400,
+      "new_size": 4972384,
+      "old_entropy": 6.19,
+      "new_entropy": 6.34,
+      "old_sha256": "62a4e01c5fcefd93ac368d045fba019de9d1d4bed2d8d464a2e8b342c0b244f2",
+      "new_sha256": "86f36345cd64ed912660c85a6a15b592e8a2844944e64474fcfef07e248fe35e"
+    },
+    {
+      "path": "Contents/Helpers/disclaimer",
+      "kind": "macho",
+      "old_size": 71040,
+      "new_size": 138096,
+      "old_entropy": 2.306,
+      "new_entropy": 2.906,
+      "old_sha256": "8eeb2bab0b4fcd1c3ed3030af3b85fc3399e929872da9921b0d464ba00bdc349",
+      "new_sha256": "ffbd4913b9062924f0b436a5fc8bd12ba5946611d4426220fb6df7b0817819b6"
+    },
+    {
+      "path": "Contents/Helpers/permission-fixer",
+      "kind": "macho",
+      "old_size": 106288,
+      "new_size": 204912,
+      "old_entropy": 3.988,
+      "new_entropy": 4.144,
+      "old_sha256": "b037bb2b1d9267c48fa14a1195e53d7d13fcb2b9d1e21df064abf5c2f95feee9",
+      "new_sha256": "85bfc8bfabcde497b5b1080c98693f0e3bcd4f004e53db50ceb1dddbdfe6abe7"
+    },
+    {
+      "path": "Contents/Helpers/post-update-check",
+      "kind": "macho",
+      "old_size": 71088,
+      "new_size": 136480,
+      "old_entropy": 2.461,
+      "new_entropy": 2.504,
+      "old_sha256": "7c95b260b889430f1fc5b73a8d193e9cd277ddb2a86b7f8da83d4b731cc1c9cf",
+      "new_sha256": "1db3bba5bd72fe1e06bcc9f5c3b6cea3cf337f138977ece117e7d5fe7828d0fa"
+    },
+    {
+      "path": "Contents/Info.plist",
+      "kind": "other",
+      "old_size": 12942,
+      "new_size": 12935,
+      "old_entropy": 4.545,
+      "new_entropy": 4.542,
+      "old_sha256": "afb5f5cc8e3843bcb09e0e8e44792bef024f62aad3182b4423620390041fd09a",
+      "new_sha256": "0a0b2e7cbbfe0b472e3b7a5b19c695f2382b6c4ca844d3cf6d49b5be456e784b"
+    },
+    {
+      "path": "Contents/MacOS/Claude",
+      "kind": "macho",
+      "old_size": 54528,
+      "new_size": 120272,
+      "old_entropy": 2.492,
+      "new_entropy": 2.324,
+      "old_sha256": "2b4a7447c3050c74a575c827532be74d2283154ef86ddd3e1293a0089f7afaaa",
+      "new_sha256": "53873e9603ac14237755c73d0c835a3a90dc5ac8bb8bd2fc6378cbfb1c160d7d"
+    },
+    {
+      "path": "Contents/Resources/app.asar",
+      "kind": "asar",
+      "old_size": 108607918,
+      "new_size": 188744104,
+      "old_entropy": 6.33,
+      "new_entropy": 6.595,
+      "old_sha256": "8591bd3557b60959225207b57866cd8b3326c4d1c5b67a07ba6caee87513f2f5",
+      "new_sha256": "013ff69f8e673d5f511f1233f53a7acc237d246c0d7fe7987ab7c9783e1d96f2"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@ant/claude-native/claude-native-binding.node",
+      "kind": "node_addon",
+      "old_size": 6815248,
+      "new_size": 15869248,
+      "old_entropy": 6.679,
+      "new_entropy": 6.756,
+      "old_sha256": "afdcb212bdbe40187f57997082a3bd99e4f0ebeed0ebc928969b4971d75a62cb",
+      "new_sha256": "ebaeb2853c854c22636dc8804c06ee31a3991814be28514cce7b6d4a4652bf02"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@ant/claude-swift/build/Release/computer_use.node",
+      "kind": "node_addon",
+      "old_size": 1318112,
+      "new_size": 3428768,
+      "old_entropy": 6.529,
+      "new_entropy": 6.57,
+      "old_sha256": "b51df5fe1c60dd1325e8e7655a72f3eaefd7badec85a6d641e22fa198709a897",
+      "new_sha256": "4b2992dc08be7f1305ef3deb4a17071f47ed17b9904dea61807459b69cc92e28"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@ant/claude-swift/build/Release/swift_addon.node",
+      "kind": "node_addon",
+      "old_size": 2846960,
+      "new_size": 6676608,
+      "old_entropy": 6.544,
+      "new_entropy": 6.655,
+      "old_sha256": "bc3c9e6b93b320c43648b85066584838f912e0f71c65a309e28ddc009c0bbd3a",
+      "new_sha256": "a0617b9297a6adc5d813ea1929684449f35458fc4cc9ed387939a409300d600e"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@ant/claude-swift/build/Release/usernet.node",
+      "kind": "node_addon",
+      "old_size": 9072528,
+      "new_size": 18952720,
+      "old_entropy": 6.182,
+      "new_entropy": 6.297,
+      "old_sha256": "59c0e86a697e3c2bb52733467054b288e602c0bd42655bfa02b9710eb9b275f4",
+      "new_sha256": "bea2f16139214b240d5f71c744ed70fdad1610d767b00c95bd844db0ff28e935"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/node-pty/build/Release/pty.node",
+      "kind": "node_addon",
+      "old_size": 104656,
+      "new_size": 203232,
+      "old_entropy": 4.195,
+      "new_entropy": 4.443,
+      "old_sha256": "e1bbbd4ed180ea528585735864c58cd91b1e27a734a8c65c2cdda1245a48fe34",
+      "new_sha256": "8b401ed2d84a63210e3671467e26975a382b39ffc5865717f35fb214de3def77"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/node-pty/build/Release/spawn-helper",
+      "kind": "macho",
+      "old_size": 70816,
+      "new_size": 120304,
+      "old_entropy": 1.954,
+      "new_entropy": 2.303,
+      "old_sha256": "b433c8592947a09bc455456fcee3bb7f6687f08cba7e8b30d62e535036dace88",
+      "new_sha256": "3acc1776687fe711449e42aaf3d3ff760c3cbd46603bcbc1f1c7b5a1069c5fcd"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/resources/github-mcp/github-mcp-server",
+      "kind": "macho",
+      "old_size": 23788352,
+      "new_size": 51443312,
+      "old_entropy": 6.349,
+      "new_entropy": 6.478,
+      "old_sha256": "a97a8fd250a85a54a0390d035640b52fc4ebb4b96af5719c00fd03d81bae3dab",
+      "new_sha256": "f6c903eed8c05d6abc1d27570902054c2653f27f4efdc2eb38817ca3bf348fdc"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/resources/office365-mcp/libmsalruntime_arm64.dylib",
+      "kind": "dylib",
+      "old_size": 7078736,
+      "new_size": 7348896,
+      "old_entropy": 6.533,
+      "new_entropy": 6.539,
+      "old_sha256": "171686a51418753f3773951f5999dbffc96a6d30b202103597c33bcd522e2454",
+      "new_sha256": "d2338b2289e23da24e33674fa82789b7168ba0da5a3b607b15014e8e9a59a057"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/resources/office365-mcp/msal-node-runtime.node",
+      "kind": "node_addon",
+      "old_size": 342736,
+      "new_size": 342736,
+      "old_entropy": 5.812,
+      "new_entropy": 5.811,
+      "old_sha256": "f006c0394621d471f622cc4d62dd8cc713fb79422210cbd40f581d8888fbf280",
+      "new_sha256": "f75038685c975862bf12ecab18a012bbc977136a64434ee77010a28e235552fe"
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar",
+      "kind": "asar",
+      "old_size": 227397332,
+      "new_size": 187458669,
+      "old_entropy": 6.25,
+      "new_entropy": 6.226,
+      "old_sha256": "c70a3f95af44541236ca22e13f45d8bd734863083ca31a697935530995247626",
+      "new_sha256": "90bae52ee752ba20bb2026dc175fb5d0c1243b0d6bcd915177adb016df27b02c"
+    },
+    {
+      "path": "Contents/Resources/smol-bin.arm64.img",
+      "kind": "opaque_bin",
+      "old_size": 28311552,
+      "new_size": 32505856,
+      "old_entropy": 5.37,
+      "new_entropy": 5.387,
+      "old_sha256": "b98c2c087ff651e6dd62b6364784ac5f7f296adcc9a154707de4986a230527b7",
+      "new_sha256": "60577e8337e5b0465fcdaea3f99df24284885ba3d2a3010f966ff677e0067645"
+    }
+  ],
+  "added_domains": [
+    "amazon.com",
+    "api.salesforce.com",
+    "assets.claude.com",
+    "auth.claude.com",
+    "auth.staging.ant.dev",
+    "contoso.sharepoint.com",
+    "dev.azure.com",
+    "gmail.googleapis.com",
+    "google.com",
+    "hcaptcha.com",
+    "illustrativemathematics.org",
+    "media.defense.gov",
+    "openscied.org",
+    "outlook.office.com",
+    "protobuf.dev",
+    "sealed-entry.claude.ai",
+    "sts.windows.net",
+    "www.claude.ai",
+    "www.facebook.com"
+  ],
+  "removed_domains": [
+    "alphafold.ebi.ac.uk",
+    "applinks.claude.ai",
+    "beacon.claude-ai.staging.ant.dev",
+    "c2pa.org",
+    "cdn.growthbook.io",
+    "cellxgene.cziscience.com",
+    "chembl.github.io",
+    "claude-staging.fedstart.com",
+    "clinicalgenome.org",
+    "clinicaltrials.gov",
+    "cloud.google.com",
+    "code.visualstudio.com",
+    "contentauth.org",
+    "d20xtzwzcl0ceb.cloudfront.net",
+    "d3uc069fcn7uxw.cloudfront.net",
+    "docs.aws.amazon.com",
+    "docs.cbioportal.org",
+    "docs.civicdb.org",
+    "docs.rfam.org",
+    "docs.slack.dev",
+    "example.edu",
+    "form.typeform.com",
+    "geneontology.org",
+    "gnomad.broadinstitute.org",
+    "huggingface.co",
+    "iam.googleapis.com",
+    "info.arxiv.org",
+    "jcgt.org",
+    "my-vault.vault.azure.net",
+    "open.fda.gov",
+    "openalex.org",
+    "pheweb.jp",
+    "platform-docs.opentargets.org",
+    "prosemirror.net",
+    "reactome.org",
+    "ror.org",
+    "scicrunch.org",
+    "string-db.org",
+    "sts.googleapis.com",
+    "stuk.github.io",
+    "support.google.com",
+    "ts.sdk.modelcontextprotocol.io",
+    "wiki.docking.org",
+    "www.antibodyregistry.org",
+    "www.bindingdb.org",
+    "www.biorxiv.org",
+    "www.crossref.org",
+    "www.datad0g-browser-agent.com",
+    "www.datadoghq-browser-agent.com",
+    "www.ebi.ac.uk",
+    "www.ensembl.org",
+    "www.fda.gov",
+    "www.grants.gov",
+    "www.gtexportal.org",
+    "www.medrxiv.org",
+    "www.mygene.info",
+    "www.ncbi.nlm.nih.gov",
+    "www.proteinatlas.org",
+    "www.rcsb.org",
+    "www.rhea-db.org",
+    "www.uniprot.org",
+    "www.world",
+    "your-company.com",
+    "your-plugin-docs.com"
+  ],
+  "removed_endpoints": [
+    "/api/claude_code/insights",
+    "/api/claude_code/insights/effectiveness_signals",
+    "/api/claude_code/insights/export",
+    "/api/claude_code/insights/outcome_proxy",
+    "/api/claude_code/insights/permission_analyzer",
+    "/api/claude_code/metrics_aggs/code_review",
+    "/api/claude_code/metrics_aggs/code_review/prs",
+    "/api/claude_code/metrics_aggs/overview",
+    "/api/claude_code/metrics_aggs/users",
+    "/api/claude_code/skills/export",
+    "/api/claude_code/usage_analytics/agent_type_breakdown",
+    "/api/claude_code/usage_analytics/export",
+    "/api/claude_code/usage_analytics/feature_adoption",
+    "/api/claude_code/usage_analytics/overview",
+    "/api/claude_code/usage_analytics/tool_usage",
+    "/api/claude_code/usage_analytics/top_mcp_servers",
+    "/api/claude_code/usage_analytics/top_skills",
+    "/api/claude_code/usage_analytics/user_economics",
+    "/api/claude_code/usage_analytics/user_sophistication",
+    "/api/claude_code/value/calibration",
+    "/api/event_logging/batch",
+    "/v1/metrics"
+  ]
+}

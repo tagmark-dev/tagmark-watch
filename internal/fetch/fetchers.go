@@ -1,0 +1,437 @@
+package fetch
+
+import (
+	"context"
+	"encoding/json"
+	"encoding/xml"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
+	"path"
+	"regexp"
+	"strings"
+	"time"
+)
+
+type Client struct {
+	HTTP        *http.Client
+	GitHubToken string
+	UserAgent   string
+}
+
+func NewClient() *Client {
+	return &Client{
+		HTTP: &http.Client{
+			Timeout: 10 * time.Minute,
+		},
+		GitHubToken: os.Getenv("GITHUB_TOKEN"),
+		UserAgent:   "tagmark-watch/0.1 (+https://watch.tagmark.dev)",
+	}
+}
+
+// ResolveLatest queries the upstream feed configured for target and returns the latest Release metadata.
+func (c *Client) ResolveLatest(ctx context.Context, target TargetConfig) (*Release, error) {
+	switch target.Source.Type {
+	case "npm":
+		return c.resolveNPM(ctx, target.ID, target.Source.Package)
+	case "github_release":
+		rel, err := c.resolveGitHubRelease(ctx, target.ID, target.Source.Repo, target.Source.AssetPattern)
+		if err != nil && target.Source.FallbackNPM != "" {
+			return c.resolveNPM(ctx, target.ID, target.Source.FallbackNPM)
+		}
+		return rel, err
+	case "squirrel_json":
+		return c.resolveSquirrelJSON(ctx, target.ID, target.Source.URL)
+	case "sparkle_appcast":
+		return c.resolveSparkleAppcast(ctx, target.ID, target.Source.URL)
+	case "homebrew_cask":
+		return c.resolveHomebrewCask(ctx, target.ID, target.Source.Cask)
+	case "json_api":
+		return c.resolveJSONAPI(ctx, target.ID, target.Source.URL)
+	default:
+		return nil, fmt.Errorf("unsupported source type: %s", target.Source.Type)
+	}
+}
+
+// Download streams a Release artifact into destDir and returns the saved file path.
+func (c *Client) Download(ctx context.Context, rel *Release, destDir string) (string, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rel.DownloadURL, nil)
+	if err != nil {
+		return "", err
+	}
+	req.Header.Set("User-Agent", c.UserAgent)
+
+	resp, err := c.HTTP.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return "", fmt.Errorf("download %s: HTTP %d", rel.DownloadURL, resp.StatusCode)
+	}
+
+	filename := rel.Filename
+	if filename == "" {
+		if u, err := url.Parse(resp.Request.URL.String()); err == nil {
+			filename = path.Base(u.Path)
+		}
+	}
+	if filename == "" || filename == "/" || filename == "." {
+		filename = rel.TargetID + "-" + rel.Version + ".bin"
+	}
+
+	destPath := path.Join(destDir, filename)
+	f, err := os.Create(destPath)
+	if err != nil {
+		return "", err
+	}
+	if _, err := io.Copy(f, resp.Body); err != nil {
+		f.Close()
+		os.Remove(destPath)
+		return "", err
+	}
+	if err := f.Close(); err != nil {
+		return "", err
+	}
+	return destPath, nil
+}
+
+func (c *Client) getBytes(ctx context.Context, rawURL string, githubAuth bool) ([]byte, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("User-Agent", c.UserAgent)
+	if githubAuth {
+		req.Header.Set("Accept", "application/vnd.github+json")
+		if c.GitHubToken != "" {
+			req.Header.Set("Authorization", "Bearer "+c.GitHubToken)
+		}
+	}
+
+	resp, err := c.HTTP.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
+		return nil, fmt.Errorf("GET %s: HTTP %d: %s", rawURL, resp.StatusCode, strings.TrimSpace(string(body)))
+	}
+	return io.ReadAll(io.LimitReader(resp.Body, 32*1024*1024))
+}
+
+// --- 1. npm Registry ---
+
+func (c *Client) resolveNPM(ctx context.Context, targetID, pkg string) (*Release, error) {
+	// npm's /latest route requires unescaped "/" in scoped packages (@scope/name/latest)
+	endpoint := "https://registry.npmjs.org/" + strings.TrimPrefix(pkg, "/") + "/latest"
+	body, err := c.getBytes(ctx, endpoint, false)
+	if err != nil {
+		return nil, err
+	}
+	return ParseNPMResponse(targetID, body)
+}
+
+func ParseNPMResponse(targetID string, body []byte) (*Release, error) {
+	var data struct {
+		Version string `json:"version"`
+		Dist    struct {
+			Tarball string `json:"tarball"`
+		} `json:"dist"`
+	}
+	if err := json.Unmarshal(body, &data); err != nil {
+		return nil, fmt.Errorf("parse npm response: %w", err)
+	}
+	if data.Version == "" || data.Dist.Tarball == "" {
+		return nil, fmt.Errorf("npm response missing version or tarball")
+	}
+	return &Release{
+		TargetID:    targetID,
+		Version:     data.Version,
+		DownloadURL: data.Dist.Tarball,
+		Filename:    path.Base(data.Dist.Tarball),
+		PublishedAt: time.Now().UTC(),
+		SourceType:  "npm",
+	}, nil
+}
+
+// --- 2. GitHub Releases ---
+
+func (c *Client) resolveGitHubRelease(ctx context.Context, targetID, repo, assetPattern string) (*Release, error) {
+	endpoint := fmt.Sprintf("https://api.github.com/repos/%s/releases/latest", repo)
+	body, err := c.getBytes(ctx, endpoint, true)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGitHubReleaseResponse(targetID, assetPattern, body)
+}
+
+func ParseGitHubReleaseResponse(targetID, assetPattern string, body []byte) (*Release, error) {
+	var data struct {
+		TagName     string    `json:"tag_name"`
+		PublishedAt time.Time `json:"published_at"`
+		Assets      []struct {
+			Name               string `json:"name"`
+			BrowserDownloadURL string `json:"browser_download_url"`
+		} `json:"assets"`
+	}
+	if err := json.Unmarshal(body, &data); err != nil {
+		return nil, fmt.Errorf("parse github release: %w", err)
+	}
+	re, err := regexp.Compile("(?i)" + assetPattern)
+	if err != nil {
+		return nil, fmt.Errorf("invalid asset_pattern %q: %w", assetPattern, err)
+	}
+	for _, a := range data.Assets {
+		if re.MatchString(a.Name) {
+			ver := strings.TrimPrefix(strings.TrimPrefix(data.TagName, "v"), "rust-v")
+			return &Release{
+				TargetID:    targetID,
+				Version:     ver,
+				DownloadURL: a.BrowserDownloadURL,
+				Filename:    a.Name,
+				PublishedAt: data.PublishedAt,
+				SourceType:  "github_release",
+			}, nil
+		}
+	}
+	return nil, fmt.Errorf("no github release asset in %s matched %q", data.TagName, assetPattern)
+}
+
+// --- 3. Squirrel RELEASES.json (Claude Desktop) ---
+
+func (c *Client) resolveSquirrelJSON(ctx context.Context, targetID, feedURL string) (*Release, error) {
+	body, err := c.getBytes(ctx, feedURL, false)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSquirrelJSON(targetID, body)
+}
+
+func ParseSquirrelJSON(targetID string, body []byte) (*Release, error) {
+	var data struct {
+		CurrentRelease string `json:"currentRelease"`
+		Releases       []struct {
+			Version  string `json:"version"`
+			UpdateTo struct {
+				Version string `json:"version"`
+				PubDate string `json:"pub_date"`
+				URL     string `json:"url"`
+			} `json:"updateTo"`
+		} `json:"releases"`
+	}
+	if err := json.Unmarshal(body, &data); err != nil {
+		return nil, fmt.Errorf("parse squirrel json: %w", err)
+	}
+	if data.CurrentRelease == "" {
+		return nil, fmt.Errorf("squirrel json missing currentRelease")
+	}
+	for _, r := range data.Releases {
+		if r.Version == data.CurrentRelease || r.UpdateTo.Version == data.CurrentRelease {
+			if r.UpdateTo.URL == "" {
+				continue
+			}
+			pub, _ := time.Parse(time.RFC3339, r.UpdateTo.PubDate)
+			if pub.IsZero() {
+				pub = time.Now().UTC()
+			}
+			u, _ := url.Parse(r.UpdateTo.URL)
+			fname := ""
+			if u != nil {
+				fname = path.Base(u.Path)
+			}
+			return &Release{
+				TargetID:    targetID,
+				Version:     data.CurrentRelease,
+				DownloadURL: r.UpdateTo.URL,
+				Filename:    fname,
+				PublishedAt: pub,
+				SourceType:  "squirrel_json",
+			}, nil
+		}
+	}
+	return nil, fmt.Errorf("currentRelease %q not found in releases list", data.CurrentRelease)
+}
+
+// --- 4. Sparkle Appcast XML (ChatGPT / Codex Desktop) ---
+
+func (c *Client) resolveSparkleAppcast(ctx context.Context, targetID, feedURL string) (*Release, error) {
+	body, err := c.getBytes(ctx, feedURL, false)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSparkleAppcast(targetID, body)
+}
+
+func ParseSparkleAppcast(targetID string, body []byte) (*Release, error) {
+	var rss struct {
+		Channel struct {
+			Items []struct {
+				Title       string `xml:"title"`
+				PubDate     string `xml:"pubDate"`
+				ShortVer    string `xml:"shortVersionString"`
+				Version     string `xml:"version"`
+				Enclosure   struct {
+					URL      string `xml:"url,attr"`
+					ShortVer string `xml:"shortVersionString,attr"`
+					Version  string `xml:"version,attr"`
+				} `xml:"enclosure"`
+			} `xml:"item"`
+		} `xml:"channel"`
+	}
+	if err := xml.Unmarshal(body, &rss); err != nil {
+		return nil, fmt.Errorf("parse sparkle appcast: %w", err)
+	}
+	for _, item := range rss.Channel.Items {
+		if item.Enclosure.URL == "" {
+			continue
+		}
+		ver := firstNonEmpty(item.ShortVer, item.Enclosure.ShortVer, item.Version, item.Enclosure.Version, item.Title)
+		if ver == "" {
+			continue
+		}
+		pub := parsePubDate(item.PubDate)
+		u, _ := url.Parse(item.Enclosure.URL)
+		fname := ""
+		if u != nil {
+			fname = path.Base(u.Path)
+		}
+		return &Release{
+			TargetID:    targetID,
+			Version:     strings.TrimSpace(ver),
+			DownloadURL: item.Enclosure.URL,
+			Filename:    fname,
+			PublishedAt: pub,
+			SourceType:  "sparkle_appcast",
+		}, nil
+	}
+	return nil, fmt.Errorf("no valid enclosure items found in appcast")
+}
+
+// --- 5. Homebrew Cask JSON API (Cursor, etc.) ---
+
+func (c *Client) resolveHomebrewCask(ctx context.Context, targetID, cask string) (*Release, error) {
+	endpoint := fmt.Sprintf("https://formulae.brew.sh/api/cask/%s.json", url.PathEscape(cask))
+	body, err := c.getBytes(ctx, endpoint, false)
+	if err != nil {
+		return nil, err
+	}
+	return ParseHomebrewCask(targetID, body)
+}
+
+func ParseHomebrewCask(targetID string, body []byte) (*Release, error) {
+	var data struct {
+		Version    string `json:"version"`
+		URL        string `json:"url"`
+		Variations map[string]struct {
+			URL     string `json:"url"`
+			Version string `json:"version"`
+		} `json:"variations"`
+	}
+	if err := json.Unmarshal(body, &data); err != nil {
+		return nil, fmt.Errorf("parse homebrew cask json: %w", err)
+	}
+
+	dlURL := data.URL
+	ver := data.Version
+	// Prefer Apple Silicon (arm64) variation if available
+	for _, key := range []string{"arm64_tahoe", "arm64_sequoia", "arm64_sonoma", "arm64_ventura"} {
+		if v, ok := data.Variations[key]; ok {
+			if v.URL != "" {
+				dlURL = v.URL
+			}
+			if v.Version != "" {
+				ver = v.Version
+			}
+			break
+		}
+	}
+	if ver == "" || dlURL == "" {
+		return nil, fmt.Errorf("homebrew cask missing version or url")
+	}
+	// Trim Homebrew comma-separated build hashes (e.g., "0.48.7,abc123")
+	if idx := strings.Index(ver, ","); idx > 0 {
+		ver = ver[:idx]
+	}
+	u, _ := url.Parse(dlURL)
+	fname := ""
+	if u != nil {
+		fname = path.Base(u.Path)
+	}
+	return &Release{
+		TargetID:    targetID,
+		Version:     ver,
+		DownloadURL: dlURL,
+		Filename:    fname,
+		PublishedAt: time.Now().UTC(),
+		SourceType:  "homebrew_cask",
+	}, nil
+}
+
+// --- 6. Generic Update JSON API (Cursor, VS Code forks, etc.) ---
+
+func (c *Client) resolveJSONAPI(ctx context.Context, targetID, feedURL string) (*Release, error) {
+	body, err := c.getBytes(ctx, feedURL, false)
+	if err != nil {
+		return nil, err
+	}
+	return ParseJSONAPI(targetID, body)
+}
+
+func ParseJSONAPI(targetID string, body []byte) (*Release, error) {
+	var data struct {
+		Version     string `json:"version"`
+		Name        string `json:"name"`
+		DownloadURL string `json:"downloadUrl"`
+		URL         string `json:"url"`
+		PubDate     string `json:"pub_date"`
+	}
+	if err := json.Unmarshal(body, &data); err != nil {
+		return nil, fmt.Errorf("parse json_api: %w", err)
+	}
+	ver := firstNonEmpty(data.Version, data.Name)
+	dlURL := firstNonEmpty(data.DownloadURL, data.URL)
+	if ver == "" || dlURL == "" {
+		return nil, fmt.Errorf("json_api missing version/name or downloadUrl/url")
+	}
+	pub := time.Now().UTC()
+	if data.PubDate != "" {
+		pub = parsePubDate(data.PubDate)
+	}
+	u, _ := url.Parse(dlURL)
+	fname := ""
+	if u != nil {
+		fname = path.Base(u.Path)
+	}
+	return &Release{
+		TargetID:    targetID,
+		Version:     strings.TrimSpace(ver),
+		DownloadURL: dlURL,
+		Filename:    fname,
+		PublishedAt: pub,
+		SourceType:  "json_api",
+	}, nil
+}
+
+func firstNonEmpty(vals ...string) string {
+	for _, v := range vals {
+		if strings.TrimSpace(v) != "" {
+			return v
+		}
+	}
+	return ""
+}
+
+func parsePubDate(raw string) time.Time {
+	for _, layout := range []string{time.RFC1123Z, time.RFC1123, time.RFC3339, "Mon, 2 Jan 2006 15:04:05 -0700"} {
+		if t, err := time.Parse(layout, strings.TrimSpace(raw)); err == nil {
+			return t.UTC()
+		}
+	}
+	return time.Now().UTC()
+}

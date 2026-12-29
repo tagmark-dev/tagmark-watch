@@ -1,0 +1,534 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"github.com/tagmark-dev/tagmark-watch/internal/analyze"
+	"github.com/tagmark-dev/tagmark-watch/internal/diff"
+	"github.com/tagmark-dev/tagmark-watch/internal/fetch"
+	"github.com/tagmark-dev/tagmark-watch/internal/model"
+	"github.com/tagmark-dev/tagmark-watch/internal/report"
+	"github.com/tagmark-dev/tagmark-watch/internal/site"
+	"github.com/tagmark-dev/tagmark-watch/internal/store"
+)
+
+func main() {
+	if len(os.Args) < 2 {
+		usage()
+		os.Exit(1)
+	}
+
+	switch os.Args[1] {
+	case "scan":
+		runScan(os.Args[2:])
+	case "diff":
+		runDiff(os.Args[2:])
+	case "discover":
+		runDiscover()
+	case "ingest":
+		runIngest(os.Args[2:])
+	case "sync":
+		runSync(os.Args[2:])
+	case "rediff":
+		runRediff(os.Args[2:])
+	case "build-site":
+		runBuildSite(os.Args[2:])
+	case "-h", "--help", "help":
+		usage()
+	default:
+		fmt.Fprintf(os.Stderr, "unknown command: %s\n\n", os.Args[1])
+		usage()
+		os.Exit(1)
+	}
+}
+
+func usage() {
+	fmt.Println(`tagmark-watch — Static security & telemetry surface auditor for AI desktop apps & CLIs
+
+Usage:
+  tagmark-watch discover
+      List locally installed AI apps & cached multi-version CLI releases.
+
+  tagmark-watch scan <path> [--name NAME] [--version VER] [--format md|json] [--out FILE]
+      Scan a macOS .app bundle, directory, binary, or .tgz tarball.
+
+  tagmark-watch diff <old> <new> [--name NAME] [--from-version A] [--to-version B] [--format md|json] [--out FILE]
+      Compare two release paths OR two saved snapshot .json files.
+
+  tagmark-watch ingest <target-id> <path> [--version VER] [--targets targets.json] [--data data]
+      Scan a local release into the snapshot store and auto-diff against the previous version.
+
+  tagmark-watch sync [--targets targets.json] [--target ID] [--data data] [--site site] [--dry-run] [--force]
+      Poll upstream release feeds, download & scan new releases, generate diffs, and rebuild the static site.
+
+  tagmark-watch build-site [--targets targets.json] [--data data] [--out site]
+      Build the static watch.tagmark.dev dashboard, per-release reports, RSS feed.xml, and JSON feed.json.`)
+}
+
+func runScan(args []string) {
+	fs := flag.NewFlagSet("scan", flag.ExitOnError)
+	name := fs.String("name", "", "Target display name override")
+	ver := fs.String("version", "", "Version override")
+	format := fs.String("format", "md", "Output format: md or json")
+	outPath := fs.String("out", "", "Write output to file instead of stdout")
+	snapPath := fs.String("save-snapshot", "", "Also write raw JSON snapshot to this file")
+	fs.Parse(reorderFlags(args))
+
+	if fs.NArg() < 1 {
+		fmt.Fprintln(os.Stderr, "error: scan requires <path>")
+		os.Exit(1)
+	}
+
+	snap, err := analyze.ScanPath(fs.Arg(0), analyze.Options{
+		TargetName: *name,
+		Version:    *ver,
+	})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "scan error: %v\n", err)
+		os.Exit(1)
+	}
+
+	if *snapPath != "" {
+		b, _ := json.MarshalIndent(snap, "", "  ")
+		if err := os.WriteFile(*snapPath, b, 0644); err != nil {
+			fmt.Fprintf(os.Stderr, "failed saving snapshot: %v\n", err)
+			os.Exit(1)
+		}
+	}
+
+	var output string
+	if *format == "json" {
+		b, _ := json.MarshalIndent(snap, "", "  ")
+		output = string(b) + "\n"
+	} else {
+		output = report.RenderSnapshotMarkdown(snap)
+	}
+
+	writeOutput(output, *outPath)
+}
+
+func runDiff(args []string) {
+	fs := flag.NewFlagSet("diff", flag.ExitOnError)
+	name := fs.String("name", "", "Target display name override")
+	fromVer := fs.String("from-version", "", "Old version override")
+	toVer := fs.String("to-version", "", "New version override")
+	format := fs.String("format", "md", "Output format: md or json")
+	outPath := fs.String("out", "", "Write output to file instead of stdout")
+	fs.Parse(reorderFlags(args))
+
+	if fs.NArg() < 2 {
+		fmt.Fprintln(os.Stderr, "error: diff requires <old> <new>")
+		os.Exit(1)
+	}
+
+	fromSnap, err := loadOrScan(fs.Arg(0), analyze.Options{TargetName: *name, Version: *fromVer})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error loading old target: %v\n", err)
+		os.Exit(1)
+	}
+	toSnap, err := loadOrScan(fs.Arg(1), analyze.Options{TargetName: *name, Version: *toVer})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error loading new target: %v\n", err)
+		os.Exit(1)
+	}
+
+	rep := diff.Compare(fromSnap, toSnap)
+
+	var output string
+	if *format == "json" {
+		b, _ := json.MarshalIndent(rep, "", "  ")
+		output = string(b) + "\n"
+	} else {
+		output = report.RenderDiffMarkdown(rep)
+	}
+
+	writeOutput(output, *outPath)
+}
+
+func runIngest(args []string) {
+	fs := flag.NewFlagSet("ingest", flag.ExitOnError)
+	ver := fs.String("version", "", "Version override")
+	targetsPath := fs.String("targets", "targets.json", "Path to targets.json")
+	dataDir := fs.String("data", "data", "Snapshot/diff data directory")
+	fs.Parse(reorderFlags(args))
+
+	if fs.NArg() < 2 {
+		fmt.Fprintln(os.Stderr, "error: ingest requires <target-id> <path>")
+		os.Exit(1)
+	}
+	targetID := fs.Arg(0)
+	inputPath := fs.Arg(1)
+
+	displayName := targetID
+	if cfg, err := fetch.LoadConfig(*targetsPath); err == nil {
+		for _, t := range cfg.Targets {
+			if t.ID == targetID {
+				displayName = t.Name
+				break
+			}
+		}
+	}
+
+	snap, err := analyze.ScanPath(inputPath, analyze.Options{
+		TargetName: displayName,
+		Version:    *ver,
+	})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "ingest scan error: %v\n", err)
+		os.Exit(1)
+	}
+	// Strip machine-local source path before committing to shared store
+	snap.SourcePath = filepath.Base(snap.SourcePath)
+
+	st := store.New(*dataDir)
+	prev, err := st.SaveSnapshot(targetID, snap)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "save snapshot error: %v\n", err)
+		os.Exit(1)
+	}
+	fmt.Printf("saved snapshot: %s v%s (%d ms)\n", targetID, snap.Version, snap.DurationMS)
+
+	if prev != nil && prev.Version != snap.Version {
+		rep := diff.Compare(prev, snap)
+		md := report.RenderDiffMarkdown(rep)
+		slug, err := st.SaveDiff(targetID, rep, md)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "save diff error: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("saved diff: %s/%s (risk=%s, critical=%d, high=%d, medium=%d)\n",
+			targetID, slug, strings.ToUpper(string(rep.RiskLevel)),
+			rep.Summary.Critical, rep.Summary.High, rep.Summary.Medium)
+	}
+}
+
+func runSync(args []string) {
+	fs := flag.NewFlagSet("sync", flag.ExitOnError)
+	targetsPath := fs.String("targets", "targets.json", "Path to targets.json")
+	onlyTarget := fs.String("target", "", "Sync only a single target ID")
+	dataDir := fs.String("data", "data", "Snapshot/diff data directory")
+	siteDir := fs.String("site", "site", "Output directory for generated static site (empty to skip)")
+	dryRun := fs.Bool("dry-run", false, "Resolve upstream versions without downloading or writing files")
+	force := fs.Bool("force", false, "Re-download and re-scan even if version already exists in store")
+	fs.Parse(reorderFlags(args))
+
+	cfg, err := fetch.LoadConfig(*targetsPath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "load config error: %v\n", err)
+		os.Exit(1)
+	}
+
+	client := fetch.NewClient()
+	st := store.New(*dataDir)
+	ctx := context.Background()
+
+	var summaryLines []string
+	var elevated []*model.DiffReport
+	failures := 0
+
+	for _, t := range cfg.Targets {
+		if *onlyTarget != "" && t.ID != *onlyTarget {
+			continue
+		}
+		fmt.Printf("[%s] checking %s...\n", t.ID, t.Source.Type)
+		rel, err := client.ResolveLatest(ctx, t)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "[%s] resolve failed: %v\n", t.ID, err)
+			failures++
+			continue
+		}
+
+		alreadyHave := st.HasVersion(t.ID, rel.Version)
+		status := "NEW"
+		if alreadyHave {
+			status = "UP-TO-DATE"
+		}
+		fmt.Printf("[%s] latest=%s (%s) url=%s\n", t.ID, rel.Version, status, rel.DownloadURL)
+
+		if *dryRun || (alreadyHave && !*force) {
+			continue
+		}
+
+		dlDir, err := os.MkdirTemp("", "tagmark-watch-dl-*")
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "[%s] temp dir error: %v\n", t.ID, err)
+			failures++
+			continue
+		}
+
+		artifactPath, err := client.Download(ctx, rel, dlDir)
+		if err != nil {
+			_ = os.RemoveAll(dlDir)
+			fmt.Fprintf(os.Stderr, "[%s] download failed: %v\n", t.ID, err)
+			failures++
+			continue
+		}
+
+		prep, err := fetch.PrepareForScan(artifactPath)
+		if err != nil {
+			_ = os.RemoveAll(dlDir)
+			fmt.Fprintf(os.Stderr, "[%s] unpack failed: %v\n", t.ID, err)
+			failures++
+			continue
+		}
+
+		snap, err := analyze.ScanPath(prep.ScanPath, analyze.Options{
+			TargetName: t.Name,
+			Version:    rel.Version,
+		})
+		prep.Cleanup()
+		_ = os.RemoveAll(dlDir)
+
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "[%s] scan failed: %v\n", t.ID, err)
+			failures++
+			continue
+		}
+		snap.SourcePath = rel.DownloadURL
+
+		prev, err := st.SaveSnapshot(t.ID, snap)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "[%s] save snapshot failed: %v\n", t.ID, err)
+			failures++
+			continue
+		}
+
+		if prev != nil && prev.Version != snap.Version {
+			rep := diff.Compare(prev, snap)
+			md := report.RenderDiffMarkdown(rep)
+			slug, err := st.SaveDiff(t.ID, rep, md)
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "[%s] save diff failed: %v\n", t.ID, err)
+				failures++
+				continue
+			}
+			line := fmt.Sprintf("- **%s** `%s` → `%s`: **%s** (critical=%d, high=%d, medium=%d) [`%s`]",
+				t.Name, prev.Version, snap.Version, strings.ToUpper(string(rep.RiskLevel)),
+				rep.Summary.Critical, rep.Summary.High, rep.Summary.Medium, slug)
+			fmt.Println(line)
+			summaryLines = append(summaryLines, line)
+			if rep.RiskLevel == model.SeverityCritical || rep.RiskLevel == model.SeverityHigh {
+				elevated = append(elevated, rep)
+			}
+		} else {
+			line := fmt.Sprintf("- **%s** `%s`: baseline snapshot saved (%d ms)", t.Name, snap.Version, snap.DurationMS)
+			fmt.Println(line)
+			summaryLines = append(summaryLines, line)
+		}
+	}
+
+	if !*dryRun && *siteDir != "" {
+		if err := site.Build(cfg, st, *siteDir); err != nil {
+			fmt.Fprintf(os.Stderr, "build-site error: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("rebuilt static site in %s\n", *siteDir)
+	}
+
+	// Write GitHub Actions Job Summary when running in CI
+	if sumFile := os.Getenv("GITHUB_STEP_SUMMARY"); sumFile != "" && len(summaryLines) > 0 {
+		var sb strings.Builder
+		sb.WriteString("## Tagmark Watch Sync Summary\n\n")
+		for _, l := range summaryLines {
+			sb.WriteString(l + "\n")
+		}
+		if len(elevated) > 0 {
+			sb.WriteString("\n### Elevated Risk Releases Detected\n\n")
+			for _, r := range elevated {
+				sb.WriteString(report.RenderDiffMarkdown(r))
+				sb.WriteString("\n---\n")
+			}
+		}
+		if f, err := os.OpenFile(sumFile, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644); err == nil {
+			_, _ = f.WriteString(sb.String())
+			f.Close()
+		}
+	}
+
+	if failures > 0 && len(summaryLines) == 0 && !*dryRun {
+		os.Exit(1)
+	}
+}
+
+func runRediff(args []string) {
+	fs := flag.NewFlagSet("rediff", flag.ExitOnError)
+	targetsPath := fs.String("targets", "targets.json", "Path to targets.json")
+	dataDir := fs.String("data", "data", "Snapshot/diff data directory")
+	siteDir := fs.String("site", "site", "Output directory for static site")
+	fs.Parse(reorderFlags(args))
+
+	cfg, err := fetch.LoadConfig(*targetsPath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "load config error: %v\n", err)
+		os.Exit(1)
+	}
+	st := store.New(*dataDir)
+
+	for _, t := range cfg.Targets {
+		hist, err := st.LoadHistory(t.ID)
+		if err != nil || len(hist) < 2 {
+			continue
+		}
+		for i := 1; i < len(hist); i++ {
+			fromPath := filepath.Join(*dataDir, "snapshots", store.SafeFilename(t.ID), hist[i-1].File)
+			toPath := filepath.Join(*dataDir, "snapshots", store.SafeFilename(t.ID), hist[i].File)
+			s1, err1 := st.LoadSnapshotFile(fromPath)
+			s2, err2 := st.LoadSnapshotFile(toPath)
+			if err1 != nil || err2 != nil {
+				continue
+			}
+			rep := diff.Compare(s1, s2)
+			md := report.RenderDiffMarkdown(rep)
+			slug, err := st.SaveDiff(t.ID, rep, md)
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "rediff save error %s: %v\n", t.ID, err)
+				continue
+			}
+			fmt.Printf("rediffed %s/%s: %s (critical=%d, high=%d, medium=%d)\n",
+				t.ID, slug, strings.ToUpper(string(rep.RiskLevel)),
+				rep.Summary.Critical, rep.Summary.High, rep.Summary.Medium)
+		}
+	}
+
+	if *siteDir != "" {
+		if err := site.Build(cfg, st, *siteDir); err != nil {
+			fmt.Fprintf(os.Stderr, "build-site error: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("rebuilt static site in %s\n", *siteDir)
+	}
+}
+
+func runBuildSite(args []string) {
+	fs := flag.NewFlagSet("build-site", flag.ExitOnError)
+	targetsPath := fs.String("targets", "targets.json", "Path to targets.json")
+	dataDir := fs.String("data", "data", "Snapshot/diff data directory")
+	outDir := fs.String("out", "site", "Output directory for static site")
+	fs.Parse(reorderFlags(args))
+
+	cfg, err := fetch.LoadConfig(*targetsPath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "load config error: %v\n", err)
+		os.Exit(1)
+	}
+	st := store.New(*dataDir)
+	if err := site.Build(cfg, st, *outDir); err != nil {
+		fmt.Fprintf(os.Stderr, "build-site error: %v\n", err)
+		os.Exit(1)
+	}
+	fmt.Printf("built static site in %s (index.html, feed.xml, feed.json, api/latest.json)\n", *outDir)
+}
+
+func loadOrScan(path string, opts analyze.Options) (*model.Snapshot, error) {
+	if strings.HasSuffix(strings.ToLower(path), ".json") {
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return nil, err
+		}
+		var snap model.Snapshot
+		if err := json.Unmarshal(b, &snap); err != nil {
+			return nil, err
+		}
+		if opts.TargetName != "" {
+			snap.Target = opts.TargetName
+		}
+		if opts.Version != "" {
+			snap.Version = opts.Version
+		}
+		return &snap, nil
+	}
+	return analyze.ScanPath(path, opts)
+}
+
+func runDiscover() {
+	home, _ := os.UserHomeDir()
+	fmt.Println("Discovered AI desktop apps & local CLI versions:")
+
+	apps := []string{
+		"/Applications/Claude.app",
+		"/Applications/ChatGPT.app",
+		"/Applications/Cursor.app",
+		"/Applications/Windsurf.app",
+		"/Applications/OpenCode.app",
+		"/Applications/T3 Code (Beta).app",
+		"/Applications/Codex.app",
+	}
+	for _, a := range apps {
+		if _, err := os.Stat(a); err == nil {
+			fmt.Printf("  [app]   %s\n", a)
+		}
+	}
+
+	// Claude Code cached bundles
+	claudeBundles := filepath.Join(home, ".local", "share", "claude", "versions", "bundles")
+	if entries, err := os.ReadDir(claudeBundles); err == nil {
+		var names []string
+		for _, e := range entries {
+			if e.IsDir() {
+				names = append(names, filepath.Join(claudeBundles, e.Name(), "claude.app"))
+			}
+		}
+		sort.Strings(names)
+		for _, p := range names {
+			if _, err := os.Stat(p); err == nil {
+				fmt.Printf("  [cli]   %s\n", p)
+			}
+		}
+	}
+
+	// Codex standalone cached releases
+	codexReleases := filepath.Join(home, ".codex", "packages", "standalone", "releases")
+	if entries, err := os.ReadDir(codexReleases); err == nil {
+		var names []string
+		for _, e := range entries {
+			if e.IsDir() {
+				names = append(names, filepath.Join(codexReleases, e.Name()))
+			}
+		}
+		sort.Strings(names)
+		for _, p := range names {
+			if _, err := os.Stat(p); err == nil {
+				fmt.Printf("  [cli]   %s\n", p)
+			}
+		}
+	}
+}
+
+// reorderFlags moves --flag value pairs ahead of positional args so Go's stdlib
+// flag.FlagSet accepts flags anywhere on the command line.
+func reorderFlags(args []string) []string {
+	var flags, pos []string
+	boolFlags := map[string]bool{"--dry-run": true, "-dry-run": true, "--force": true, "-force": true}
+	for i := 0; i < len(args); i++ {
+		a := args[i]
+		if strings.HasPrefix(a, "-") && a != "-" {
+			flags = append(flags, a)
+			if !strings.Contains(a, "=") && !boolFlags[a] && i+1 < len(args) && !strings.HasPrefix(args[i+1], "-") {
+				i++
+				flags = append(flags, args[i])
+			}
+		} else {
+			pos = append(pos, a)
+		}
+	}
+	return append(flags, pos...)
+}
+
+func writeOutput(content, outPath string) {
+	if outPath == "" {
+		fmt.Print(content)
+		return
+	}
+	if err := os.WriteFile(outPath, []byte(content), 0644); err != nil {
+		fmt.Fprintf(os.Stderr, "error writing %s: %v\n", outPath, err)
+		os.Exit(1)
+	}
+	fmt.Fprintf(os.Stderr, "wrote %s\n", outPath)
+}

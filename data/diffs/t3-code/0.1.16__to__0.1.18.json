@@ -1,0 +1,510 @@
+{
+  "target": "T3 Code",
+  "from_version": "0.1.16",
+  "to_version": "0.1.18",
+  "generated_at": "2026-12-29T22:14:18.252171Z",
+  "risk_level": "medium",
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 4,
+    "low": 0,
+    "info": 0
+  },
+  "findings": [
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: docs.cloud.google.com"
+    },
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: drafts.csswg.org"
+    },
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: foo.com"
+    },
+    {
+      "severity": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: t2.gstatic.com"
+    }
+  ],
+  "removed_files": [
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/onnxruntime-node/bin/napi-v6/darwin/arm64/libonnxruntime.1.31.1.dylib",
+      "kind": "dylib",
+      "size": 45086272,
+      "sha256": "e4a3a4867fa4869cc75d64d654aef2b150de7e9eda4665e2a0e60153b7f3d9a1",
+      "entropy": 6.842
+    },
+    {
+      "path": "Contents/Resources/app.asar::apps/server/dist/client/assets/docx_query_bg-nKQizpjC.wasm",
+      "kind": "wasm",
+      "size": 732665,
+      "sha256": "41c37dce5ba4059d11746ef7d1a7fcc591efb0d2ecd9bb15c078edfb2bab51cd",
+      "entropy": 5.749
+    }
+  ],
+  "modified_files": [
+    {
+      "path": "Contents/Frameworks/T3 Code (Beta) Helper (GPU).app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1141,
+      "new_size": 1141,
+      "old_entropy": 5.081,
+      "new_entropy": 5.082,
+      "old_sha256": "42c4a3a7216303592430e977788c22c314a73ea2b2246d3013069a522d1eb94a",
+      "new_sha256": "e2cdd36e279be45f57ea5449625772e2877c6a96d53458b9d844dad08a174f69"
+    },
+    {
+      "path": "Contents/Frameworks/T3 Code (Beta) Helper (GPU).app/Contents/MacOS/T3 Code (Beta) Helper (GPU)",
+      "kind": "macho",
+      "old_size": 221632,
+      "new_size": 221632,
+      "old_entropy": 5.866,
+      "new_entropy": 5.867,
+      "old_sha256": "b969d14698b11610d72c7bfa06166eb9edf9e21bcee9a39db48a6e9873fa5cfd",
+      "new_sha256": "8c6c7ff00252fe2039633f66904aba8706d12aea639ab190e92f6b6cc8e6b063"
+    },
+    {
+      "path": "Contents/Frameworks/T3 Code (Beta) Helper (Plugin).app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1153,
+      "new_size": 1153,
+      "old_entropy": 5.06,
+      "new_entropy": 5.061,
+      "old_sha256": "5de7ec82b71ee141f968046a12c8f331fd9f30b1b8519a9d361555d37eaa2d91",
+      "new_sha256": "592a2250c2fec082218f4aff6be973f42c382c8cce4fdf57dc9c5ad3afc4e198"
+    },
+    {
+      "path": "Contents/Frameworks/T3 Code (Beta) Helper (Plugin).app/Contents/MacOS/T3 Code (Beta) Helper (Plugin)",
+      "kind": "macho",
+      "old_size": 221632,
+      "new_size": 221632,
+      "old_entropy": 5.867,
+      "new_entropy": 5.867,
+      "old_sha256": "ac36c582cd3bf6ca3f82ee5ae32b9efa81f12e84e0763f17402861e2bc92af74",
+      "new_sha256": "23ffeeeb8eb10dd510cf75b85db0aee2204cf4a33e3ccb6e1b089a47760ebb45"
+    },
+    {
+      "path": "Contents/Frameworks/T3 Code (Beta) Helper (Renderer).app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1161,
+      "new_size": 1161,
+      "old_entropy": 5.052,
+      "new_entropy": 5.053,
+      "old_sha256": "5da4f7c0a9bbd10ce616df49a0a10f8392298053a70a0d0e1ef245a9a2f2b6fa",
+      "new_sha256": "f4cc5a1491b2c735199a75fbe0d8b27bbd9038ba6f849d396f78edad0f560e62"
+    },
+    {
+      "path": "Contents/Frameworks/T3 Code (Beta) Helper (Renderer).app/Contents/MacOS/T3 Code (Beta) Helper (Renderer)",
+      "kind": "macho",
+      "old_size": 221632,
+      "new_size": 221632,
+      "old_entropy": 5.867,
+      "new_entropy": 5.867,
+      "old_sha256": "891b7d453eb5cc2bef65b7e346473d2222b5d3a2087086be5889d62876c83f04",
+      "new_sha256": "a6f09e15d06ca3d91b24dc79d3c378ae964a4a0eda02c2f60e2e67a7370f2795"
+    },
+    {
+      "path": "Contents/Frameworks/T3 Code (Beta) Helper.app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1119,
+      "new_size": 1119,
+      "old_entropy": 5.038,
+      "new_entropy": 5.039,
+      "old_sha256": "348031a4af23b722228c47ba2d1589f7c54912b6f115eb5952d334138933e7ab",
+      "new_sha256": "249007978349f97011e57bf62cd7913ddd6b98aebcbd905e7655664cff6c6e58"
+    },
+    {
+      "path": "Contents/Frameworks/T3 Code (Beta) Helper.app/Contents/MacOS/T3 Code (Beta) Helper",
+      "kind": "macho",
+      "old_size": 221616,
+      "new_size": 221616,
+      "old_entropy": 5.867,
+      "new_entropy": 5.867,
+      "old_sha256": "e10aae81ac3a27fbf797662e255b89c359dd5d99820fad84dabaf389e8f02396",
+      "new_sha256": "6fb4f9d14fd0466c30848fbb79cb43e56e6ce95b0b79b3ef6e36bc7a4308c473"
+    },
+    {
+      "path": "Contents/Info.plist",
+      "kind": "other",
+      "old_size": 6231,
+      "new_size": 6231,
+      "old_entropy": 4.79,
+      "new_entropy": 4.793,
+      "old_sha256": "405503a8c3d42a524fa508226ecd6a2622995a2b27a1698db599faf25e76fea1",
+      "new_sha256": "4e490b8a2d8a3785d4cade9f48c2f635b6a421cb32a4bbc455f3139c35e7018f"
+    },
+    {
+      "path": "Contents/MacOS/T3 Code (Beta)",
+      "kind": "macho",
+      "old_size": 53856,
+      "new_size": 53856,
+      "old_entropy": 2.404,
+      "new_entropy": 2.404,
+      "old_sha256": "fc165f07718dc925270dae4905b2e9858270c761422d7543e30a7a4fe11dac3d",
+      "new_sha256": "1c7009d9c785e9ed095f48dc3040a6a89a69cd5352f01c391ee42677496fbf3c"
+    },
+    {
+      "path": "Contents/Resources/app.asar",
+      "kind": "asar",
+      "old_size": 243719476,
+      "new_size": 152815562,
+      "old_entropy": 6.746,
+      "new_entropy": 6.011,
+      "old_sha256": "b3633a09e93a6f227742043f82c797e49b1db2da704ef13492426ecf41ec80b2",
+      "new_sha256": "dfee921beb9efc14c729e2009d294c4693b872e9fab2c63b531517c8e6eef1b7"
+    },
+    {
+      "path": "Contents/Resources/app.asar::apps/server/dist/client/assets/docx_edit_bg-DvmhIqaP.wasm -\u003e docx_edit_bg-DZb5vV5w.wasm",
+      "kind": "wasm",
+      "old_size": 23204334,
+      "new_size": 25833432,
+      "old_entropy": 5.713,
+      "new_entropy": 5.702,
+      "old_sha256": "20c8d89d03c7d2763c696945fd04075a46da7e9cee5fd04012c14d393928af35",
+      "new_sha256": "26a4165b912a27265265fc7a0bf8c82373d79c12eecd8a26ed37b2e5682a2ebb"
+    },
+    {
+      "path": "Contents/Resources/app.asar::apps/server/dist/client/assets/docx_parse_bg-BNPTnwp2.wasm -\u003e docx_parse_bg-BSIvwoMJ.wasm",
+      "kind": "wasm",
+      "old_size": 9784460,
+      "new_size": 10321095,
+      "old_entropy": 5.762,
+      "new_entropy": 5.76,
+      "old_sha256": "f021d3f570575f961737ee8614ce7732aa8ea8ebda48e4c70866ddccdaf47cc1",
+      "new_sha256": "375806d6a08cda22db1a61748def1ddacafad355f8600e80f7e31c9730a160bb"
+    },
+    {
+      "path": "Contents/Resources/app.asar::apps/server/dist/client/assets/fontpack-Dt1HQq2I.wasm -\u003e fontpack-B9dL3-cO.wasm",
+      "kind": "wasm",
+      "old_size": 79735,
+      "new_size": 79993,
+      "old_entropy": 5.605,
+      "new_entropy": 5.602,
+      "old_sha256": "c765f7169287a7b008acc4780b7dedc244142f038e353c1da85e58755d9ef5e2",
+      "new_sha256": "552d7a8e25022a0e7740d73d7155b482b1ce3532c299e405e57a8e1042fc97d2"
+    },
+    {
+      "path": "Contents/Resources/app.asar::apps/server/dist/client/assets/ooxml_opc_bg-Bfl8-VMX.wasm -\u003e ooxml_opc_bg-CpXz5ZQ1.wasm",
+      "kind": "wasm",
+      "old_size": 409202,
+      "new_size": 441660,
+      "old_entropy": 5.976,
+      "new_entropy": 5.949,
+      "old_sha256": "9c595b5294ddecbaf8c713a3b31ea037eb79455207caec5b07a7033c5cf8dd2a",
+      "new_sha256": "5d38cf58f16088b047bbcc0d6398d9140797d7a51b55c0caa8dbd7fea718cc7d"
+    },
+    {
+      "path": "Contents/Resources/app.asar::apps/server/dist/client/assets/pptx_wasm_bg-CMX5A3Ma.wasm -\u003e pptx_wasm_bg-Dhi6ZPrJ.wasm",
+      "kind": "wasm",
+      "old_size": 6935006,
+      "new_size": 7417841,
+      "old_entropy": 5.737,
+      "new_entropy": 5.788,
+      "old_sha256": "b6b562a09fc8505fc79a1b61d6b007e9e89e27750dbd6bcedbd22d2a6e4082ba",
+      "new_sha256": "d473582f61c59b3b93f2df4c0f143eca93f46df21ec903e3c2e5ffbceeb5d485"
+    },
+    {
+      "path": "Contents/Resources/app.asar::apps/server/dist/client/assets/xlsx_wasm_bg-tVe7Kotq.wasm -\u003e xlsx_wasm_bg-Dny7yyQN.wasm",
+      "kind": "wasm",
+      "old_size": 6677459,
+      "new_size": 7334563,
+      "old_entropy": 5.6,
+      "new_entropy": 5.61,
+      "old_sha256": "c2cd9602eb1c7c28631bcbf2a41da363b31365f903f79915edd6d1233d877761",
+      "new_sha256": "7960130ee6539c533916c7d931a65975f1388e442d7c76d37b37ea34cd64f547"
+    },
+    {
+      "path": "Contents/Resources/app.asar::apps/server/dist/client/assets/xlsx_wasm_lean_bg-CTbqYxJ9.wasm -\u003e xlsx_wasm_lean_bg-B_2Mlb_2.wasm",
+      "kind": "wasm",
+      "old_size": 5756631,
+      "new_size": 6411355,
+      "old_entropy": 5.616,
+      "new_entropy": 5.627,
+      "old_sha256": "ae6ee59055bf3863703eeef2cefb8dd321fc1a98dc110ff8dc254c32b0cfc055",
+      "new_sha256": "a0d381d98456d967aceeb299c1856486ce64fa2d6b107bbaf0bddb1f4d0ebbc3"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@clerk/electron-passkeys-darwin-arm64/electron-passkeys.darwin-arm64.node",
+      "kind": "node_addon",
+      "old_size": 752640,
+      "new_size": 752640,
+      "old_entropy": 6.5,
+      "new_entropy": 6.5,
+      "old_sha256": "125d643a71087e0212ef6ad3947a48ee6c173ae9b4972a1e836960b4020a3082",
+      "new_sha256": "344dabb697bb6ffe361e999df2fee37deefb2095d09a409f80d6616d71e313fa"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@clerk/electron-passkeys/electron-passkeys.darwin-arm64.node",
+      "kind": "node_addon",
+      "old_size": 752640,
+      "new_size": 752640,
+      "old_entropy": 6.5,
+      "new_entropy": 6.5,
+      "old_sha256": "fca54e24dd92cf5678436356a4d8bae9296ebc13d339882d3e9a7e2388f5d2c2",
+      "new_sha256": "706d6c978514fecbc69793013be18e862335e047dabc501e173f2f36e45ba8b1"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@crowecawcaw/xa11y-darwin-arm64/xa11y.darwin-arm64.node",
+      "kind": "node_addon",
+      "old_size": 2159504,
+      "new_size": 2159504,
+      "old_entropy": 6.732,
+      "new_entropy": 6.732,
+      "old_sha256": "1b7eacd2a24159697b9d0e1371108c7ccf349e8e75918ff9de746fd73f90dea5",
+      "new_sha256": "564612e4564f749ab19e9b46b4e2fe1652f075c08f141037904498ac481f5f6a"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@ff-labs/fff-bin-darwin-arm64/libfff_c.dylib",
+      "kind": "dylib",
+      "old_size": 5404512,
+      "new_size": 5404512,
+      "old_entropy": 6.697,
+      "new_entropy": 6.697,
+      "old_sha256": "36f45357f91416c23f95eee6e7877b6dc15befae8f5060d69442b085fcd64120",
+      "new_sha256": "ce23562ddc1c28163b7249f5a76d8726ccafbea3c7ad68222bf223223485295c"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@koromix/koffi-darwin-arm64/darwin_arm64/koffi.node",
+      "kind": "node_addon",
+      "old_size": 1237888,
+      "new_size": 1237888,
+      "old_entropy": 6.475,
+      "new_entropy": 6.475,
+      "old_sha256": "545efbd07ad187dadc63d3aa90887ac45fe4d5744601f5d806e36fa1b5c4d6b2",
+      "new_sha256": "3712de907a4b171cfcf3142b21848e9f4e52abf3b1c686ba256bf31edb24a86e"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@napi-rs/keyring-darwin-arm64/keyring.darwin-arm64.node",
+      "kind": "node_addon",
+      "old_size": 506656,
+      "new_size": 506656,
+      "old_entropy": 6.444,
+      "new_entropy": 6.444,
+      "old_sha256": "d27545861ff6fde877865a3aba56e5f173698964691bf9a6782fa1e5b1de4f2b",
+      "new_sha256": "cd115db00431cf25c538a209f493ab09c86278808d26fbbeaaa5f8e1c9129566"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@napi-rs/keyring/keyring.darwin-arm64.node",
+      "kind": "node_addon",
+      "old_size": 506656,
+      "new_size": 506656,
+      "old_entropy": 6.444,
+      "new_entropy": 6.444,
+      "old_sha256": "90fba882af81787e0cee428ea2d2fa8c879ec9ab8378990d41112931d7b39395",
+      "new_sha256": "f5bd0e8d3ff6bbc5dbb44ba0d066ea8b34d90dc4c23841b67fc848fac5ccdf21"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@transcribe-cpp/darwin-arm64-metal/libggml-base.dylib",
+      "kind": "dylib",
+      "old_size": 705760,
+      "new_size": 705760,
+      "old_entropy": 6.739,
+      "new_entropy": 6.739,
+      "old_sha256": "8d3b639b2be6c2cfcbfb9c9136224ef600099d308828d3d0da2a646d0a49930c",
+      "new_sha256": "ca95b876286636c8b030071d321aa2e19de0e3c3a857edaa637e605056dea5e2"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@transcribe-cpp/darwin-arm64-metal/libggml-cpu.dylib",
+      "kind": "dylib",
+      "old_size": 952944,
+      "new_size": 952944,
+      "old_entropy": 6.806,
+      "new_entropy": 6.805,
+      "old_sha256": "7b252f0f5a7f6412b5eadd0f473eca8bf5620c755a70a99fb955e548d1afb4ba",
+      "new_sha256": "4a286ef8c24e24d547cd49bd838929bd7c4ae2624541a61cde32e6d6a6fff745"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@transcribe-cpp/darwin-arm64-metal/libggml-metal.dylib",
+      "kind": "dylib",
+      "old_size": 6058976,
+      "new_size": 6058976,
+      "old_entropy": 5.085,
+      "new_entropy": 5.085,
+      "old_sha256": "02909b705f617061a74e16783279482f0dfa3770afd08ab17c2afc76cad9ca48",
+      "new_sha256": "4687ceaac2514ece249eb5376bfb572d1e50130c6f8e0088ec1f30935d768241"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@transcribe-cpp/darwin-arm64-metal/libggml.dylib",
+      "kind": "dylib",
+      "old_size": 91088,
+      "new_size": 91088,
+      "old_entropy": 3.358,
+      "new_entropy": 3.357,
+      "old_sha256": "a98e5c2c4677b47830888a34e10eae87216bb9e3d7e190a9290be0f589a8b1be",
+      "new_sha256": "6fe3abb491d2ef84bc7866f2a3218340752eb335bc03d993479fc9ec93c80813"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@transcribe-cpp/darwin-arm64-metal/libtranscribe.dylib",
+      "kind": "dylib",
+      "old_size": 2149232,
+      "new_size": 2149232,
+      "old_entropy": 6.68,
+      "new_entropy": 6.68,
+      "old_sha256": "704afac10def20b0441e8d2b8c09716bd062bee197be016739b3638b077e54cc",
+      "new_sha256": "99f9aeb3a4427a347f919a1220b274e96eb6a36f5db572485261ce8ce254931f"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@yuuang/ffi-rs-darwin-arm64/ffi-rs.darwin-arm64.node",
+      "kind": "node_addon",
+      "old_size": 719568,
+      "new_size": 735984,
+      "old_entropy": 6.257,
+      "new_entropy": 6.177,
+      "old_sha256": "3dcb968018bf7f469d25ab903ba1ce5467c84a526266cebee0778b0235aa86ca",
+      "new_sha256": "822cb01261a46ccbe2c2b92fadccf933beee662d763c8585c64a1f32febf1e2e"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/node-pty/build/Release/pty.node",
+      "kind": "node_addon",
+      "old_size": 109648,
+      "new_size": 109648,
+      "old_entropy": 4.255,
+      "new_entropy": 4.254,
+      "old_sha256": "693742a64b981bbde3b7c01d783c37125de21879b9e0cfa2ed589a57b2d00a13",
+      "new_sha256": "5ff0f48d09f85f5e66bdf97abe7768ab9ecdb0d8c39641cd126dfeaeb385ed65"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/node-pty/build/Release/spawn-helper",
+      "kind": "macho",
+      "old_size": 53344,
+      "new_size": 53344,
+      "old_entropy": 2.283,
+      "new_entropy": 2.283,
+      "old_sha256": "39d348a12f3968429b96ee4182206410b0617ea55060798b839088d6fc6afcad",
+      "new_sha256": "cf6e80292790bf3c1c5e2b24c9c400fa6815360efa34efb90929b3bddb0f94d4"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/node-pty/prebuilds/darwin-arm64/pty.node",
+      "kind": "node_addon",
+      "old_size": 104656,
+      "new_size": 104656,
+      "old_entropy": 4.19,
+      "new_entropy": 4.189,
+      "old_sha256": "1ad68f8acb568ac60a3703eccb3fb8060ebafa2a039c9361c55df47dc65da549",
+      "new_sha256": "a3f301c313bd14f09b8e8c15a6bc7ad1657de22ff752a0e21da9df6fbfa1a5da"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper",
+      "kind": "macho",
+      "old_size": 69376,
+      "new_size": 69376,
+      "old_entropy": 1.806,
+      "new_entropy": 1.806,
+      "old_sha256": "b6863d474528bea048957ec54e5d85232a24fabc45e5f50fcc1fe1c4162cb716",
+      "new_sha256": "1c8d22142a529a74fbdebcbf3ce8f3f82e10e3bb8eb0167c53ff9da4cf3f6778"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/objc-js/prebuilds/darwin-arm64/node.napi.armv8.node",
+      "kind": "node_addon",
+      "old_size": 639152,
+      "new_size": 639152,
+      "old_entropy": 6.355,
+      "new_entropy": 6.355,
+      "old_sha256": "efd1ebb7c7e0d42c218337d506cfb800488e3550c2a1de1f93109ec3da08099c",
+      "new_sha256": "9414ed62d8384c33717d28aaffbb044547b52d4e3dc6f1601fedbd6c64217e71"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/onnxruntime-node/bin/napi-v6/darwin/arm64/libonnxruntime.1.dylib",
+      "kind": "dylib",
+      "old_size": 45086272,
+      "new_size": 45086272,
+      "old_entropy": 6.842,
+      "new_entropy": 6.842,
+      "old_sha256": "57f14597f1cc0b96b1b627035eac92af6f608630a85d34a5af33f0d8d700dc0c",
+      "new_sha256": "8ddc29e3a0409a8bcb40eca6ef0ec770f1b35d2cdb899254458286159c92e149"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/onnxruntime-node/bin/napi-v6/darwin/arm64/onnxruntime_binding.node",
+      "kind": "node_addon",
+      "old_size": 339904,
+      "new_size": 339904,
+      "old_entropy": 5.969,
+      "new_entropy": 5.968,
+      "old_sha256": "926ef9b592d4b6636db8cdb22e44e56b54a56a1e1d0e7c0b3603f9d77e7a6998",
+      "new_sha256": "af2ebfe6dd6148a1bf2c4815e5968273b847f95e8bb98dbc9dd2b23889295cd3"
+    },
+    {
+      "path": "Contents/Resources/app.asar::apps/desktop/prod-resources/resource-monitor/t3-resource-monitor",
+      "kind": "macho",
+      "old_size": 580048,
+      "new_size": 580480,
+      "old_entropy": 6.538,
+      "new_entropy": 6.587,
+      "old_sha256": "779208d2aac1a55e4d142e734f6ef65620efe0831c030bc54bcd83bdefdbe845",
+      "new_sha256": "db9ca1dfbaecc562b53bbdefd0b74aa2d8c34ca96abfd8808d66bc906e9fde24"
+    },
+    {
+      "path": "Contents/Resources/apple-speech/t3-apple-speech",
+      "kind": "macho",
+      "old_size": 159200,
+      "new_size": 159200,
+      "old_entropy": 4.32,
+      "new_entropy": 4.319,
+      "old_sha256": "b98102da1f7ffa3583d4be7f2c3f3a7b3b72f07f4a78b9f734575994563346a9",
+      "new_sha256": "ae9f2a279770be587ef8c7d509c8e7d562c5eed3e72e5daf3bcccaa1b797a825"
+    },
+    {
+      "path": "Contents/Resources/node_modules/@cursor/sdk-darwin-arm64/bin/cursorsandbox",
+      "kind": "macho",
+      "old_size": 3561792,
+      "new_size": 4274544,
+      "old_entropy": 6.772,
+      "new_entropy": 6.504,
+      "old_sha256": "e39e30a9d5907c10b1bf5ae3efcc99639f95e3e4d80dfaa1c096d6cb210fafa9",
+      "new_sha256": "60a5ee66570787df99a76bfde5107365210353c5928a16b59125f094430f8b44"
+    },
+    {
+      "path": "Contents/Resources/node_modules/@cursor/sdk-darwin-arm64/bin/rg",
+      "kind": "macho",
+      "old_size": 4583920,
+      "new_size": 4583920,
+      "old_entropy": 6.488,
+      "new_entropy": 6.488,
+      "old_sha256": "86b42230ca3b6835ccec2ca206780a0fb8b6ce8bdd4c4734d36ae1af1025127f",
+      "new_sha256": "b5043ac1a6fd298702356bc9e40aa014ef43e323474ef3540eecf6571b505b4f"
+    },
+    {
+      "path": "Contents/Resources/node_modules/@cursor/sdk-darwin-arm64/vendor/tree-sitter-bash/binding.node",
+      "kind": "node_addon",
+      "old_size": 1505856,
+      "new_size": 1505856,
+      "old_entropy": 4.64,
+      "new_entropy": 4.64,
+      "old_sha256": "032eb916f9c3d64c9cbdb319d2dc779c6bf818a2463dd521f4128406cf1b3533",
+      "new_sha256": "3f063f3510f9d6affc0a22198bf0c889e82ea5eaeb309b13fcfcad273db3d7aa"
+    },
+    {
+      "path": "Contents/Resources/node_modules/@cursor/sdk-darwin-arm64/vendor/tree-sitter/binding.node",
+      "kind": "node_addon",
+      "old_size": 472016,
+      "new_size": 472016,
+      "old_entropy": 5.888,
+      "new_entropy": 5.888,
+      "old_sha256": "17b00d3575d14f9a2737fef6562a1bb57060b8d90418a32239349053afa21b98",
+      "new_sha256": "279410022cc3345bdb37e913c874523ed7e0d87076d2f8507ad3918f08c6ffa6"
+    },
+    {
+      "path": "Contents/Resources/resource-monitor/t3-resource-monitor",
+      "kind": "macho",
+      "old_size": 595872,
+      "new_size": 596304,
+      "old_entropy": 6.488,
+      "new_entropy": 6.537,
+      "old_sha256": "021ff4af27cd368ce2192aa98618b9fb20fc6b356226fa07b387caf85f1a200d",
+      "new_sha256": "3a47b6f59a3fab20d828eee845912317cb9c387eeae016a74155822e1c2af53c"
+    }
+  ],
+  "added_domains": [
+    "docs.cloud.google.com",
+    "drafts.csswg.org",
+    "foo.com",
+    "t2.gstatic.com"
+  ]
+}

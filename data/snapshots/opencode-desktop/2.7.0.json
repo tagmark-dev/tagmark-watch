@@ -1,0 +1,330 @@
+{
+  "schema_version": "1",
+  "target": "OpenCode Desktop",
+  "version": "2.7.0",
+  "bundle_id": "ai.opencode.desktop",
+  "source_path": "https://github.com/anomalyco/opencode/releases/download/v2.7.0/opencode-desktop-mac-arm64.dmg",
+  "kind": "macos_app",
+  "scanned_at": "2026-12-29T22:12:58.169454Z",
+  "duration_ms": 993,
+  "entitlements": {
+    "com.apple.security.device.audio-input": "true"
+  },
+  "privacy_keys": {
+    "NSDesktopFolderUsageDescription": "OpenCode uses files on your Desktop for projects you open and commands you run there.",
+    "NSDocumentsFolderUsageDescription": "OpenCode uses files in your Documents folder for projects you open and commands you run there.",
+    "NSDownloadsFolderUsageDescription": "OpenCode uses files in your Downloads folder for projects you open and commands you run there.",
+    "NSLocalNetworkUsageDescription": "OpenCode connects to devices on your local network for SSH servers you add, commands you run in its terminals, and sites you open in the browser pane.",
+    "NSMicrophoneUsageDescription": "OpenCode uses the microphone when you dictate prompts or join voice sessions.",
+    "NSNetworkVolumesUsageDescription": "OpenCode uses files on network volumes for projects you open and commands you run there.",
+    "NSRemovableVolumesUsageDescription": "OpenCode uses files on removable volumes for projects you open and commands you run there."
+  },
+  "url_schemes": [
+    "opencode"
+  ],
+  "files": [
+    {
+      "path": "Contents/Info.plist",
+      "kind": "other",
+      "size": 2384,
+      "sha256": "f2bbd5ce1d81744ef4410b23b756b708586021704c99205a0781afc15cf17382",
+      "entropy": 4.976
+    },
+    {
+      "path": "Contents/MacOS/OpenCode",
+      "kind": "macho",
+      "size": 107865840,
+      "sha256": "b62a512a433a47ab6f51134266a3405badb04dd0fc873d2ac81999a66707a407",
+      "entropy": 6.932
+    },
+    {
+      "path": "Contents/Resources/i18n/locales.pack",
+      "kind": "opaque_bin",
+      "size": 2831635,
+      "sha256": "7062b07e22b3ffde3e18ecfd9a20be67b130e9be49644b06d16dba2ef536febb",
+      "entropy": 7.999,
+      "high_entropy": true
+    },
+    {
+      "path": "Contents/Resources/opencode-cli",
+      "kind": "macho",
+      "size": 238128112,
+      "sha256": "4a5e35841728093127d165ec5c8a4224e6fc88e770b230a87f0b73691a8809f4",
+      "entropy": 6.967
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/browser.bin",
+      "kind": "opaque_bin",
+      "size": 483479,
+      "sha256": "5dce35b5bace86e88ff91f513d7f4d5321d2c3912cb6e074f4d331c75583094f",
+      "entropy": 5.451
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/btw.bin",
+      "kind": "opaque_bin",
+      "size": 25798,
+      "sha256": "75f193ccda9821dd16658ea860d7f2af2aa381c02a0b4afe548c4a9470fedef4",
+      "entropy": 5.163
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/context.bin",
+      "kind": "opaque_bin",
+      "size": 506970,
+      "sha256": "9cb20d7905cbd7826ffbcfc057525c5e9085a049eaebf0f7f94a7da53d341fb5",
+      "entropy": 6.511
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/debug.bin",
+      "kind": "opaque_bin",
+      "size": 178416,
+      "sha256": "5daf579483271075ce81db64045d7ede3408283a2f3fab18016a54821a18ce91",
+      "entropy": 6.511
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/details.bin",
+      "kind": "opaque_bin",
+      "size": 246983,
+      "sha256": "1018bf1cd3b77f1e33b58165d99856d83841765406cf6a9e159c0eba5ae2400d",
+      "entropy": 6.521
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/file.bin",
+      "kind": "opaque_bin",
+      "size": 115888,
+      "sha256": "65ef01eb3e51887e91bf2edba6a38546c7ac77ac6fa1d2bd844bc264ba201b97",
+      "entropy": 6.354
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/goal.bin",
+      "kind": "opaque_bin",
+      "size": 10667,
+      "sha256": "a1cff2f3653dad149c947294c52cd76b61e1389d46d066ac36de26b00dccf1b8",
+      "entropy": 4.108
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/media.bin",
+      "kind": "opaque_bin",
+      "size": 2165,
+      "sha256": "db9e5cdd2d38d6ceb0e19bee7f825a6d022051395e54ad1f1f2428e8f73420ec",
+      "entropy": 4.97
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/microsoft-office.bin",
+      "kind": "opaque_bin",
+      "size": 12649,
+      "sha256": "aa5bcc9a30507801dffbc428545409dbba3fa948742c09840b5e3f117eef390d",
+      "entropy": 6.074
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/pairing.bin",
+      "kind": "opaque_bin",
+      "size": 36747,
+      "sha256": "a05df5b124a6b1e8ea8938e2aabd910c1af0c4154ecac27f20003b5fe60b0e5f",
+      "entropy": 5.084
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/review.bin",
+      "kind": "opaque_bin",
+      "size": 76193,
+      "sha256": "9d0364dd81ec2820a340db5f4c46a50e7f57186461e905cd85adae561e9f1a17",
+      "entropy": 6.267
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/sources.bin",
+      "kind": "opaque_bin",
+      "size": 2297,
+      "sha256": "0ef3a9a77b6fcd24d12f1a7311355bbd887db29c73e7768c3f1c515fcc7cf16d",
+      "entropy": 5.941
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/ssh.bin",
+      "kind": "opaque_bin",
+      "size": 158390,
+      "sha256": "a3851dadbb76f636b637f87ac73f528bbfd81a2fbf21c96161d792d35b2734c9",
+      "entropy": 6.479
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/terminal.bin",
+      "kind": "opaque_bin",
+      "size": 84604,
+      "sha256": "13740370ac9519128b2ae872ac7b72375af1f456d5324972de07ffd4f476e9dc",
+      "entropy": 6.372
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/updater.bin",
+      "kind": "opaque_bin",
+      "size": 251643,
+      "sha256": "935c6206f7b3821bb405e7617fa481dec447a1c0cbe8645ec7d02ee3f0d345f5",
+      "entropy": 6.509
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/wsl.bin",
+      "kind": "opaque_bin",
+      "size": 198424,
+      "sha256": "57d19a9e690b5409dab5c6a60aac4a1b7956e4959a814116417a702edcadf43d",
+      "entropy": 6.468
+    },
+    {
+      "path": "Contents/Resources/sounds.pack",
+      "kind": "opaque_bin",
+      "size": 409441,
+      "sha256": "2371cb1126bc308cd1a7ae389f3c9dda3bf9af2fbe6b11f57c2238ca77d532ec",
+      "entropy": 7.968,
+      "high_entropy": true
+    }
+  ],
+  "stats": {
+    "total_files": 64,
+    "total_bytes": 363865002,
+    "asar_archives": 0,
+    "asar_entries": 0,
+    "native_binaries": 2,
+    "wasm_modules": 0,
+    "opaque_high_entropy": 2
+  },
+  "domains": [
+    "a.co",
+    "accounts.google.com",
+    "agent.tinyfish.ai",
+    "ai-gateway.vercel.sh",
+    "ai-sdk.local",
+    "ai.azure.com",
+    "ai.dev",
+    "ai.google.dev",
+    "aiplatform.googleapis.com",
+    "aistudio.google.com",
+    "anoma.ly",
+    "api.anthropic.com",
+    "api.cerebras.ai",
+    "api.cloudflare.com",
+    "api.cohere.ai",
+    "api.cohere.com",
+    "api.deepgram.com",
+    "api.deepinfra.com",
+    "api.deepseek.com",
+    "api.digitalocean.com",
+    "api.fireworks.ai",
+    "api.githubcopilot.com",
+    "api.groq.com",
+    "api.kilo.ai",
+    "api.llmgateway.io",
+    "api.meta.ai",
+    "api.minimax.io",
+    "api.mistral.ai",
+    "api.moonshot.ai",
+    "api.openai.com",
+    "api.perplexity.ai",
+    "api.poe.com",
+    "api.portkey.ai",
+    "api.tavily.com",
+    "api.together.xyz",
+    "api.typesafe.ai",
+    "api.venice.ai",
+    "api.x.ai",
+    "api.z.ai",
+    "ark.ap-southeast.bytepluses.com",
+    "ark.cn-beijing.volces.com",
+    "auth.openai.com",
+    "auth.x.ai",
+    "babel.dev",
+    "babeljs.io",
+    "beacon.claude-ai.staging.ant.dev",
+    "bit.ly",
+    "blog.example.dev",
+    "bun.com",
+    "cdn.jsdelivr.net",
+    "chatgpt.com",
+    "chromewebstore.google.com",
+    "claude-staging.fedstart.com",
+    "claude.ai",
+    "claude.com",
+    "claude.fedstart.com",
+    "clients2.google.com",
+    "cloud.digitalocean.com",
+    "cloud.google.com",
+    "cloudresourcemanager.googleapis.com",
+    "code.claude.com",
+    "cognitiveservices.azure.com",
+    "company.ghe.com",
+    "discord.com",
+    "dns.iroh.link",
+    "docs.anthropic.com",
+    "docs.aws.amazon.com",
+    "docs.example.dev",
+    "docs.expo.dev",
+    "eslint.org",
+    "feross.org",
+    "formulae.brew.sh",
+    "fulcio.sigstore.dev",
+    "gateway.ai.cloudflare.com",
+    "generativelanguage.googleapis.com",
+    "help.openai.com",
+    "inference.baseten.co",
+    "inference.do-ai.run",
+    "integrate.api.nvidia.com",
+    "management.azure.com",
+    "mathiasbynens.github.io",
+    "mcp-proxy.anthropic.com",
+    "mcp.exa.ai",
+    "mcp.firecrawl.dev",
+    "models.opencode.ai",
+    "nextjs.org",
+    "npm.jsr.io",
+    "oauth2.googleapis.com",
+    "opencode.ai",
+    "openrouter.ai",
+    "opentunnel.xyz",
+    "platform.claude.com",
+    "poe.com",
+    "react-native.canny.io",
+    "registry.mycorp.com",
+    "rekor.sigstore.dev",
+    "search.parallel.ai",
+    "signin-fips.amazonaws-us-gov.com",
+    "spec.openapis.org",
+    "staging-dns.iroh.link",
+    "standardschema.dev",
+    "streams.videolan.org",
+    "sts.amazonaws.com",
+    "tuf-repo-cdn.sigstore.dev",
+    "ui.shadcn.com",
+    "www.google.com",
+    "www.googleapis.com",
+    "www.gstatic.com",
+    "www.pcre.org",
+    "www.rockauto.com",
+    "www.world",
+    "wwww.certigna.fr",
+    "zenmux.ai"
+  ],
+  "endpoints": [
+    "/v1/messages",
+    "/v1/messages/batches",
+    "/v1/messages/count_tokens",
+    "/v1/metrics",
+    "/v1/responses"
+  ],
+  "recon_signals": [
+    {
+      "category": "dynamic_loader",
+      "signal": "WebAssembly.instantiate",
+      "files": [
+        "Contents/Resources/opencode-cli"
+      ]
+    },
+    {
+      "category": "input_monitoring",
+      "signal": "CGEventTapCreate",
+      "files": [
+        "Contents/MacOS/OpenCode"
+      ]
+    },
+    {
+      "category": "input_monitoring",
+      "signal": "addGlobalMonitorForEvents",
+      "files": [
+        "Contents/MacOS/OpenCode"
+      ]
+    }
+  ]
+}
