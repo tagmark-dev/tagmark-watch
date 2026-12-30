@@ -1278,17 +1278,17 @@ const indexTmpl = `{{define "page"}}<!doctype html>
             {{if .Diffs}}
               {{$latestRep := (index .Diffs 0).Report}}
               {{if isIncompleteDiff $latestRep}}
-                <span class="risk-text r-high">INCOMPLETE</span>
+                <a class="risk-text r-high" href="{{.LatestDiffURL}}">INCOMPLETE</a>
               {{else if or $latestRep.CorrelatedAlert (eq $latestRep.RiskLevel "critical")}}
-                <span class="risk-text r-critical">{{diffBadgeLabel $latestRep}}</span>
+                <a class="risk-text r-critical" href="{{.LatestDiffURL}}">{{diffBadgeLabel $latestRep}}</a>
               {{else if eq $latestRep.RiskLevel "high"}}
-                <span class="risk-text r-high">HIGH</span>
+                <a class="risk-text r-high" href="{{.LatestDiffURL}}">HIGH</a>
               {{else if eq $latestRep.RiskLevel "medium"}}
-                <span class="risk-text r-medium">MEDIUM</span>
+                <a class="risk-text r-medium" href="{{.LatestDiffURL}}">MEDIUM</a>
               {{else if gt (len $latestRep.NotableRemovals) 0}}
-                <span class="risk-text r-ok">Removals</span>
+                <a class="risk-text r-ok" href="{{.LatestDiffURL}}">Removals</a>
               {{else}}
-                <span class="risk-text r-muted">Routine</span>
+                <a class="risk-text r-muted" href="{{.LatestDiffURL}}">Routine</a>
               {{end}}
             {{else if .Snapshot}}
               {{if and .Snapshot.ScanStatus (ne .Snapshot.ScanStatus "COMPLETE")}}
@@ -1302,7 +1302,6 @@ const indexTmpl = `{{define "page"}}<!doctype html>
           </td>
           <td class="row-actions col-hide-sm">
             <a href="{{.TargetPageURL}}">View report</a>
-            {{if .LatestDiffURL}}<a class="muted-link" href="{{.LatestDiffURL}}">Diff</a>{{end}}
           </td>
         </tr>
         {{end}}
