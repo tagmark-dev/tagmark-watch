@@ -611,21 +611,22 @@ func renderTemplate(outPath, tmplSrc string, data any) error {
 const sharedCSS = `{{define "styles"}}
 <style>
   :root {
-    --bg: #0b0d12;
-    --surface: #12161f;
-    --surface-2: #181e2a;
-    --border: #242c3d;
-    --text: #e6eaf2;
-    --muted: #8b95a7;
-    --accent: #6ee7b7;
-    --critical: #f87171;
-    --critical-bg: rgba(248,113,113,.14);
-    --high: #fb923c;
-    --high-bg: rgba(251,146,60,.14);
-    --medium: #facc15;
-    --medium-bg: rgba(250,204,21,.12);
-    --info: #94a3b8;
-    --info-bg: rgba(148,163,184,.12);
+    --bg: #111214;
+    --surface: #17191c;
+    --surface-2: #1e2024;
+    --border: #2a2d33;
+    --text: #e4e6ea;
+    --muted: #9096a2;
+    --accent: #7aa2d4;
+    --ok: #6ca982;
+    --critical: #e06c75;
+    --critical-bg: rgba(224,108,117,.13);
+    --high: #d98b54;
+    --high-bg: rgba(217,139,84,.13);
+    --medium: #cbb05a;
+    --medium-bg: rgba(203,176,90,.12);
+    --info: #9096a2;
+    --info-bg: rgba(144,150,162,.1);
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
   }
@@ -635,24 +636,94 @@ const sharedCSS = `{{define "styles"}}
     background: var(--bg);
     color: var(--text);
     font-family: var(--sans);
+    font-size: 15px;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 28px 20px 64px; }
   header.top {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
   }
-  .brand { display: flex; align-items: baseline; gap: 10px; }
-  .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; font-weight: 700; }
-  .brand .tag { font-family: var(--mono); font-size: 0.78rem; color: var(--accent); background: rgba(110,231,183,.1); padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(110,231,183,.25); }
-  nav.links { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.88rem; font-family: var(--mono); }
+  .brand { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .brand h1 { margin: 0; font-size: 1.25rem; letter-spacing: -0.02em; font-weight: 650; }
+  .brand .tag { font-family: var(--mono); font-size: 0.76rem; color: var(--muted); }
+  nav.links { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.88rem; }
   nav.links a { color: var(--muted); white-space: nowrap; }
   nav.links a:hover { color: var(--text); }
-  .lead { color: var(--muted); max-width: 72ch; margin: 0 0 28px; font-size: 0.98rem; }
-  h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 32px 0 14px; font-family: var(--mono); }
+  .lead { color: var(--muted); max-width: 74ch; margin: 0 0 14px; font-size: 0.96rem; }
+  .status-line {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+    padding: 9px 0 18px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+    font-size: 0.84rem; color: var(--muted);
+  }
+  .status-line strong { color: var(--text); font-weight: 500; }
+  h2 { font-size: 1.04rem; font-weight: 650; letter-spacing: -0.01em; color: var(--text); margin: 32px 0 12px; }
+  .clients-wrap { overflow-x: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  table.clients-table {
+    width: 100%; border-collapse: collapse; background: transparent; border: none; border-radius: 0;
+    font-size: 0.88rem; font-variant-numeric: tabular-nums;
+  }
+  table.clients-table th {
+    background: transparent; color: var(--muted); font-family: var(--sans); font-size: 0.78rem;
+    font-weight: 500; text-transform: none; padding: 8px 10px; border-bottom: 1px solid var(--border);
+  }
+  table.clients-table th:first-child, table.clients-table td:first-child { padding-left: 0; }
+  table.clients-table th:last-child, table.clients-table td:last-child { padding-right: 0; }
+  table.clients-table td { padding: 10px 10px; border-bottom: 1px solid #22252b; vertical-align: middle; }
+  table.clients-table tbody tr:last-child td { border-bottom: none; }
+  table.clients-table tbody tr:hover td { background: rgba(255,255,255,.02); }
+  .client-name { font-weight: 600; color: var(--text); }
+  .client-sub { font-size: 0.78rem; color: var(--muted); }
+  .num { text-align: right; font-family: var(--mono); font-size: 0.82rem; color: var(--muted); white-space: nowrap; }
+  .num strong { color: var(--text); font-weight: 500; }
+  .ver-mono { font-family: var(--mono); font-size: 0.82rem; color: var(--text); white-space: nowrap; }
+  .risk-text { font-family: var(--mono); font-size: 0.76rem; font-weight: 600; white-space: nowrap; }
+  .risk-text.r-critical { color: var(--critical); }
+  .risk-text.r-high { color: var(--high); }
+  .risk-text.r-medium { color: var(--medium); }
+  .risk-text.r-muted { color: var(--muted); font-weight: 500; }
+  .risk-text.r-ok { color: var(--ok); font-weight: 500; }
+  .row-actions { white-space: nowrap; text-align: right; font-size: 0.84rem; }
+  .row-actions a.muted-link { color: var(--muted); margin-left: 10px; }
+  .row-actions a.muted-link:hover { color: var(--text); }
+  .filter-tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--border); margin-bottom: 4px; flex-wrap: wrap; }
+  .filter-tab {
+    background: none; border: none; border-bottom: 2px solid transparent; padding: 6px 0 8px;
+    margin-bottom: -1px; color: var(--muted); font-family: var(--sans); font-size: 0.85rem; cursor: pointer;
+  }
+  .filter-tab:hover { color: var(--text); }
+  .filter-tab.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 550; }
+  .flat-list { display: flex; flex-direction: column; }
+  .flat-row {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+    padding: 13px 0; border-bottom: 1px solid #22252b;
+  }
+  .flat-row:last-child { border-bottom: none; }
+  .flat-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .flat-title { font-weight: 600; color: var(--text); font-size: 0.93rem; }
+  .flat-title code { background: transparent; padding: 0; color: var(--muted); font-weight: 500; font-size: 0.86rem; }
+  .flat-summary { font-size: 0.86rem; color: #c7cbd4; }
+  .flat-meta { font-size: 0.78rem; color: var(--muted); }
+  .flat-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .tag-quiet { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+  .feeds-section { margin-top: 34px; padding-top: 8px; }
+  .feeds-list { border-top: 1px solid var(--border); }
+  .feed-line {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px;
+    padding: 10px 0; border-bottom: 1px solid #22252b; font-size: 0.86rem;
+  }
+  .feed-line-left { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+  .feed-line-left strong { color: var(--text); font-weight: 550; }
+  .feed-line-left span { color: var(--muted); font-size: 0.83rem; }
+  .feed-line-actions { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 0.78rem; }
+  .btn-link {
+    background: none; border: none; padding: 0; color: var(--accent); font-family: var(--mono);
+    font-size: 0.78rem; cursor: pointer;
+  }
+  .btn-link:hover { text-decoration: underline; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
   .card {
     background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
@@ -695,16 +766,16 @@ const sharedCSS = `{{define "styles"}}
   .badge-high { color: var(--high); background: var(--high-bg); border: 1px solid rgba(251,146,60,.35); }
   .badge-medium { color: var(--medium); background: var(--medium-bg); border: 1px solid rgba(250,204,21,.3); }
   .badge-info { color: var(--info); background: var(--info-bg); border: 1px solid rgba(148,163,184,.25); }
-  .badge-clean { color: var(--accent); background: rgba(110,231,183,.12); border: 1px solid rgba(110,231,183,.3); }
-  .badge-retro { color: #93c5fd; background: rgba(147,197,253,.12); border: 1px solid rgba(147,197,253,.32); }
+  .badge-clean { color: var(--ok); background: rgba(108,169,130,.12); border: 1px solid rgba(108,169,130,.3); }
+  .badge-retro { color: var(--accent); background: rgba(122,162,212,.12); border: 1px solid rgba(122,162,212,.3); }
   .retro-banner {
-    background: rgba(147,197,253,.08); border: 1px solid rgba(147,197,253,.28); border-radius: 10px;
-    padding: 12px 16px; margin-bottom: 18px; font-size: 0.84rem; color: #cbd5e1; line-height: 1.5;
+    background: rgba(122,162,212,.07); border: 1px solid rgba(122,162,212,.25); border-radius: 6px;
+    padding: 12px 15px; margin-bottom: 16px; font-size: 0.84rem; color: #c7cbd4; line-height: 1.5;
   }
-  .retro-banner strong { color: #93c5fd; }
+  .retro-banner strong { color: var(--accent); }
   .migration-banner {
-    background: rgba(250,204,21,.08); border: 1px solid rgba(250,204,21,.3); border-radius: 10px;
-    padding: 12px 16px; margin-bottom: 18px; font-size: 0.84rem; color: #cbd5e1; line-height: 1.5;
+    background: rgba(203,176,90,.07); border: 1px solid rgba(203,176,90,.28); border-radius: 6px;
+    padding: 12px 15px; margin-bottom: 16px; font-size: 0.84rem; color: #c7cbd4; line-height: 1.5;
   }
   .migration-banner strong { color: var(--medium); }
   .diff-badges { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; flex-shrink: 0; }
@@ -794,7 +865,7 @@ const sharedCSS = `{{define "styles"}}
     padding: 12px 16px; margin-bottom: 24px; display: flex; flex-wrap: wrap;
     align-items: center; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: 0.8rem;
   }
-  .health-dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: var(--accent); margin-right: 8px; }
+  .health-dot { display: inline-block; width: 7px; height: 7px; border-radius: 999px; background: var(--ok); margin-right: 7px; vertical-align: middle; }
   .health-dot.err { background: var(--critical); }
   .prov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; font-family: var(--mono); font-size: 0.78rem; }
   .prov-item { display: flex; flex-direction: column; gap: 3px; }
@@ -993,106 +1064,128 @@ const indexTmpl = `{{define "page"}}<!doctype html>
   <header class="top">
     <div class="brand">
       <h1>{{.Site.SiteTitle}}</h1>
-      <span class="tag">watch.tagmark.dev</span>
     </div>
     <nav class="links">
-      <a href="matrix.html">Compare Clients</a>
-      <a href="about.html">How It Works</a>
-      <a href="#subscribe">Get Alerts</a>
+      <a href="matrix.html">Compare matrix</a>
+      <a href="about.html">How it works</a>
+      <a href="#subscribe">Alerts</a>
       <a href="https://github.com/tagmark-dev/tagmark-watch">GitHub</a>
       <a href="https://tagmark.dev">tagmark.dev</a>
     </nav>
   </header>
 
-  <p class="lead">An independent, verifiable security &amp; privacy changelog for AI desktop apps and CLIs. Tracks opaque/encrypted payloads, WebAssembly modules, macOS entitlements, privacy permissions, network domains, telemetry endpoints, and artifact provenance across updates.</p>
+  <p class="lead">Independent static changelog of binary, permission, signing, and telemetry changes across AI desktop apps and CLIs.</p>
 
   {{if .Health}}{{if not .Health.UpdatedAt.IsZero}}
-  <div class="health-bar">
-    <div>
+  <div class="status-line">
+    <span>
       <span class="health-dot {{if gt .ErrorCount 0}}err{{end}}"></span>
-      <strong>Monitoring Health:</strong>
       {{if eq .ErrorCount 0}}
-        {{.HealthyCount}}/{{len .Targets}} upstream feeds healthy
+        <strong>{{.HealthyCount}}/{{len .Targets}}</strong> upstream feeds healthy
       {{else}}
-        {{.HealthyCount}}/{{len .Targets}} healthy · <span style="color:var(--critical)">{{.ErrorCount}} failing</span>
+        <strong>{{.HealthyCount}}/{{len .Targets}}</strong> healthy · <span style="color:var(--critical)">{{.ErrorCount}} failing</span>
       {{end}}
-    </div>
-    <span style="color:var(--muted)">Last upstream check: {{fmtTime .Health.UpdatedAt}}</span>
+    </span>
+    <span>Last upstream check: {{fmtTime .Health.UpdatedAt}}</span>
   </div>
   {{end}}{{end}}
 
-  <div class="section-head">
-    <h2>Tracked AI Clients ({{len .Targets}})</h2>
-    <a href="matrix.html" style="font-family:var(--mono);font-size:.82rem">Compare permissions matrix →</a>
+  <div class="section-head" style="margin-top:0">
+    <h2>Tracked clients ({{len .Targets}})</h2>
+    <a href="matrix.html" style="font-size:.85rem">Compare permissions matrix</a>
   </div>
-  <p class="section-note">Badges show <strong>Latest update risk</strong> (what changed in the most recent release)—click any client to inspect its full existing permissions, provenance, and capability timeline.</p>
-  <div class="grid">
-    {{range .Targets}}
-    <div class="card">
-      <div>
-        <div class="card-head">
-          <a class="card-title" href="{{.TargetPageURL}}">{{.Config.Name}}</a>
-          <span class="card-cat">{{prettyCategory .Config.Category}}</span>
-        </div>
-        <div class="vendor">{{if .Snapshot}}<span class="ver">v{{.Snapshot.Version}}</span> · {{end}}{{.Config.Vendor}} · {{prettySource .Config.Source.Type}}</div>
-      </div>
-      <div class="card-status">
-        {{if .Diffs}}
-          {{$latestRep := (index .Diffs 0).Report}}
-          <span class="card-status-label">Latest update</span>
-          <span class="badge {{diffBadgeClass $latestRep}}" title="Latest update risk">{{diffBadgeLabel $latestRep}}</span>
-        {{else if .Snapshot}}
-          <span class="card-status-label">Status</span>
-          {{if and .Snapshot.ScanStatus (ne .Snapshot.ScanStatus "COMPLETE")}}
-            <span class="badge badge-high">INCOMPLETE</span>
-          {{else}}
-            <span class="badge badge-info">BASELINE</span>
-          {{end}}
-        {{else}}
-          <span class="card-status-label">Status</span>
-          <span class="badge badge-info">PENDING</span>
+  <div class="clients-wrap">
+    <table class="clients-table">
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>Type</th>
+          <th>Version</th>
+          <th style="text-align:right">Entitlements</th>
+          <th style="text-align:right">High-entropy</th>
+          <th>Latest diff</th>
+          <th style="text-align:right">Report</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Targets}}
+        <tr>
+          <td>
+            <a class="client-name" href="{{.TargetPageURL}}">{{.Config.Name}}</a>
+            <div class="client-sub">{{.Config.Vendor}} · {{prettySource .Config.Source.Type}}</div>
+          </td>
+          <td class="client-sub">{{prettyCategory .Config.Category}}</td>
+          <td class="ver-mono">{{if .Snapshot}}v{{.Snapshot.Version}}{{else}}—{{end}}</td>
+          <td class="num">{{if .Snapshot}}<strong>{{len .Snapshot.Entitlements}}</strong>{{else}}—{{end}}</td>
+          <td class="num">{{if .Snapshot}}<strong>{{.Snapshot.Stats.OpaqueHighEnt}}</strong>{{else}}—{{end}}</td>
+          <td>
+            {{if .Diffs}}
+              {{$latestRep := (index .Diffs 0).Report}}
+              {{if isIncompleteDiff $latestRep}}
+                <span class="risk-text r-high">INCOMPLETE</span>
+              {{else if or $latestRep.CorrelatedAlert (eq $latestRep.RiskLevel "critical")}}
+                <span class="risk-text r-critical">{{diffBadgeLabel $latestRep}}</span>
+              {{else if eq $latestRep.RiskLevel "high"}}
+                <span class="risk-text r-high">HIGH</span>
+              {{else if eq $latestRep.RiskLevel "medium"}}
+                <span class="risk-text r-medium">MEDIUM</span>
+              {{else if gt (len $latestRep.NotableRemovals) 0}}
+                <span class="risk-text r-ok">Removals</span>
+              {{else}}
+                <span class="risk-text r-muted">Routine</span>
+              {{end}}
+            {{else if .Snapshot}}
+              {{if and .Snapshot.ScanStatus (ne .Snapshot.ScanStatus "COMPLETE")}}
+                <span class="risk-text r-high">INCOMPLETE</span>
+              {{else}}
+                <span class="risk-text r-muted">Baseline</span>
+              {{end}}
+            {{else}}
+              <span class="risk-text r-muted">Pending</span>
+            {{end}}
+          </td>
+          <td class="row-actions">
+            <a href="{{.TargetPageURL}}">View report</a>
+            {{if .LatestDiffURL}}<a class="muted-link" href="{{.LatestDiffURL}}">Diff</a>{{end}}
+          </td>
+        </tr>
         {{end}}
-      </div>
-      {{if .Snapshot}}
-        <div class="card-metrics">
-          <div class="card-metric"><span>entitlements</span><strong>{{len .Snapshot.Entitlements}}</strong></div>
-          <div class="card-metric"><span>wasm</span><strong>{{.Snapshot.Stats.WasmModules}}</strong></div>
-          <div class="card-metric {{if gt .Snapshot.Stats.OpaqueHighEnt 0}}warn{{end}}"><span>high-entropy</span><strong>{{.Snapshot.Stats.OpaqueHighEnt}}</strong></div>
-          <div class="card-metric"><span>endpoints</span><strong>{{cleanEndpointCount .Snapshot.Endpoints}}</strong></div>
-        </div>
-        <div class="card-foot">
-          <a href="{{.TargetPageURL}}">Inspect surface →</a>
-          {{if .LatestDiffURL}}<a class="secondary" href="{{.LatestDiffURL}}">Latest diff</a>{{end}}
-        </div>
-      {{else}}
-        <div class="diff-meta">Awaiting first upstream sync ({{prettySource .Config.Source.Type}})</div>
-      {{end}}
-    </div>
-    {{end}}
+      </tbody>
+    </table>
   </div>
 
-  <h2>Recent Release Diffs ({{len .Diffs}})</h2>
+  <h2>Recent release diffs ({{len .Diffs}})</h2>
   {{if .Diffs}}
-  <div class="pill-bar" role="group" aria-label="Filter diffs">
-    <button class="pill active" data-filter="all">All</button>
-    <button class="pill" data-filter="elevated">Critical &amp; High</button>
-    <button class="pill" data-filter="desktop">Desktop</button>
-    <button class="pill" data-filter="cli">CLI</button>
+  <div class="filter-tabs" role="group" aria-label="Filter diffs">
+    <button class="filter-tab active" data-filter="all">All</button>
+    <button class="filter-tab" data-filter="elevated">Critical &amp; High</button>
+    <button class="filter-tab" data-filter="desktop">Desktop</button>
+    <button class="filter-tab" data-filter="cli">CLI</button>
   </div>
-  <div class="list" id="diff-list">
+  <div class="flat-list" id="diff-list">
     {{range .Diffs}}
-    <div class="diff-row" data-risk="{{.Report.RiskLevel}}" data-cat="{{.Category}}">
-      <div class="diff-main">
-        <a class="diff-title" href="{{.ReportURL}}">{{.TargetName}}: <code>{{.Report.FromVersion}}</code> → <code>{{.Report.ToVersion}}</code></a>
-        <div class="diff-summary">{{summarizeDiff .Report}}</div>
-        <div class="diff-meta">
-          {{if not .Report.PublishedAt.IsZero}}Released {{fmtDate .Report.PublishedAt}} · Scanned {{fmtDate .GeneratedAt}}{{else}}Scanned {{fmtTime .GeneratedAt}}{{end}} · Critical {{.Report.Summary.Critical}} · High {{.Report.Summary.High}} · Medium {{.Report.Summary.Medium}}
+    <div class="flat-row" data-risk="{{.Report.RiskLevel}}" data-cat="{{.Category}}">
+      <div class="flat-main">
+        <a class="flat-title" href="{{.ReportURL}}">{{.TargetName}} <code>{{.Report.FromVersion}} → {{.Report.ToVersion}}</code></a>
+        <div class="flat-summary">{{summarizeDiff .Report}}</div>
+        <div class="flat-meta">
+          {{if not .Report.PublishedAt.IsZero}}Released {{fmtDate .Report.PublishedAt}} · Scanned {{fmtDate .GeneratedAt}}{{else}}Scanned {{fmtTime .GeneratedAt}}{{end}}{{if .Report.Retrospective}} · Retrospective{{end}}{{if .Report.FrameworkMigration}} · Framework migration{{end}}
         </div>
       </div>
-      <div class="diff-badges">
-        {{if .Report.FrameworkMigration}}<span class="badge badge-medium" title="{{.Report.FrameworkMigration}}">MIGRATION</span>{{end}}
-        {{if .Report.Retrospective}}<span class="badge badge-retro" title="Historical backfill analyzed after vendor release">RETROSPECTIVE</span>{{end}}
-        <span class="badge {{diffBadgeClass .Report}}">{{diffBadgeLabel .Report}}</span>
+      <div class="flat-right">
+        {{if isIncompleteDiff .Report}}
+          <span class="badge badge-high">INCOMPLETE</span>
+        {{else if or .Report.CorrelatedAlert (eq .Report.RiskLevel "critical")}}
+          <span class="badge badge-critical">{{diffBadgeLabel .Report}}</span>
+        {{else if eq .Report.RiskLevel "high"}}
+          <span class="badge badge-high">HIGH</span>
+        {{else if eq .Report.RiskLevel "medium"}}
+          <span class="risk-text r-medium">MEDIUM</span>
+        {{else if gt (len .Report.NotableRemovals) 0}}
+          <span class="risk-text r-ok">Removals</span>
+        {{else}}
+          <span class="risk-text r-muted">Routine</span>
+        {{end}}
       </div>
     </div>
     {{end}}
@@ -1101,44 +1194,48 @@ const indexTmpl = `{{define "page"}}<!doctype html>
   <p class="lead">No multi-version diffs yet—once a second release lands for any tracked client, diffs appear here automatically.</p>
   {{end}}
 
-  <section class="alert-box" id="subscribe">
-    <div class="alert-box-head">
-      <span class="alert-box-title">Subscribe to Alerts</span>
-      <span class="alert-box-sub">No signup required — plug straight into RSS, Slack, webhooks, or GitHub email alerts.</span>
-    </div>
-    <div class="alert-grid">
-      <div class="sub-card">
-        <div class="sub-card-top">
-          <span class="sub-card-name">High &amp; Critical RSS</span>
-          <span class="badge badge-critical">ALERTS ONLY</span>
+  <section class="feeds-section" id="subscribe">
+    <h2>Alerts &amp; feeds</h2>
+    <div class="feeds-list">
+      <div class="feed-line">
+        <div class="feed-line-left">
+          <strong>High &amp; Critical RSS</strong>
+          <span>Live elevated diffs only (no retrospective backfills)</span>
         </div>
-        <div class="sub-card-desc">Only fires on elevated diffs (new encrypted blobs, Wasm, permissions, telemetry).</div>
-        <div class="sub-actions">
-          <button class="btn-copy" data-copy="{{.Site.SiteURL}}/alerts.xml">Copy URL</button>
-          <button class="btn-copy" data-copy="/feed subscribe {{.Site.SiteURL}}/alerts.xml">Copy Slack cmd</button>
-          <a href="alerts.xml" style="font-family:var(--mono);font-size:.76rem">open</a>
+        <div class="feed-line-actions">
+          <button class="btn-link" data-copy="{{.Site.SiteURL}}/alerts.xml">copy url</button>
+          <button class="btn-link" data-copy="/feed subscribe {{.Site.SiteURL}}/alerts.xml">slack /feed</button>
+          <a href="alerts.xml">alerts.xml</a>
         </div>
       </div>
-      <div class="sub-card">
-        <div class="sub-card-top">
-          <span class="sub-card-name">Email via GitHub</span>
-          <span class="badge badge-high">ZERO NOISE</span>
+      <div class="feed-line">
+        <div class="feed-line-left">
+          <strong>High &amp; Critical JSON Feed</strong>
+          <span>Structured JSON Feed 1.1 for webhooks and bots</span>
         </div>
-        <div class="sub-card-desc">CI opens a GitHub Issue on every <code>HIGH</code>/<code>CRITICAL</code> diff. Click <strong>Watch → Custom → Issues</strong>.</div>
-        <div class="sub-actions">
-          <a class="btn-copy" href="https://github.com/tagmark-dev/tagmark-watch/issues?q=is%3Aissue+label%3Aalert">Watch Alerts on GitHub →</a>
+        <div class="feed-line-actions">
+          <button class="btn-link" data-copy="{{.Site.SiteURL}}/alerts.json">copy url</button>
+          <a href="alerts.json">alerts.json</a>
         </div>
       </div>
-      <div class="sub-card">
-        <div class="sub-card-top">
-          <span class="sub-card-name">JSON Feed &amp; All RSS</span>
-          <span class="badge badge-info">AUTOMATION</span>
+      <div class="feed-line">
+        <div class="feed-line-left">
+          <strong>Email alerts via GitHub</strong>
+          <span>CI opens an issue labeled <code>alert</code> on live HIGH/CRITICAL diffs (Watch → Custom → Issues)</span>
         </div>
-        <div class="sub-card-desc">Structured JSON Feed 1.1 for bots/webhooks, plus the full all-releases RSS feed.</div>
-        <div class="sub-actions">
-          <button class="btn-copy" data-copy="{{.Site.SiteURL}}/alerts.json">Copy alerts.json</button>
-          <a href="feed.xml" style="font-family:var(--mono);font-size:.76rem">feed.xml</a>
-          <a href="api/latest.json" style="font-family:var(--mono);font-size:.76rem">api</a>
+        <div class="feed-line-actions">
+          <a href="https://github.com/tagmark-dev/tagmark-watch/issues?q=is%3Aissue+label%3Aalert">github issues</a>
+        </div>
+      </div>
+      <div class="feed-line">
+        <div class="feed-line-left">
+          <strong>All releases &amp; status API</strong>
+          <span>Full release history and latest client metadata</span>
+        </div>
+        <div class="feed-line-actions">
+          <a href="feed.xml">feed.xml</a>
+          <a href="feed.json">feed.json</a>
+          <a href="api/latest.json">api/latest.json</a>
         </div>
       </div>
     </div>
@@ -1146,16 +1243,16 @@ const indexTmpl = `{{define "page"}}<!doctype html>
 
   <footer>
     <span>Generated {{fmtTime .GeneratedAt}} by tagmark-watch</span>
-    <span><a href="https://github.com/tagmark-dev/tagmark-watch">Open source (PR a new client)</a> · Metadata indicators only</span>
+    <span><a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · Metadata indicators only</span>
   </footer>
 </div>
 <script>
-document.querySelectorAll('.pill').forEach(btn => {
+document.querySelectorAll('.filter-tab').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     const mode = btn.dataset.filter;
-    document.querySelectorAll('#diff-list .diff-row').forEach(row => {
+    document.querySelectorAll('#diff-list .flat-row').forEach(row => {
       const risk = row.dataset.risk, cat = row.dataset.cat;
       let show = true;
       if (mode === 'elevated') show = (risk === 'critical' || risk === 'high');
@@ -1164,13 +1261,13 @@ document.querySelectorAll('.pill').forEach(btn => {
     });
   });
 });
-document.querySelectorAll('button.btn-copy[data-copy]').forEach(btn => {
+document.querySelectorAll('button.btn-link[data-copy]').forEach(btn => {
   btn.addEventListener('click', async () => {
     const text = btn.dataset.copy;
     const orig = btn.textContent;
     try {
       await navigator.clipboard.writeText(text);
-      btn.textContent = 'Copied!';
+      btn.textContent = 'copied';
       setTimeout(() => { btn.textContent = orig; }, 1600);
     } catch {
       window.prompt('Copy to clipboard:', text);

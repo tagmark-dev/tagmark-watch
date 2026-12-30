@@ -526,26 +526,56 @@ func DiffVerdict(r *model.DiffReport) Verdict {
 }
 
 // SummarizeDiffOneLiner creates a concise plain-English summary for Release Diff list rows.
+// High-signal removals (such as removing a previously flagged high-entropy binary) are
+// surfaced prominently ahead of minor findings like routine domain references.
 func SummarizeDiffOneLiner(r *model.DiffReport) string {
 	if IsIncompleteDiff(r) {
 		return "Incomplete scan — one or more artifacts failed to parse; verdict unverified."
 	}
+
+	// Check if a previously flagged high-entropy binary was removed (always lead with it),
+	// or if there are notable removals alongside only medium/info findings.
+	hasOpaqueRemoval := false
+	for _, rm := range r.NotableRemovals {
+		if strings.Contains(rm.Title, "high-entropy binary removed") {
+			hasOpaqueRemoval = true
+			break
+		}
+	}
+
 	if len(r.Findings) == 0 {
 		if len(r.NotableRemovals) > 0 {
-			return fmt.Sprintf("Notable removals (%d): %s", len(r.NotableRemovals), r.NotableRemovals[0].Title)
+			first := shortenFindingTitle(r.NotableRemovals[0].Title)
+			if len(r.NotableRemovals) > 1 {
+				return fmt.Sprintf("%s (+%d more removals)", first, len(r.NotableRemovals)-1)
+			}
+			return first
 		}
 		return "Routine update — no new permissions, opaque payloads, domains, or telemetry endpoints."
 	}
+
 	parts := make([]string, 0, 3)
+	if hasOpaqueRemoval || (r.RiskLevel != model.SeverityCritical && r.RiskLevel != model.SeverityHigh && len(r.NotableRemovals) > 0) {
+		rmText := shortenFindingTitle(r.NotableRemovals[0].Title)
+		if len(r.NotableRemovals) > 1 {
+			rmText += fmt.Sprintf(" (+%s)", Plural(len(r.NotableRemovals)-1, "other removal", "other removals"))
+		}
+		parts = append(parts, rmText)
+	}
+
+	limit := 2
+	if len(parts) > 0 {
+		limit = 1
+	}
 	for i, f := range r.Findings {
-		if i >= 2 {
+		if i >= limit {
 			break
 		}
 		parts = append(parts, shortenFindingTitle(f.Title))
 	}
 	res := strings.Join(parts, " · ")
-	if len(r.Findings) > 2 {
-		res += fmt.Sprintf(" (+%d more)", len(r.Findings)-2)
+	if len(r.Findings) > limit {
+		res += fmt.Sprintf(" (+%d more)", len(r.Findings)-limit)
 	}
 	if r.FrameworkMigration != "" {
 		res = "Framework migration: " + res
@@ -555,11 +585,19 @@ func SummarizeDiffOneLiner(r *model.DiffReport) string {
 
 func shortenFindingTitle(t string) string {
 	replacements := []struct{ old, new string }{
+		{"Previously flagged high-entropy binary removed: ", "Removed high-entropy binary: "},
+		{"Modified high-entropy/encrypted binary: ", "Modified encrypted binary: "},
 		{"New high-entropy/encrypted binary added: ", "Encrypted/high-entropy file: "},
+		{"Investigate unknown high-entropy asset: ", "High-entropy asset: "},
+		{"Sensitive telemetry/device-check endpoint removed: ", "Removed endpoint: "},
+		{"macOS privacy permission prompt removed: ", "Removed permission: "},
+		{"macOS entitlement removed: ", "Removed entitlement: "},
+		{"Host-recon signal removed ", "Removed signal "},
 		{"New native binary/module added: ", "New native binary: "},
 		{"New binary data file added: ", "New data file: "},
 		{"New external domain referenced: ", "New domain: "},
 		{"Added macOS privacy permission request: ", "New privacy permission: "},
+		{"Added/enabled macOS entitlement: ", "New entitlement: "},
 		{"Added/changed macOS entitlement: ", "New entitlement: "},
 		{"New input_monitoring indicator: ", "Input hook: "},
 		{"New dynamic_loader indicator: ", "Dynamic loader: "},
