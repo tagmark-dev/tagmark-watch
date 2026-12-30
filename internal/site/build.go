@@ -495,6 +495,32 @@ var funcMap = template.FuncMap{
 	"isSameSizeModified":    IsSameSizeModified,
 	"sameSizeModifiedFiles": SameSizeModifiedFiles,
 	"shortHash":             ShortHash,
+	"prettySource": func(s string) string {
+		switch s {
+		case "squirrel_json":
+			return "Squirrel"
+		case "sparkle_appcast":
+			return "Sparkle"
+		case "github_release":
+			return "GitHub"
+		case "json_api":
+			return "Direct API"
+		case "npm":
+			return "npm"
+		default:
+			return s
+		}
+	},
+	"prettyCategory": func(c string) string {
+		switch strings.ToLower(c) {
+		case "cli":
+			return "CLI"
+		case "desktop":
+			return "Desktop"
+		default:
+			return c
+		}
+	},
 	"cleanEndpointCount": func(eps []string) int {
 		return len(CleanEndpoints(eps))
 	},
@@ -582,20 +608,43 @@ const sharedCSS = `{{define "styles"}}
   nav.links a:hover { color: var(--text); }
   .lead { color: var(--muted); max-width: 72ch; margin: 0 0 28px; font-size: 0.98rem; }
   h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 32px 0 14px; font-family: var(--mono); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
   .card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 12px;
+    transition: border-color 0.15s ease;
   }
+  .card:hover { border-color: #364156; }
   .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .card-title { font-weight: 650; font-size: 1.02rem; color: var(--text); }
-  .vendor { font-size: 0.8rem; color: var(--muted); font-family: var(--mono); }
-  .ver { font-family: var(--mono); font-size: 0.85rem; color: var(--accent); }
+  .card-title { font-weight: 650; font-size: 0.98rem; color: var(--text); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-cat { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border); flex-shrink: 0; }
+  .vendor { font-size: 0.76rem; color: var(--muted); font-family: var(--mono); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ver { font-family: var(--mono); font-size: 0.78rem; color: var(--accent); font-weight: 600; }
+  .card-status {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 10px;
+  }
+  .card-status-label { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
+  .card-metrics {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px;
+    font-family: var(--mono); font-size: 0.78rem; font-variant-numeric: tabular-nums;
+  }
+  .card-metric { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 2px 0; color: var(--muted); }
+  .card-metric strong { color: var(--text); font-size: 0.88rem; }
+  .card-metric.warn strong { color: var(--high); }
+  .card-foot {
+    margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-family: var(--mono); font-size: 0.78rem;
+  }
+  .card-foot a.secondary { color: var(--muted); }
+  .card-foot a.secondary:hover { color: var(--text); }
   .stats-row { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.8rem; color: var(--muted); font-family: var(--mono); }
   .stats-row strong { color: var(--text); }
   .badge {
-    display: inline-block; font-family: var(--mono); font-size: 0.72rem; font-weight: 700;
-    padding: 2px 8px; border-radius: 999px; letter-spacing: 0.04em;
+    display: inline-block; font-family: var(--mono); font-size: 0.7rem; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px; letter-spacing: 0.04em; white-space: nowrap; flex-shrink: 0;
   }
   .badge-critical { color: var(--critical); background: var(--critical-bg); border: 1px solid rgba(248,113,113,.35); }
   .badge-high { color: var(--high); background: var(--high-bg); border: 1px solid rgba(251,146,60,.35); }
@@ -851,38 +900,43 @@ const indexTmpl = `{{define "page"}}<!doctype html>
   <div class="grid">
     {{range .Targets}}
     <div class="card">
-      <div class="card-head">
-        <div>
+      <div>
+        <div class="card-head">
           <a class="card-title" href="{{.TargetPageURL}}">{{.Config.Name}}</a>
-          <div class="vendor">{{.Config.Vendor}} · {{.Config.Category}} · {{.Config.Source.Type}}</div>
+          <span class="card-cat">{{prettyCategory .Config.Category}}</span>
         </div>
+        <div class="vendor">{{if .Snapshot}}<span class="ver">v{{.Snapshot.Version}}</span> · {{end}}{{.Config.Vendor}} · {{prettySource .Config.Source.Type}}</div>
+      </div>
+      <div class="card-status">
         {{if .Diffs}}
           {{$latestRep := (index .Diffs 0).Report}}
-          <span class="badge {{diffBadgeClass $latestRep}}" title="Latest update risk">UPDATE: {{diffBadgeLabel $latestRep}}</span>
+          <span class="card-status-label">Latest update</span>
+          <span class="badge {{diffBadgeClass $latestRep}}" title="Latest update risk">{{diffBadgeLabel $latestRep}}</span>
         {{else if .Snapshot}}
+          <span class="card-status-label">Status</span>
           {{if and .Snapshot.ScanStatus (ne .Snapshot.ScanStatus "COMPLETE")}}
             <span class="badge badge-high">INCOMPLETE</span>
           {{else}}
             <span class="badge badge-info">BASELINE</span>
           {{end}}
         {{else}}
+          <span class="card-status-label">Status</span>
           <span class="badge badge-info">PENDING</span>
         {{end}}
       </div>
       {{if .Snapshot}}
-        <div class="ver">v{{.Snapshot.Version}}</div>
-        <div class="stats-row">
-          <span><strong>{{len .Snapshot.Entitlements}}</strong> entitlements</span>
-          <span><strong>{{.Snapshot.Stats.WasmModules}}</strong> wasm</span>
-          <span><strong>{{.Snapshot.Stats.OpaqueHighEnt}}</strong> high-entropy</span>
-          <span><strong>{{cleanEndpointCount .Snapshot.Endpoints}}</strong> endpoints</span>
+        <div class="card-metrics">
+          <div class="card-metric"><span>entitlements</span><strong>{{len .Snapshot.Entitlements}}</strong></div>
+          <div class="card-metric"><span>wasm</span><strong>{{.Snapshot.Stats.WasmModules}}</strong></div>
+          <div class="card-metric {{if gt .Snapshot.Stats.OpaqueHighEnt 0}}warn{{end}}"><span>high-entropy</span><strong>{{.Snapshot.Stats.OpaqueHighEnt}}</strong></div>
+          <div class="card-metric"><span>endpoints</span><strong>{{cleanEndpointCount .Snapshot.Endpoints}}</strong></div>
         </div>
-        <div class="diff-meta">
-          <a href="{{.TargetPageURL}}">Inspect surface</a>
-          {{if .LatestDiffURL}} · <a href="{{.LatestDiffURL}}">Latest diff</a>{{end}}
+        <div class="card-foot">
+          <a href="{{.TargetPageURL}}">Inspect surface →</a>
+          {{if .LatestDiffURL}}<a class="secondary" href="{{.LatestDiffURL}}">Latest diff</a>{{end}}
         </div>
       {{else}}
-        <div class="diff-meta">Awaiting first upstream sync ({{.Config.Source.Type}})</div>
+        <div class="diff-meta">Awaiting first upstream sync ({{prettySource .Config.Source.Type}})</div>
       {{end}}
     </div>
     {{end}}
