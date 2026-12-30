@@ -302,22 +302,22 @@ func runSync(args []string) {
 			}
 		}
 
+		incompleteExisting := alreadyHave && latestExisting != nil && latestExisting.ScanStatus != "" && latestExisting.ScanStatus != model.ScanStatusComplete
+
 		status := "NEW"
 		if alreadyHave {
 			if replacedCandidate {
 				status = "REPLACED"
+			} else if incompleteExisting {
+				status = "INCOMPLETE"
 			} else {
 				status = "UP-TO-DATE"
 			}
 		}
 		fmt.Printf("[%s] latest=%s (%s) url=%s\n", t.ID, rel.Version, status, rel.DownloadURL)
 
-		if *dryRun || (alreadyHave && !replacedCandidate && !*force) {
-			th.Status = "OK"
-			th.LatestVersion = rel.Version
-			th.LastSuccessAt = now
-			th.Error = ""
-			health.Targets[t.ID] = th
+		if *dryRun || (alreadyHave && !replacedCandidate && !incompleteExisting && !*force) {
+			health.Targets[t.ID] = resolveSkippedHealth(th, prevHealth, latestExisting, rel.Version, alreadyHave, now)
 			continue
 		}
 
@@ -354,14 +354,10 @@ func runSync(args []string) {
 		effectiveVer := rel.Version
 		artifactRev := 1
 		if alreadyHave && replacedCandidate && latestExisting != nil && latestExisting.Provenance != nil {
-			if dl.SHA256 == latestExisting.Provenance.ArtifactSHA256 && !*force {
+			if dl.SHA256 == latestExisting.Provenance.ArtifactSHA256 && !incompleteExisting && !*force {
 				_ = os.RemoveAll(dlDir)
 				fmt.Printf("[%s] verified unchanged artifact SHA-256 (%s) despite header change\n", t.ID, dl.SHA256[:12])
-				th.Status = "OK"
-				th.LatestVersion = rel.Version
-				th.LastSuccessAt = now
-				th.Error = ""
-				health.Targets[t.ID] = th
+				health.Targets[t.ID] = resolveSkippedHealth(th, prevHealth, latestExisting, rel.Version, alreadyHave, now)
 				continue
 			}
 			prevRev := latestExisting.ArtifactRevision
@@ -697,4 +693,35 @@ func writeOutput(content, outPath string) {
 		os.Exit(1)
 	}
 	fmt.Fprintf(os.Stderr, "wrote %s\n", outPath)
+}
+
+// resolveSkippedHealth computes a target's health record when a sync pass skips
+// downloading/scanning (e.g. during --dry-run or when already up-to-date).
+// It preserves ERROR status whenever the stored snapshot for the current upstream
+// version is incomplete (PARTIAL/FAILED) or an earlier download/scan failure for
+// an unrecorded version has not yet been resolved by a successful scan.
+func resolveSkippedHealth(th, prevHealth model.TargetHealth, latestExisting *model.Snapshot, relVersion string, alreadyHave bool, now time.Time) model.TargetHealth {
+	if alreadyHave && latestExisting != nil && latestExisting.ScanStatus != "" && latestExisting.ScanStatus != model.ScanStatusComplete {
+		th.Status = "ERROR"
+		th.LatestVersion = relVersion
+		th.LastSuccessAt = prevHealth.LastSuccessAt
+		if prevHealth.Status == "ERROR" && prevHealth.Error != "" {
+			th.Error = prevHealth.Error
+		} else {
+			th.Error = fmt.Sprintf("incomplete scan (%s): %s", latestExisting.ScanStatus, strings.Join(latestExisting.ScanErrors, "; "))
+		}
+		return th
+	}
+	if !alreadyHave && prevHealth.Status == "ERROR" {
+		th.Status = "ERROR"
+		th.LatestVersion = prevHealth.LatestVersion
+		th.LastSuccessAt = prevHealth.LastSuccessAt
+		th.Error = prevHealth.Error
+		return th
+	}
+	th.Status = "OK"
+	th.LatestVersion = relVersion
+	th.LastSuccessAt = now
+	th.Error = ""
+	return th
 }
