@@ -131,6 +131,10 @@ func RenderDiffMarkdown(r *model.DiffReport) string {
 	}
 	b.WriteString("\n")
 
+	if r.FrameworkMigration != "" {
+		fmt.Fprintf(&b, "> **Major Framework Migration Detected:** %s. Broad binary, permission, and resource changes are expected across an architecture rewrite; evaluate individual findings in that context.\n\n", r.FrameworkMigration)
+	}
+
 	if len(r.ScanWarnings) > 0 {
 		b.WriteString("> **Incomplete Scan Warning:** One or more artifacts could not be fully inspected. Do not treat this diff as a complete clean verdict.\n")
 		for _, w := range r.ScanWarnings {

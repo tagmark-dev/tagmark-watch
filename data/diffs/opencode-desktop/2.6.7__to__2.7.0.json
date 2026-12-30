@@ -1,0 +1,86 @@
+{
+  "target": "OpenCode Desktop",
+  "from_version": "2.6.7",
+  "to_version": "2.7.0",
+  "published_at": "2026-12-29T08:51:22Z",
+  "generated_at": "2026-12-30T04:45:01.615469Z",
+  "risk_level": "info",
+  "scan_status": "COMPLETE",
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "findings": null,
+  "notable_removals": [
+    {
+      "severity": "info",
+      "confidence": "medium",
+      "category": "notable_removal",
+      "title": "Host-recon signal removed (dynamic_loader): WebAssembly.compile"
+    }
+  ],
+  "modified_files": [
+    {
+      "path": "Contents/Info.plist",
+      "kind": "other",
+      "old_size": 2384,
+      "new_size": 2384,
+      "old_entropy": 4.977,
+      "new_entropy": 4.976,
+      "old_sha256": "ad3dc476c97f89de0ed2c1db50da75461fa6c68ff8eafdc883e8ebca56425ef9",
+      "new_sha256": "f2bbd5ce1d81744ef4410b23b756b708586021704c99205a0781afc15cf17382"
+    },
+    {
+      "path": "Contents/MacOS/OpenCode",
+      "kind": "macho",
+      "old_size": 102222944,
+      "new_size": 107865840,
+      "old_entropy": 6.914,
+      "new_entropy": 6.932,
+      "old_sha256": "dc8c67e610ef0ddd3bf2f716089896cc27f23a0aae6abf4a8c2d59b0c7d1ac8e",
+      "new_sha256": "b62a512a433a47ab6f51134266a3405badb04dd0fc873d2ac81999a66707a407"
+    },
+    {
+      "path": "Contents/Resources/i18n/locales.pack",
+      "kind": "opaque_bin",
+      "old_size": 2825620,
+      "new_size": 2831635,
+      "old_entropy": 7.999,
+      "new_entropy": 7.999,
+      "old_sha256": "bdfd5b5192b7ffa77777c566bc2eb6cd8bf14ac53e03a5f4ea8b7cdd8b4de080",
+      "new_sha256": "7062b07e22b3ffde3e18ecfd9a20be67b130e9be49644b06d16dba2ef536febb"
+    },
+    {
+      "path": "Contents/Resources/opencode-cli",
+      "kind": "macho",
+      "old_size": 234697168,
+      "new_size": 238128112,
+      "old_entropy": 6.964,
+      "new_entropy": 6.967,
+      "old_sha256": "5fe800f0e69f8c408ab781d73b49e022467aabcb87d32601e297fde76e4369d9",
+      "new_sha256": "4a5e35841728093127d165ec5c8a4224e6fc88e770b230a87f0b73691a8809f4"
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/btw.bin",
+      "kind": "opaque_bin",
+      "old_size": 21247,
+      "new_size": 25798,
+      "old_entropy": 5.662,
+      "new_entropy": 5.163,
+      "old_sha256": "1cbcad5376ee398a2fbcde797aceff590eb4347af061ba352fa6398b944f4bbf",
+      "new_sha256": "75f193ccda9821dd16658ea860d7f2af2aa381c02a0b4afe548c4a9470fedef4"
+    }
+  ],
+  "removed_recon": [
+    {
+      "category": "dynamic_loader",
+      "signal": "WebAssembly.compile",
+      "files": [
+        "Contents/Resources/opencode-cli"
+      ]
+    }
+  ]
+}

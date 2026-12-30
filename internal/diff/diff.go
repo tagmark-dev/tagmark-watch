@@ -82,6 +82,7 @@ func Compare(from, to *model.Snapshot) *model.DiffReport {
 	if to.Provenance != nil && !to.Provenance.PublishedAt.IsZero() {
 		rep.PublishedAt = to.Provenance.PublishedAt
 	}
+	rep.FrameworkMigration = detectFrameworkMigration(from, to)
 
 	// Propagate incomplete or failed scan statuses so failed scans never masquerade as clean updates
 	propagateScanStatus(rep, "baseline ("+from.Version+")", from)
@@ -222,8 +223,12 @@ func Compare(from, to *model.Snapshot) *model.DiffReport {
 	for k, v := range to.PrivacyKeys {
 		if _, ok := from.PrivacyKeys[k]; !ok {
 			rep.AddedPrivacyKeys[k] = v
+			sev := model.SeverityMedium
+			if isSensitivePrivacyKey(k) {
+				sev = model.SeverityCritical
+			}
 			rep.Findings = append(rep.Findings, model.Finding{
-				Severity:   model.SeverityCritical,
+				Severity:   sev,
 				Confidence: model.ConfidenceHigh,
 				Category:   "privacy_permissions",
 				Title:      fmt.Sprintf("Added macOS privacy permission request: %s", k),
@@ -594,6 +599,13 @@ func Compare(from, to *model.Snapshot) *model.DiffReport {
 	})
 
 	for _, f := range rep.Findings {
+		if severityRank(f.Severity) > severityRank(rep.RiskLevel) {
+			rep.RiskLevel = f.Severity
+		}
+		// Never double-count the synthesized correlated_alert summary banner in finding totals
+		if f.Category == "correlated_alert" {
+			continue
+		}
 		switch f.Severity {
 		case model.SeverityCritical:
 			rep.Summary.Critical++
@@ -605,9 +617,6 @@ func Compare(from, to *model.Snapshot) *model.DiffReport {
 			rep.Summary.Low++
 		default:
 			rep.Summary.Info++
-		}
-		if severityRank(f.Severity) > severityRank(rep.RiskLevel) {
-			rep.RiskLevel = f.Severity
 		}
 	}
 
@@ -762,11 +771,45 @@ func maxInt(a, b int) int {
 	return b
 }
 
-// applyCorrelatedAlert synthesizes a top-priority alert when multiple independent
-// security signals co-occur in the same release (e.g., new high-entropy binary +
-// telemetry endpoint + host fingerprinting).
+func detectFrameworkMigration(from, to *model.Snapshot) string {
+	if from == nil || to == nil {
+		return ""
+	}
+	if from.Stats.AsarArchives > 0 && to.Stats.AsarArchives == 0 {
+		return "Electron/ASAR runtime removed (migrated to native binary architecture)"
+	}
+	if from.Stats.AsarArchives == 0 && to.Stats.AsarArchives > 0 {
+		return "Migrated to Electron/ASAR runtime architecture"
+	}
+	return ""
+}
+
+func isSensitivePrivacyKey(key string) bool {
+	lower := strings.ToLower(key)
+	for _, sub := range []string{
+		"camera", "microphone", "audiocapture", "screencapture", "accessibility",
+		"location", "photolibrary", "contacts", "calendars", "reminders",
+		"appleevents", "systemadministration", "inputmonitoring",
+	} {
+		if strings.Contains(lower, sub) {
+			return true
+		}
+	}
+	return false
+}
+
+// applyCorrelatedAlert synthesizes a top-priority alert when multiple related
+// high-signal changes co-occur in the same release (e.g., new unexplained encrypted
+// binary + telemetry endpoint or device fingerprinting). It deliberately excludes
+// compressed resource packs, separates input-monitoring APIs from device fingerprinting,
+// and suppresses correlation across major framework migrations where unrelated subsystems
+// change together.
 func applyCorrelatedAlert(rep *model.DiffReport) {
-	var hasOpaque, hasTelemetry, hasRecon, hasSensitivePerm, hasNewExec bool
+	if rep.FrameworkMigration != "" {
+		return
+	}
+
+	var hasCriticalOpaque, hasTelemetry, hasDeviceRecon, hasSensitivePerm bool
 	var components []string
 	var locations []string
 	seenLoc := map[string]bool{}
@@ -780,11 +823,14 @@ func applyCorrelatedAlert(rep *model.DiffReport) {
 	for _, f := range rep.Findings {
 		switch f.Category {
 		case "opaque_payload":
-			if !hasOpaque {
-				hasOpaque = true
-				components = append(components, "new high-entropy/opaque binary")
+			// Only count high-confidence CRITICAL opaque/encrypted binaries — never resource packs (.pack)
+			if f.Severity == model.SeverityCritical && f.Confidence == model.ConfidenceHigh {
+				if !hasCriticalOpaque {
+					hasCriticalOpaque = true
+					components = append(components, "new high-entropy/encrypted binary")
+				}
+				addLoc(f.Path)
 			}
-			addLoc(f.Path)
 		case "api_endpoint", "network_domain":
 			if f.Severity == model.SeverityHigh {
 				if !hasTelemetry {
@@ -793,8 +839,13 @@ func applyCorrelatedAlert(rep *model.DiffReport) {
 				}
 			}
 		case "host_recon":
-			if !hasRecon {
-				hasRecon = true
+			// Keep input-monitoring hooks (often global shortcuts/popups) distinct from
+			// hardware fingerprinting, network recon, security posture, and dynamic loaders.
+			if strings.Contains(f.Title, "input_monitoring") {
+				continue
+			}
+			if !hasDeviceRecon {
+				hasDeviceRecon = true
 				components = append(components, "new host-recon/fingerprinting signal")
 			}
 			if f.Evidence != nil {
@@ -807,18 +858,14 @@ func applyCorrelatedAlert(rep *model.DiffReport) {
 					components = append(components, "new sensitive OS permission")
 				}
 			}
-		case "native_binary", "wasm_module":
-			if !hasNewExec {
-				hasNewExec = true
-			}
 		}
 	}
 
-	// Trigger correlation on high-signal compound combinations:
-	// 1. Opaque/encrypted binary + (telemetry endpoint OR host-recon)
-	// 2. Sensitive OS permission + host-recon + (new executable OR telemetry)
-	correlated := (hasOpaque && (hasTelemetry || hasRecon)) ||
-		(hasSensitivePerm && hasRecon && (hasNewExec || hasTelemetry))
+	// Trigger correlation only on strong compound relationships:
+	// 1. High-confidence encrypted/opaque binary + (telemetry endpoint OR device fingerprinting/loader)
+	// 2. New sensitive OS permission + device fingerprinting/recon + new telemetry endpoint
+	correlated := (hasCriticalOpaque && (hasTelemetry || hasDeviceRecon)) ||
+		(hasSensitivePerm && hasDeviceRecon && hasTelemetry)
 	if !correlated {
 		return
 	}

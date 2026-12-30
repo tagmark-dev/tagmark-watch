@@ -282,6 +282,55 @@ func TestModifiedHighEntropyOpaqueBinaryFlaggedHigh(t *testing.T) {
 	}
 }
 
+func TestOpenCodeFrameworkMigrationDoesNotFalseCorrelate(t *testing.T) {
+	// Permanent regression test modeling OpenCode 2.3.2 -> 2.6.0/2.7.0 (Electron -> native Rune rewrite):
+	// compressed .pack resource files + input-monitoring hooks + local network prompt must NOT
+	// trigger a high-confidence correlated alert or double-count critical totals.
+	vElectron := &model.Snapshot{
+		Target: "OpenCode Desktop", Version: "2.5.1", Kind: "macos_app", ScanStatus: model.ScanStatusComplete,
+		Stats: model.ScanStats{AsarArchives: 1, AsarEntries: 11800, NativeBinaries: 8},
+		Files: []model.FileEntry{
+			{Path: "Contents/Resources/app.asar", Kind: "asar", Size: 252000000, SHA256: "asar1", Entropy: 6.43},
+		},
+	}
+	vRune := &model.Snapshot{
+		Target: "OpenCode Desktop", Version: "2.6.0", Kind: "macos_app", ScanStatus: model.ScanStatusComplete,
+		Stats: model.ScanStats{AsarArchives: 0, AsarEntries: 0, NativeBinaries: 2, OpaqueHighEnt: 2},
+		PrivacyKeys: map[string]string{
+			"NSLocalNetworkUsageDescription": "OpenCode uses local network access for SSH and terminal commands.",
+		},
+		Files: []model.FileEntry{
+			{Path: "Contents/Resources/i18n/locales.pack", Kind: "opaque_bin", Size: 2831635, SHA256: "loc1", Entropy: 7.999, HighEntropy: true},
+			{Path: "Contents/Resources/sounds.pack", Kind: "opaque_bin", Size: 409441, SHA256: "snd1", Entropy: 7.968, HighEntropy: true},
+		},
+		ReconSignals: []model.ReconSignal{
+			{Category: "input_monitoring", Signal: "CGEventTapCreate", Files: []string{"Contents/MacOS/OpenCode"}},
+			{Category: "input_monitoring", Signal: "addGlobalMonitorForEvents", Files: []string{"Contents/MacOS/OpenCode"}},
+		},
+	}
+
+	rep := diff.Compare(vElectron, vRune)
+	if rep.FrameworkMigration == "" {
+		t.Fatalf("expected FrameworkMigration to be detected for Electron -> native transition")
+	}
+	if rep.CorrelatedAlert {
+		t.Fatalf("compressed .pack assets + input hooks across a framework rewrite must NOT trigger CorrelatedAlert: %+v", rep.Findings)
+	}
+	// Only the 2 input_monitoring hooks should be CRITICAL; NSLocalNetworkUsageDescription is MEDIUM,
+	// and locales.pack / sounds.pack are HIGH (resource packs).
+	if rep.Summary.Critical != 2 {
+		t.Fatalf("expected exactly 2 underlying critical findings (no double counting, local network non-critical), got %d: %+v", rep.Summary.Critical, rep.Findings)
+	}
+
+	// Even WITHOUT a framework migration, resource packs + input_monitoring alone must NOT correlate.
+	vElectronNoMigration := *vElectron
+	vElectronNoMigration.Stats.AsarArchives = 0
+	repNoMig := diff.Compare(&vElectronNoMigration, vRune)
+	if repNoMig.CorrelatedAlert {
+		t.Fatalf("resource packs + input_monitoring alone must NOT trigger CorrelatedAlert even outside migration")
+	}
+}
+
 func writeFile(t *testing.T, p string, data []byte) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Dir(p), 0755); err != nil {

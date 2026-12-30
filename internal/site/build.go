@@ -695,6 +695,11 @@ const sharedCSS = `{{define "styles"}}
     padding: 12px 16px; margin-bottom: 18px; font-size: 0.84rem; color: #cbd5e1; line-height: 1.5;
   }
   .retro-banner strong { color: #93c5fd; }
+  .migration-banner {
+    background: rgba(250,204,21,.08); border: 1px solid rgba(250,204,21,.3); border-radius: 10px;
+    padding: 12px 16px; margin-bottom: 18px; font-size: 0.84rem; color: #cbd5e1; line-height: 1.5;
+  }
+  .migration-banner strong { color: var(--medium); }
   .diff-badges { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; flex-shrink: 0; }
   .verdict {
     background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent);
@@ -1019,6 +1024,7 @@ const indexTmpl = `{{define "page"}}<!doctype html>
         </div>
       </div>
       <div class="diff-badges">
+        {{if .Report.FrameworkMigration}}<span class="badge badge-medium" title="{{.Report.FrameworkMigration}}">MIGRATION</span>{{end}}
         {{if .Report.Retrospective}}<span class="badge badge-retro" title="Historical backfill analyzed after vendor release">RETROSPECTIVE</span>{{end}}
         <span class="badge {{diffBadgeClass .Report}}">{{diffBadgeLabel .Report}}</span>
       </div>
@@ -1228,6 +1234,7 @@ const targetTmpl = `{{define "page"}}<!doctype html>
         <div class="diff-meta">{{if not .Report.PublishedAt.IsZero}}Released {{fmtDate .Report.PublishedAt}} · Scanned {{fmtDate .GeneratedAt}}{{else}}Scanned {{fmtTime .GeneratedAt}}{{end}} · Critical {{.Report.Summary.Critical}} · High {{.Report.Summary.High}} · Medium {{.Report.Summary.Medium}}</div>
       </div>
       <div class="diff-badges">
+        {{if .Report.FrameworkMigration}}<span class="badge badge-medium" title="{{.Report.FrameworkMigration}}">MIGRATION</span>{{end}}
         {{if .Report.Retrospective}}<span class="badge badge-retro" title="Historical backfill analyzed after vendor release">RETROSPECTIVE</span>{{end}}
         <span class="badge {{diffBadgeClass .Report}}">{{diffBadgeLabel .Report}}</span>
       </div>
@@ -1408,6 +1415,7 @@ const diffTmpl = `{{define "page"}}<!doctype html>
     <div class="brand">
       <h1>{{.Diff.TargetName}} <code>{{$r.FromVersion}}</code> → <code>{{$r.ToVersion}}</code></h1>
       <span class="badge {{diffBadgeClass $r}}">{{diffBadgeLabel $r}}</span>
+      {{if $r.FrameworkMigration}}<span class="badge badge-medium" title="{{$r.FrameworkMigration}}">MIGRATION</span>{{end}}
       {{if $r.Retrospective}}<span class="badge badge-retro" title="Historical backfill analyzed after vendor release">RETROSPECTIVE</span>{{end}}
     </div>
     <nav class="links">
@@ -1421,6 +1429,11 @@ const diffTmpl = `{{define "page"}}<!doctype html>
   {{if $r.Retrospective}}
   <div class="retro-banner">
     <strong>Retrospective analysis:</strong> This release was published by the vendor{{if not $r.PublishedAt.IsZero}} on <code>{{fmtTime $r.PublishedAt}}</code>{{end}} and backfilled from the official vendor archive by Tagmark Watch on <code>{{fmtTime $r.GeneratedAt}}</code> for historical verification. Static indicators establish structural artifact changes only and do not establish runtime behavior.
+  </div>
+  {{end}}
+  {{if $r.FrameworkMigration}}
+  <div class="migration-banner">
+    <strong>Major framework migration detected:</strong> {{$r.FrameworkMigration}}. Broad binary, permission, and resource-pack changes are expected across an architecture rewrite—evaluate individual findings in that context rather than as an isolated patch.
   </div>
   {{end}}
 

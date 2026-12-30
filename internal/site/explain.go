@@ -398,29 +398,29 @@ func TargetVerdict(ts TargetSummary) Verdict {
 		return Verdict{
 			Tone:     "critical",
 			Badge:    "CRITICAL — REVIEW BEFORE UPDATING",
-			Headline: fmt.Sprintf("Latest release (%s → %s) introduced %s", latest.FromVersion, latest.ToVersion, Plural(latest.Summary.Critical, "high-impact change", "high-impact changes")),
-			Body:     "A CRITICAL badge does not mean confirmed malware—it means a high-impact capability changed (such as a new encrypted binary, new OS privacy permission, standalone Wasm module, or global input hook). Review the diff below to confirm it matches the official changelog.",
+			Headline: fmt.Sprintf("Latest tracked diff (%s → %s) observed %s", latest.FromVersion, latest.ToVersion, Plural(latest.Summary.Critical, "high-impact change", "high-impact changes")),
+			Body:     "A CRITICAL badge does not mean confirmed malware—it means a high-impact capability changed between these two snapshots (such as a new encrypted binary, new sensitive OS privacy permission, standalone Wasm module, or global input hook). Review the diff below against the official changelog.",
 		}
 	case model.SeverityHigh:
 		return Verdict{
 			Tone:     "high",
 			Badge:    "HIGH — NOTABLE SURFACE CHANGE",
-			Headline: fmt.Sprintf("Latest release (%s → %s) added %s", latest.FromVersion, latest.ToVersion, Plural(latest.Summary.High, "notable change", "notable changes")),
-			Body:     "A HIGH badge means new native binaries, bulk Wasm modules, telemetry endpoints, or host-recon signals were introduced—not necessarily malicious, just worth a quick look before updating.",
+			Headline: fmt.Sprintf("Latest tracked diff (%s → %s) observed %s", latest.FromVersion, latest.ToVersion, Plural(latest.Summary.High, "notable change", "notable changes")),
+			Body:     "A HIGH badge means new native binaries, bulk Wasm modules, telemetry endpoints, or host-recon signals changed between these snapshots—not necessarily malicious, just worth a quick look before updating.",
 		}
 	case model.SeverityMedium:
 		return Verdict{
 			Tone:     "medium",
 			Badge:    "MEDIUM — MINOR SURFACE CHANGE",
-			Headline: fmt.Sprintf("Latest release (%s → %s) added %s", latest.FromVersion, latest.ToVersion, Plural(latest.Summary.Medium, "minor change", "minor changes")),
+			Headline: fmt.Sprintf("Latest tracked diff (%s → %s) observed %s", latest.FromVersion, latest.ToVersion, Plural(latest.Summary.Medium, "minor change", "minor changes")),
 			Body:     "No new encrypted binaries, sensitive OS permissions, or host-recon hooks were added—only new external domains, general API paths, or non-encrypted data files.",
 		}
 	default:
 		return Verdict{
 			Tone:     "clean",
 			Badge:    "INFO — ROUTINE UPDATE",
-			Headline: fmt.Sprintf("Latest release (%s → %s) looks routine", latest.FromVersion, latest.ToVersion),
-			Body:     "No new permissions, opaque/encrypted binaries, external domains, telemetry endpoints, or host-recon indicators were added in this update.",
+			Headline: fmt.Sprintf("Latest tracked diff (%s → %s) looks routine", latest.FromVersion, latest.ToVersion),
+			Body:     "No new permissions, opaque/encrypted binaries, external domains, telemetry endpoints, or host-recon indicators were observed between these snapshots.",
 		}
 	}
 }
@@ -546,6 +546,9 @@ func SummarizeDiffOneLiner(r *model.DiffReport) string {
 	res := strings.Join(parts, " · ")
 	if len(r.Findings) > 2 {
 		res += fmt.Sprintf(" (+%d more)", len(r.Findings)-2)
+	}
+	if r.FrameworkMigration != "" {
+		res = "Framework migration: " + res
 	}
 	return res
 }

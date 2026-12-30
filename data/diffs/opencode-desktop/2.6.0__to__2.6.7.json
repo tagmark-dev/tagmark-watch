@@ -1,0 +1,425 @@
+{
+  "target": "OpenCode Desktop",
+  "from_version": "2.6.0",
+  "to_version": "2.6.7",
+  "published_at": "2026-12-22T10:06:34Z",
+  "generated_at": "2026-12-30T04:45:01.615085Z",
+  "retrospective": true,
+  "risk_level": "high",
+  "scan_status": "COMPLETE",
+  "summary": {
+    "critical": 0,
+    "high": 2,
+    "medium": 16,
+    "low": 0,
+    "info": 0
+  },
+  "findings": [
+    {
+      "severity": "high",
+      "confidence": "medium",
+      "category": "opaque_payload",
+      "title": "Investigate unknown high-entropy asset: Contents/Resources/i18n/locales.pack",
+      "detail": "kind=opaque_bin size=2.7 MB entropy=7.999",
+      "path": "Contents/Resources/i18n/locales.pack",
+      "evidence": {
+        "location": "Contents/Resources/i18n/locales.pack",
+        "evidence_type": "Shannon entropy \u0026 magic-byte analysis (unrecognized pack format)",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
+    {
+      "severity": "high",
+      "confidence": "medium",
+      "category": "opaque_payload",
+      "title": "Investigate unknown high-entropy asset: Contents/Resources/sounds.pack",
+      "detail": "kind=opaque_bin size=399.8 KB entropy=7.968",
+      "path": "Contents/Resources/sounds.pack",
+      "evidence": {
+        "location": "Contents/Resources/sounds.pack",
+        "evidence_type": "Shannon entropy \u0026 magic-byte analysis (unrecognized pack format)",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
+    {
+      "severity": "medium",
+      "confidence": "high",
+      "category": "binary_asset",
+      "title": "New binary data file added: Contents/Resources/plugin-catalogs/browser.bin",
+      "detail": "kind=opaque_bin size=472.1 KB entropy=5.451",
+      "path": "Contents/Resources/plugin-catalogs/browser.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/browser.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
+    {
+      "severity": "medium",
+      "confidence": "high",
+      "category": "binary_asset",
+      "title": "New binary data file added: Contents/Resources/plugin-catalogs/btw.bin",
+      "detail": "kind=opaque_bin size=20.7 KB entropy=5.662",
+      "path": "Contents/Resources/plugin-catalogs/btw.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/btw.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
+    {
+      "severity": "medium",
+      "confidence": "high",
+      "category": "binary_asset",
+      "title": "New binary data file added: Contents/Resources/plugin-catalogs/context.bin",
+      "detail": "kind=opaque_bin size=495.1 KB entropy=6.511",
+      "path": "Contents/Resources/plugin-catalogs/context.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/context.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
+    {
+      "severity": "medium",
+      "confidence": "high",
+      "category": "binary_asset",
+      "title": "New binary data file added: Contents/Resources/plugin-catalogs/debug.bin",
+      "detail": "kind=opaque_bin size=174.2 KB entropy=6.511",
+      "path": "Contents/Resources/plugin-catalogs/debug.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/debug.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
+    {
+      "severity": "medium",
+      "confidence": "high",
+      "category": "binary_asset",
+      "title": "New binary data file added: Contents/Resources/plugin-catalogs/details.bin",
+      "detail": "kind=opaque_bin size=241.2 KB entropy=6.521",
+      "path": "Contents/Resources/plugin-catalogs/details.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/details.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
+    {
+      "severity": "medium",
+      "confidence": "high",
+      "category": "binary_asset",
+      "title": "New binary data file added: Contents/Resources/plugin-catalogs/file.bin",
+      "detail": "kind=opaque_bin size=113.2 KB entropy=6.354",
+      "path": "Contents/Resources/plugin-catalogs/file.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/file.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
+    {
+      "severity": "medium",
+      "confidence": "high",
+      "category": "binary_asset",
+      "title": "New binary data file added: Contents/Resources/plugin-catalogs/goal.bin",
+      "detail": "kind=opaque_bin size=10.4 KB entropy=4.108",
+      "path": "Contents/Resources/plugin-catalogs/goal.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/goal.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
+    {
+      "severity": "medium",
+      "confidence": "high",
+      "category": "binary_asset",
+      "title": "New binary data file added: Contents/Resources/plugin-catalogs/media.bin",
+      "detail": "kind=opaque_bin size=2.1 KB entropy=4.970",
+      "path": "Contents/Resources/plugin-catalogs/media.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/media.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
+    {
+      "severity": "medium",
+      "confidence": "high",
+      "category": "binary_asset",
+      "title": "New binary data file added: Contents/Resources/plugin-catalogs/microsoft-office.bin",
+      "detail": "kind=opaque_bin size=12.4 KB entropy=6.074",
+      "path": "Contents/Resources/plugin-catalogs/microsoft-office.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/microsoft-office.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
+    {
+      "severity": "medium",
+      "confidence": "high",
+      "category": "binary_asset",
+      "title": "New binary data file added: Contents/Resources/plugin-catalogs/pairing.bin",
+      "detail": "kind=opaque_bin size=35.9 KB entropy=5.084",
+      "path": "Contents/Resources/plugin-catalogs/pairing.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/pairing.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
+    {
+      "severity": "medium",
+      "confidence": "high",
+      "category": "binary_asset",
+      "title": "New binary data file added: Contents/Resources/plugin-catalogs/review.bin",
+      "detail": "kind=opaque_bin size=74.4 KB entropy=6.267",
+      "path": "Contents/Resources/plugin-catalogs/review.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/review.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
+    {
+      "severity": "medium",
+      "confidence": "high",
+      "category": "binary_asset",
+      "title": "New binary data file added: Contents/Resources/plugin-catalogs/sources.bin",
+      "detail": "kind=opaque_bin size=2.2 KB entropy=5.941",
+      "path": "Contents/Resources/plugin-catalogs/sources.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/sources.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
+    {
+      "severity": "medium",
+      "confidence": "high",
+      "category": "binary_asset",
+      "title": "New binary data file added: Contents/Resources/plugin-catalogs/ssh.bin",
+      "detail": "kind=opaque_bin size=154.7 KB entropy=6.479",
+      "path": "Contents/Resources/plugin-catalogs/ssh.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/ssh.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
+    {
+      "severity": "medium",
+      "confidence": "high",
+      "category": "binary_asset",
+      "title": "New binary data file added: Contents/Resources/plugin-catalogs/terminal.bin",
+      "detail": "kind=opaque_bin size=82.6 KB entropy=6.372",
+      "path": "Contents/Resources/plugin-catalogs/terminal.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/terminal.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
+    {
+      "severity": "medium",
+      "confidence": "high",
+      "category": "binary_asset",
+      "title": "New binary data file added: Contents/Resources/plugin-catalogs/updater.bin",
+      "detail": "kind=opaque_bin size=245.7 KB entropy=6.509",
+      "path": "Contents/Resources/plugin-catalogs/updater.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/updater.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
+    {
+      "severity": "medium",
+      "confidence": "high",
+      "category": "binary_asset",
+      "title": "New binary data file added: Contents/Resources/plugin-catalogs/wsl.bin",
+      "detail": "kind=opaque_bin size=193.8 KB entropy=6.468",
+      "path": "Contents/Resources/plugin-catalogs/wsl.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/wsl.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    }
+  ],
+  "added_files": [
+    {
+      "path": "Contents/Resources/i18n/locales.pack",
+      "kind": "opaque_bin",
+      "size": 2825620,
+      "sha256": "bdfd5b5192b7ffa77777c566bc2eb6cd8bf14ac53e03a5f4ea8b7cdd8b4de080",
+      "entropy": 7.999,
+      "high_entropy": true
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/browser.bin",
+      "kind": "opaque_bin",
+      "size": 483479,
+      "sha256": "5dce35b5bace86e88ff91f513d7f4d5321d2c3912cb6e074f4d331c75583094f",
+      "entropy": 5.451
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/btw.bin",
+      "kind": "opaque_bin",
+      "size": 21247,
+      "sha256": "1cbcad5376ee398a2fbcde797aceff590eb4347af061ba352fa6398b944f4bbf",
+      "entropy": 5.662
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/context.bin",
+      "kind": "opaque_bin",
+      "size": 506970,
+      "sha256": "9cb20d7905cbd7826ffbcfc057525c5e9085a049eaebf0f7f94a7da53d341fb5",
+      "entropy": 6.511
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/debug.bin",
+      "kind": "opaque_bin",
+      "size": 178416,
+      "sha256": "5daf579483271075ce81db64045d7ede3408283a2f3fab18016a54821a18ce91",
+      "entropy": 6.511
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/details.bin",
+      "kind": "opaque_bin",
+      "size": 246983,
+      "sha256": "1018bf1cd3b77f1e33b58165d99856d83841765406cf6a9e159c0eba5ae2400d",
+      "entropy": 6.521
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/file.bin",
+      "kind": "opaque_bin",
+      "size": 115888,
+      "sha256": "65ef01eb3e51887e91bf2edba6a38546c7ac77ac6fa1d2bd844bc264ba201b97",
+      "entropy": 6.354
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/goal.bin",
+      "kind": "opaque_bin",
+      "size": 10667,
+      "sha256": "a1cff2f3653dad149c947294c52cd76b61e1389d46d066ac36de26b00dccf1b8",
+      "entropy": 4.108
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/media.bin",
+      "kind": "opaque_bin",
+      "size": 2165,
+      "sha256": "db9e5cdd2d38d6ceb0e19bee7f825a6d022051395e54ad1f1f2428e8f73420ec",
+      "entropy": 4.97
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/microsoft-office.bin",
+      "kind": "opaque_bin",
+      "size": 12649,
+      "sha256": "aa5bcc9a30507801dffbc428545409dbba3fa948742c09840b5e3f117eef390d",
+      "entropy": 6.074
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/pairing.bin",
+      "kind": "opaque_bin",
+      "size": 36747,
+      "sha256": "a05df5b124a6b1e8ea8938e2aabd910c1af0c4154ecac27f20003b5fe60b0e5f",
+      "entropy": 5.084
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/review.bin",
+      "kind": "opaque_bin",
+      "size": 76193,
+      "sha256": "9d0364dd81ec2820a340db5f4c46a50e7f57186461e905cd85adae561e9f1a17",
+      "entropy": 6.267
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/sources.bin",
+      "kind": "opaque_bin",
+      "size": 2297,
+      "sha256": "0ef3a9a77b6fcd24d12f1a7311355bbd887db29c73e7768c3f1c515fcc7cf16d",
+      "entropy": 5.941
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/ssh.bin",
+      "kind": "opaque_bin",
+      "size": 158390,
+      "sha256": "a3851dadbb76f636b637f87ac73f528bbfd81a2fbf21c96161d792d35b2734c9",
+      "entropy": 6.479
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/terminal.bin",
+      "kind": "opaque_bin",
+      "size": 84604,
+      "sha256": "13740370ac9519128b2ae872ac7b72375af1f456d5324972de07ffd4f476e9dc",
+      "entropy": 6.372
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/updater.bin",
+      "kind": "opaque_bin",
+      "size": 251643,
+      "sha256": "935c6206f7b3821bb405e7617fa481dec447a1c0cbe8645ec7d02ee3f0d345f5",
+      "entropy": 6.509
+    },
+    {
+      "path": "Contents/Resources/plugin-catalogs/wsl.bin",
+      "kind": "opaque_bin",
+      "size": 198424,
+      "sha256": "57d19a9e690b5409dab5c6a60aac4a1b7956e4959a814116417a702edcadf43d",
+      "entropy": 6.468
+    },
+    {
+      "path": "Contents/Resources/sounds.pack",
+      "kind": "opaque_bin",
+      "size": 409441,
+      "sha256": "2371cb1126bc308cd1a7ae389f3c9dda3bf9af2fbe6b11f57c2238ca77d532ec",
+      "entropy": 7.968,
+      "high_entropy": true
+    }
+  ],
+  "modified_files": [
+    {
+      "path": "Contents/Info.plist",
+      "kind": "other",
+      "old_size": 2384,
+      "new_size": 2384,
+      "old_entropy": 4.974,
+      "new_entropy": 4.977,
+      "old_sha256": "30b0c2271843ebceccc00b5c9681e7c81ad38962c93497f060b7f6a6e27315ec",
+      "new_sha256": "ad3dc476c97f89de0ed2c1db50da75461fa6c68ff8eafdc883e8ebca56425ef9"
+    },
+    {
+      "path": "Contents/MacOS/OpenCode",
+      "kind": "macho",
+      "old_size": 124141072,
+      "new_size": 102222944,
+      "old_entropy": 6.873,
+      "new_entropy": 6.914,
+      "old_sha256": "35a0a7b7799bfde7a3063a9f72242defdf5ab5c7f92f30ffa29704ac08fddaf0",
+      "new_sha256": "dc8c67e610ef0ddd3bf2f716089896cc27f23a0aae6abf4a8c2d59b0c7d1ac8e"
+    },
+    {
+      "path": "Contents/Resources/opencode-cli",
+      "kind": "macho",
+      "old_size": 231758704,
+      "new_size": 234697168,
+      "old_entropy": 6.948,
+      "new_entropy": 6.964,
+      "old_sha256": "90f8499185603268db8053860295f9cbec703fb1204e9df6e9e540faa1ddd6af",
+      "new_sha256": "5fe800f0e69f8c408ab781d73b49e022467aabcb87d32601e297fde76e4369d9"
+    }
+  ],
+  "removed_domains": [
+    "acme.slack.com",
+    "anoma-ly.slack.com",
+    "bsky.app",
+    "fontawesome.com",
+    "ghostty.org",
+    "opncd.ai",
+    "scripts.sil.org",
+    "terraria.wiki.gg"
+  ]
+}

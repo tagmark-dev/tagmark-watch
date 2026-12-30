@@ -138,6 +138,7 @@ type DiffReport struct {
 	BaselineResetReason string    `json:"baseline_reset_reason,omitempty"`
 	ArtifactReplaced    bool      `json:"artifact_replaced,omitempty"`
 	CorrelatedAlert     bool      `json:"correlated_alert,omitempty"`
+	FrameworkMigration  string    `json:"framework_migration,omitempty"`
 
 	Summary         DiffSummary `json:"summary"`
 	Findings        []Finding   `json:"findings"`
