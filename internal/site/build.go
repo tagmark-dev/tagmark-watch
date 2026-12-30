@@ -890,11 +890,11 @@ const sharedCSS = `{{define "styles"}}
   .matrix-wrap thead { position: sticky; inset-block-start: 0; z-index: 5; }
   .matrix-wrap thead th { background: var(--surface-2); }
   .matrix-wrap th, .matrix-wrap td { border-bottom: 1px solid var(--border); padding: 7px 10px; }
-  .matrix-wrap thead th.corner { position: sticky; inset-inline-start: 0; z-index: 6; background: var(--surface-2); border-right: 1px solid var(--border); min-width: 220px; }
+  .matrix-wrap thead th.corner { position: sticky; inset-inline-start: 0; z-index: 6; background: var(--surface-2); border-right: 1px solid var(--border); min-width: 196px; }
   .matrix-wrap tbody th[scope="row"] {
     position: sticky; inset-inline-start: 0; z-index: 2; background: var(--surface);
     border-right: 1px solid var(--border); font-family: var(--sans); text-transform: none;
-    color: var(--text); font-weight: 500; min-width: 220px;
+    color: var(--text); font-weight: 500; min-width: 196px;
   }
   .matrix-wrap tbody tr:hover th[scope="row"],
   .matrix-wrap tbody tr:hover td { background: #161b26; }
@@ -1968,7 +1968,7 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
         </tr>
         <tr>
           {{range .Matrix.Clients}}
-          <th scope="col" class="{{if .GroupStart}}group-sep{{end}}" style="text-align:center;min-width:116px">
+          <th scope="col" class="{{if .GroupStart}}group-sep{{end}}" style="text-align:center;min-width:96px">
             <a href="{{.PageURL}}" style="color:var(--text)">{{.Name}}</a>
             <div style="font-weight:400;color:var(--muted);font-size:.7rem;text-transform:none">{{if .Version}}v{{.Version}}{{else}}—{{end}}</div>
           </th>
