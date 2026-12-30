@@ -24,13 +24,13 @@ All 7 tracked clients are verified against official upstream distribution feeds 
 | **OpenCode Desktop** | Anomaly (`5NZ4Q7NXJ4`) | GitHub Releases | [Inspect →](https://watch.tagmark.dev/targets/opencode-desktop.html) |
 | **T3 Code** | T3 Tools (`ARK85ZXQ4Z`) | GitHub Releases | [Inspect →](https://watch.tagmark.dev/targets/t3-code.html) |
 
-See all declared permissions, Team IDs, and high-entropy counts side-by-side at **[watch.tagmark.dev/matrix.html](https://watch.tagmark.dev/matrix.html)**.
+See all declared permissions and unrecognized high-entropy file counts side-by-side at **[watch.tagmark.dev/matrix.html](https://watch.tagmark.dev/matrix.html)** (signing identity and recorded SHA-256 hashes are listed on each client's individual report page).
 
 ---
 
-## Retrospective Validation (December 2026 Claude Desktop Builds)
+## Retrospective Analysis (December 2026 Claude Desktop Builds)
 
-To test whether generic static diffing—without hardcoded incident names—would have surfaced the December 2026 encrypted `umber-finch.bin` module in Claude Desktop, we backfilled 6 official macOS universal archives from `downloads.claude.ai` (each `codesign`-verified as `Q6L2SF6YDW`) and ran the analyzer blind:
+To evaluate whether generic static heuristics—specifically Shannon entropy and magic-byte classification inside Electron `app.asar` archives, independent of filename—surface the December 2026 `umber-finch.bin` payload in Claude Desktop, we performed a retrospective analysis across 6 official macOS universal archives from `downloads.claude.ai` (each `codesign`-verified with Team ID `Q6L2SF6YDW` and recorded SHA-256 hashes):
 
 | Release Transition | Vendor Released | Verdict | Generic Detection |
 | :--- | :--- | :--- | :--- |
@@ -40,7 +40,45 @@ To test whether generic static diffing—without hardcoded incident names—woul
 | `19.56994.1` → `20.3155.1` | 2026-12-24 | `HIGH` (`RETROSPECTIVE`) | Modified high-entropy binary (`248.8 KB → 249.6 KB`, entropy `7.999`) — [Report](https://watch.tagmark.dev/reports/claude-desktop/19.56994.1__to__20.3155.1.html) |
 | `20.3155.1` → `20.10192.0` | 2026-12-29 | `MEDIUM` + Notable Removal | Previously flagged high-entropy binary removed — [Report](https://watch.tagmark.dev/reports/claude-desktop/20.3155.1__to__20.10192.0.html) |
 
-> **Honesty & scope note:** All backfilled snapshots and diffs are explicitly marked `RETROSPECTIVE` with separate **Released** and **Scanned/Analyzed** timestamps (and excluded from live alert feeds). Static binary indicators establish structural changes in shipping artifacts; they do not establish runtime behavior.
+> **Methodology & honesty notes:**
+> - **Development history:** Early prototype commits included an `umber-finch` string indicator; we removed it (see `git log`) because generic high-entropy binary classification inside `app.asar` detects the file regardless of filename.
+> - **Retrospective timestamps:** All backfilled snapshots and diffs are explicitly marked `RETROSPECTIVE` with separate **Released** (vendor CDN timestamp) and **Scanned/Analyzed** timestamps, and are excluded from live alert feeds.
+> - **Static scope:** Static binary indicators establish structural changes in distributed artifacts only; they do not establish runtime execution or intent.
+
+### Reproducing the December 15 Finding Independently
+
+You can reproduce the `19.9903.1 → 19.28495.1` finding directly from Anthropic's public macOS archives (no pre-generated snapshots required):
+
+```bash
+go build -o tagmark-watch ./cmd/tagmark-watch
+
+# 1. Download the official Dec 10 and Dec 15 archives from downloads.claude.ai
+curl -fsSL -o Claude-19.9903.1.zip \
+  "https://downloads.claude.ai/releases/darwin/universal/19.9903.1/Claude-f254c3e77c997354f53c20415f7be138de1bcb8e.zip"
+curl -fsSL -o Claude-19.28495.1.zip \
+  "https://downloads.claude.ai/releases/darwin/universal/19.28495.1/Claude-be6e82c95ab7bafdada597dc61e8c231289b62a4.zip"
+
+# 2. Verify recorded SHA-256 hashes
+shasum -a 256 Claude-19.9903.1.zip Claude-19.28495.1.zip
+# Expected:
+# 169aa653f368f3f78ca702d4d77f421a368f614d5b2c6caaeecfa2651c66f46e  Claude-19.9903.1.zip
+# 6239450fffb2a35dbaf8fb0980939da09f403fdaf211896263d9da17af4e0721  Claude-19.28495.1.zip
+
+# 3. Extract and scan both bundles locally (macOS)
+mkdir -p /tmp/claude-19.9903.1 /tmp/claude-19.28495.1
+ditto -xk Claude-19.9903.1.zip /tmp/claude-19.9903.1
+ditto -xk Claude-19.28495.1.zip /tmp/claude-19.28495.1
+
+./tagmark-watch scan /tmp/claude-19.9903.1/Claude.app --name "Claude Desktop" --version 19.9903.1 --format json --out /tmp/s1.json
+./tagmark-watch scan /tmp/claude-19.28495.1/Claude.app --name "Claude Desktop" --version 19.28495.1 --format json --out /tmp/s2.json
+./tagmark-watch diff /tmp/s1.json /tmp/s2.json
+```
+
+Or reproduce the comparison directly from the committed metadata snapshots:
+
+```bash
+./tagmark-watch diff data/snapshots/claude-desktop/19.9903.1.json data/snapshots/claude-desktop/19.28495.1.json
+```
 
 ---
 
