@@ -1879,18 +1879,40 @@ const diffTmpl = `{{define "page"}}<!doctype html>
 
   {{if or $r.AddedDomains $r.RemovedDomains}}
   <h2>Domain changes</h2>
+  {{if $r.AddedDomains}}
   <div class="flat-section">
     {{range $r.AddedDomains}}<div class="cap-row"><div class="finding-row-meta"><span class="risk-text r-medium">+</span> <code>{{.}}</code></div></div>{{end}}
+  </div>
+  {{end}}
+  {{if gt (len $r.RemovedDomains) 20}}
+  <details class="disclosure">
+    <summary>Removed domains ({{len $r.RemovedDomains}})</summary>
+    <div class="finding-row-meta" style="line-height:1.9">{{range $i, $dom := $r.RemovedDomains}}{{if $i}} · {{end}}<code>{{$dom}}</code>{{end}}</div>
+  </details>
+  {{else if $r.RemovedDomains}}
+  <div class="flat-section"{{if $r.AddedDomains}} style="border-top:none"{{end}}>
     {{range $r.RemovedDomains}}<div class="cap-row"><div class="finding-row-meta"><span class="risk-text r-muted">-</span> <code>{{.}}</code></div></div>{{end}}
   </div>
+  {{end}}
   {{end}}
 
   {{if or $r.AddedEndpoints $r.RemovedEndpoints}}
   <h2>API &amp; telemetry endpoint changes</h2>
+  {{if $r.AddedEndpoints}}
   <div class="flat-section">
     {{range $r.AddedEndpoints}}<div class="cap-row"><div class="finding-row-meta"><span class="risk-text r-high">+</span> <code>{{.}}</code></div></div>{{end}}
+  </div>
+  {{end}}
+  {{if gt (len $r.RemovedEndpoints) 20}}
+  <details class="disclosure">
+    <summary>Removed endpoints ({{len $r.RemovedEndpoints}})</summary>
+    <div class="finding-row-meta" style="line-height:1.9">{{range $i, $ep := $r.RemovedEndpoints}}{{if $i}} · {{end}}<code>{{$ep}}</code>{{end}}</div>
+  </details>
+  {{else if $r.RemovedEndpoints}}
+  <div class="flat-section"{{if $r.AddedEndpoints}} style="border-top:none"{{end}}>
     {{range $r.RemovedEndpoints}}<div class="cap-row"><div class="finding-row-meta"><span class="risk-text r-muted">-</span> <code>{{.}}</code></div></div>{{end}}
   </div>
+  {{end}}
   {{end}}
 
   {{if or $r.AddedRecon $r.RemovedRecon}}
