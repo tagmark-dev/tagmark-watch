@@ -532,6 +532,45 @@ var funcMap = template.FuncMap{
 		}
 		return len(files) - max
 	},
+	"capModifiedFiles": func(files []model.FileDiff, max int) []model.FileDiff {
+		var out []model.FileDiff
+		for _, f := range files {
+			if IsSameSizeModified(f) {
+				continue
+			}
+			out = append(out, f)
+			if len(out) >= max {
+				break
+			}
+		}
+		return out
+	},
+	"overflowModifiedFiles": func(files []model.FileDiff, max int) int {
+		n := 0
+		for _, f := range files {
+			if IsSameSizeModified(f) {
+				continue
+			}
+			n++
+		}
+		if n <= max {
+			return 0
+		}
+		return n - max
+	},
+	"humanizeLabel": func(s string) string {
+		r := strings.NewReplacer(
+			"input_monitoring", "input monitoring",
+			"hardware_fingerprint", "hardware fingerprint",
+			"network_recon", "network recon",
+			"dynamic_loader", "dynamic loader",
+			"disk_encryption", "disk encryption",
+			"process_recon", "process recon",
+			"credential_access", "credential access",
+			"browser_data", "browser data",
+		)
+		return r.Replace(s)
+	},
 	"explainFinding":        ExplainFinding,
 	"summarizeDiff":         SummarizeDiffOneLiner,
 	"diffBadgeLabel":        DiffBadgeLabel,
@@ -573,13 +612,13 @@ var funcMap = template.FuncMap{
 	"verdictClass": func(tone string) string {
 		switch tone {
 		case "critical":
-			return "verdict-critical"
+			return "tone-critical"
 		case "high":
-			return "verdict-high"
+			return "tone-high"
 		case "medium":
-			return "verdict-medium"
+			return "tone-medium"
 		default:
-			return "verdict-clean"
+			return "tone-clean"
 		}
 	},
 	"verdictBadgeClass": func(tone string) string {
@@ -597,13 +636,13 @@ var funcMap = template.FuncMap{
 	"noteToneClass": func(tone string) string {
 		switch tone {
 		case "critical":
-			return "note-critical"
+			return "tone-critical"
 		case "high":
-			return "note-high"
+			return "tone-high"
 		case "medium":
-			return "note-medium"
+			return "tone-medium"
 		default:
-			return "note-clean"
+			return "tone-clean"
 		}
 	},
 	"riskTextClass": func(s model.Severity) string {
@@ -637,10 +676,15 @@ const sharedCSS = `{{define "styles"}}
   :root {
     --bg: #111214;
     --surface: #17191c;
-    --surface-2: #1e2024;
+    --surface-2: #1d2024;
+    --surface-hover: #1c1f24;
     --border: #2a2d33;
-    --text: #e4e6ea;
+    --border-subtle: #202329;
+    --border-strong: #343842;
+    --text: #e6e8ec;
+    --text-2: #c5c9d2;
     --muted: #9096a2;
+    --quiet: #828997;
     --accent: #7aa2d4;
     --ok: #6ca982;
     --critical: #e06c75;
@@ -655,6 +699,8 @@ const sharedCSS = `{{define "styles"}}
     --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; }
+  ::selection { background: rgba(122,162,212,.28); color: var(--text); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
   body {
     margin: 0;
     background: var(--bg);
@@ -667,114 +713,149 @@ const sharedCSS = `{{define "styles"}}
   }
   :where(a, code) { overflow-wrap: anywhere; }
   h1, h2 { text-wrap: balance; }
-  a { color: var(--accent); text-decoration: none; }
+  a { color: var(--accent); text-decoration: none; text-underline-offset: 3px; }
   a:hover { text-decoration: underline; }
-  .wrap { max-width: 1020px; margin: 0 auto; padding: 28px 20px 64px; }
+  code { font-family: var(--mono); font-size: 0.85em; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+  .nowrap { white-space: nowrap; }
+  .skip-link {
+    position: absolute; left: -9999px; top: 8px;
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--accent);
+    padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; z-index: 100;
+  }
+  .skip-link:focus { left: 16px; }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 26px 20px 64px; }
+
+  /* Header & Navigation */
   header.top {
     display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
-    gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+    gap: 10px 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
   }
-  .brand { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-  .brand h1 { margin: 0; font-size: 1.25rem; letter-spacing: -0.02em; font-weight: 650; }
-  .brand .tag { font-family: var(--mono); font-size: 0.76rem; color: var(--muted); }
-  nav.links { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.88rem; }
-  nav.links a { color: var(--muted); white-space: nowrap; }
-  nav.links a:hover, nav.links a.active { color: var(--text); }
+  .brand-name {
+    font-size: 1.06rem; font-weight: 650; letter-spacing: -0.02em; color: var(--text);
+    text-decoration: none; white-space: nowrap;
+  }
+  .brand-name:hover { color: #fff; text-decoration: none; }
+  nav.links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; font-size: 0.87rem; }
+  nav.links a { color: var(--muted); white-space: nowrap; padding-bottom: 3px; border-bottom: 1.5px solid transparent; }
+  nav.links a:hover { color: var(--text); text-decoration: none; }
+  nav.links a[aria-current="page"] { color: var(--text); font-weight: 550; border-bottom-color: var(--accent); }
+  nav.links a.nav-ext { color: var(--quiet); }
+  nav.links a.nav-ext:hover { color: var(--text); }
+
+  /* Breadcrumb & Page Titles */
   .crumb {
     display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
-    gap: 8px 16px; font-size: 0.84rem; color: var(--muted); margin: -6px 0 18px;
+    gap: 6px 16px; font-size: 0.82rem; color: var(--muted); margin: -8px 0 16px;
   }
   .crumb a { color: var(--muted); }
   .crumb a:hover { color: var(--text); }
-  .crumb-sep { margin: 0 6px; color: #4c515c; }
+  .crumb-sep { margin: 0 6px; color: var(--quiet); }
   .page-head {
     display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
     gap: 8px 16px; margin: 0 0 10px;
   }
-  h1.page-title { margin: 0; font-size: 1.4rem; font-weight: 650; letter-spacing: -0.02em; color: var(--text); }
-  h1.page-title code { background: transparent; padding: 0; color: var(--muted); font-weight: 500; font-size: 1.1rem; }
-  .kv-table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin: 0 0 24px; font-size: 0.87rem; background: transparent; border-left: none; border-right: none; border-radius: 0; }
-  .kv-table th, .kv-table td { padding: 8px 10px; border-bottom: 1px solid #22252b; text-align: left; vertical-align: top; }
-  .kv-table th:first-child, .kv-table td:first-child { padding-left: 0; }
-  .kv-table th:last-child, .kv-table td:last-child { padding-right: 0; }
-  .kv-table tr:last-child th, .kv-table tr:last-child td { border-bottom: none; }
-  .kv-table th { width: 210px; background: transparent; color: var(--muted); font-family: var(--sans); font-size: 0.82rem; font-weight: 500; text-transform: none; }
-  .kv-table td { color: var(--text); overflow-wrap: anywhere; }
-  .note-bar {
-    border-left: 3px solid var(--border); background: var(--surface);
-    padding: 11px 15px; margin: 0 0 16px; font-size: 0.87rem; color: #c7cbd4; line-height: 1.5;
+  h1.page-title {
+    margin: 0; font-size: 1.55rem; font-weight: 650; letter-spacing: -0.025em;
+    line-height: 1.25; color: var(--text);
   }
-  .note-bar strong { color: var(--text); }
-  .note-bar.note-critical { border-left-color: var(--critical); }
-  .note-bar.note-high { border-left-color: var(--high); }
-  .note-bar.note-medium { border-left-color: var(--medium); }
-  .note-bar.note-clean { border-left-color: var(--ok); }
-  .note-bar.note-retro { border-left-color: var(--accent); }
-  .note-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; margin-bottom: 4px; }
-  .note-body { margin: 0; color: var(--muted); max-width: 78ch; }
-  .finding-list { border-top: 1px solid var(--border); }
-  .finding-row {
-    padding: 13px 0; border-bottom: 1px solid #22252b;
-    display: flex; flex-direction: column; gap: 5px;
+  h1.page-title code {
+    background: transparent; padding: 0; color: var(--muted); font-weight: 500;
+    font-size: 0.72em; margin-left: 4px;
   }
-  .finding-row-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
-  .finding-row-title { font-weight: 600; color: var(--text); font-size: 0.92rem; }
-  .finding-row-meta { font-family: var(--mono); font-size: 0.77rem; color: var(--muted); }
-  .finding-row-why { font-size: 0.85rem; color: var(--muted); max-width: 78ch; }
-  details.ev-details { margin-top: 2px; font-size: 0.8rem; }
-  details.ev-details summary { cursor: pointer; color: var(--accent); font-family: var(--mono); font-size: 0.76rem; list-style: none; display: inline-block; }
-  details.ev-details summary::-webkit-details-marker { display: none; }
-  details.ev-details summary:hover { text-decoration: underline; }
-  .ev-grid {
-    margin-top: 6px; padding: 8px 12px; background: var(--surface); border-left: 2px solid var(--border);
-    font-family: var(--mono); font-size: 0.76rem; color: var(--muted); display: flex; flex-direction: column; gap: 3px;
-  }
-  .ev-grid strong { color: var(--text); font-weight: 500; }
-  .flat-section { border-top: 1px solid var(--border); }
-  .cap-row { padding: 12px 0; border-bottom: 1px solid #22252b; display: flex; flex-direction: column; gap: 4px; }
-  .cap-row-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
-  .cap-row-name { font-weight: 600; color: var(--text); font-size: 0.92rem; }
-  .cap-row-prompt { font-size: 0.82rem; color: #c7cbd4; border-left: 2px solid var(--border); padding-left: 10px; margin: 2px 0; }
-  .empty-note { padding: 18px 0; font-size: 0.88rem; color: var(--muted); border-bottom: 1px solid #22252b; }
-  .doc-p { color: #c7cbd4; max-width: 76ch; margin: 0 0 12px; font-size: 0.92rem; }
-  .doc-list { margin: 0 0 16px; padding-left: 20px; color: #c7cbd4; max-width: 76ch; font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
-  .doc-list strong { color: var(--text); }
-  .lead { color: var(--muted); max-width: 74ch; margin: 0 0 14px; font-size: 0.96rem; }
+  .lead { color: var(--muted); max-width: 72ch; margin: 0 0 16px; font-size: 0.95rem; }
+  h2 { font-size: 1.04rem; font-weight: 650; letter-spacing: -0.01em; color: var(--text); margin: 34px 0 12px; }
+  .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; margin: 34px 0 12px; }
+  .section-head h2 { margin: 0; }
+  .section-note { font-size: 0.83rem; color: var(--muted); margin: -6px 0 14px; max-width: 76ch; }
+
+  /* Status & Callout Panels (hairline 1px borders, no thick side-tabs) */
   .status-line {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
-    padding: 9px 0 18px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+    padding: 8px 0 18px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
     font-size: 0.84rem; color: var(--muted);
   }
   .status-line strong { color: var(--text); font-weight: 500; }
-  h2 { font-size: 1.04rem; font-weight: 650; letter-spacing: -0.01em; color: var(--text); margin: 32px 0 12px; }
-  .clients-wrap { overflow-x: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-  table.clients-table {
-    width: 100%; border-collapse: collapse; background: transparent; border: none; border-radius: 0;
-    font-size: 0.88rem; font-variant-numeric: tabular-nums;
+  .health-dot { display: inline-block; width: 7px; height: 7px; border-radius: 999px; background: var(--ok); margin-right: 7px; vertical-align: middle; }
+  .health-dot.err { background: var(--critical); }
+
+  .context-note {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+    padding: 11px 14px; margin: 0 0 12px; font-size: 0.85rem; color: var(--text-2); line-height: 1.5;
+    display: flex; flex-direction: column; gap: 8px;
   }
-  table.clients-table th {
-    background: transparent; color: var(--muted); font-family: var(--sans); font-size: 0.78rem;
-    font-weight: 500; text-transform: none; padding: 8px 10px; border-bottom: 1px solid var(--border);
+  .context-note p { margin: 0; }
+  .context-note strong { color: var(--text); }
+  .note-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+    padding: 12px 15px; margin: 0 0 18px; font-size: 0.87rem; color: var(--text-2); line-height: 1.5;
   }
-  table.clients-table th:first-child, table.clients-table td:first-child { padding-left: 0; }
-  table.clients-table th:last-child, table.clients-table td:last-child { padding-right: 0; }
-  table.clients-table td { padding: 10px 10px; border-bottom: 1px solid #22252b; vertical-align: middle; }
-  table.clients-table tbody tr:last-child td { border-bottom: none; }
-  table.clients-table tbody tr:hover td { background: rgba(255,255,255,.02); }
-  .client-name { font-weight: 600; color: var(--text); }
-  .client-sub { font-size: 0.78rem; color: var(--muted); }
-  .num { text-align: right; font-family: var(--mono); font-size: 0.82rem; color: var(--muted); white-space: nowrap; }
-  .num strong { color: var(--text); font-weight: 500; }
-  .ver-mono { font-family: var(--mono); font-size: 0.82rem; color: var(--text); white-space: nowrap; }
+  .note-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; color: var(--text); }
+  .note-body { margin: 0; color: var(--muted); max-width: 78ch; }
+  .tone-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; background: var(--ok); }
+  .tone-dot.tone-critical { background: var(--critical); }
+  .tone-dot.tone-high { background: var(--high); }
+  .tone-dot.tone-medium { background: var(--medium); }
+  .tone-dot.tone-clean { background: var(--ok); }
+
+  /* Badges & Restrained Status Text */
+  .badge {
+    display: inline-block; font-family: var(--mono); font-size: 0.7rem; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px; letter-spacing: 0.04em; white-space: nowrap; flex-shrink: 0;
+  }
+  .badge-critical { color: var(--critical); background: var(--critical-bg); border: 1px solid rgba(224,108,117,.35); }
+  .badge-high { color: var(--high); background: var(--high-bg); border: 1px solid rgba(217,139,84,.35); }
+  .badge-medium { color: var(--medium); background: var(--medium-bg); border: 1px solid rgba(203,176,90,.3); }
+  .badge-info { color: var(--info); background: var(--info-bg); border: 1px solid rgba(144,150,162,.25); }
+  .badge-clean { color: var(--ok); background: rgba(108,169,130,.12); border: 1px solid rgba(108,169,130,.3); }
+  .diff-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex-shrink: 0; }
   .risk-text { font-family: var(--mono); font-size: 0.76rem; font-weight: 600; white-space: nowrap; }
   .risk-text.r-critical { color: var(--critical); }
   .risk-text.r-high { color: var(--high); }
   .risk-text.r-medium { color: var(--medium); }
   .risk-text.r-muted { color: var(--muted); font-weight: 500; }
   .risk-text.r-ok { color: var(--ok); font-weight: 500; }
+  .tag-quiet { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+  .sens-tag { font-family: var(--mono); font-size: 0.74rem; font-weight: 600; color: var(--high); letter-spacing: 0.02em; white-space: nowrap; }
+
+  /* Tables: Key-Value & Data Tables */
+  .kv-table {
+    width: 100%; border-collapse: collapse; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    margin: 0 0 24px; font-size: 0.87rem; background: transparent;
+  }
+  .kv-table th, .kv-table td { padding: 8px 10px; border-bottom: 1px solid var(--border-subtle); text-align: left; vertical-align: top; }
+  .kv-table th:first-child, .kv-table td:first-child { padding-left: 0; }
+  .kv-table th:last-child, .kv-table td:last-child { padding-right: 0; }
+  .kv-table tr:last-child th, .kv-table tr:last-child td { border-bottom: none; }
+  .kv-table th { width: 210px; background: transparent; color: var(--muted); font-family: var(--sans); font-size: 0.82rem; font-weight: 500; }
+  .kv-table td { color: var(--text); overflow-wrap: anywhere; }
+
+  .clients-wrap { overflow-x: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  table.clients-table {
+    width: 100%; border-collapse: collapse; background: transparent; border: none;
+    font-size: 0.88rem; font-variant-numeric: tabular-nums;
+  }
+  table.clients-table th {
+    background: transparent; color: var(--muted); font-family: var(--sans); font-size: 0.78rem;
+    font-weight: 500; padding: 9px 10px; border-bottom: 1px solid var(--border);
+    text-align: left; white-space: nowrap;
+  }
+  table.clients-table th:first-child, table.clients-table td:first-child { padding-left: 0; }
+  table.clients-table th:last-child, table.clients-table td:last-child { padding-right: 0; }
+  table.clients-table td { padding: 10px 10px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
+  table.clients-table tbody tr:last-child td { border-bottom: none; }
+  table.clients-table tbody tr:hover td { background: rgba(255,255,255,.02); }
+  .cell-nowrap { white-space: nowrap; }
+  .cell-nowrap code { overflow-wrap: normal; white-space: nowrap; }
+  .client-name { font-weight: 600; color: var(--text); }
+  .client-sub { font-size: 0.78rem; color: var(--muted); }
+  .num { text-align: right; font-family: var(--mono); font-size: 0.82rem; color: var(--muted); white-space: nowrap; }
+  .num strong { color: var(--text); font-weight: 500; }
+  .ver-mono { font-family: var(--mono); font-size: 0.82rem; color: var(--text); white-space: nowrap; }
   .row-actions { white-space: nowrap; text-align: right; font-size: 0.84rem; }
   .row-actions a.muted-link { color: var(--muted); margin-left: 10px; }
   .row-actions a.muted-link:hover { color: var(--text); }
+
+  /* Filter Tabs & Flat Lists */
   .filter-tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--border); margin-bottom: 4px; flex-wrap: wrap; }
   .filter-tab {
     background: none; border: none; border-bottom: 2px solid transparent; padding: 6px 0 8px;
@@ -785,21 +866,60 @@ const sharedCSS = `{{define "styles"}}
   .flat-list { display: flex; flex-direction: column; }
   .flat-row {
     display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
-    padding: 13px 0; border-bottom: 1px solid #22252b;
+    padding: 13px 0; border-bottom: 1px solid var(--border-subtle);
   }
   .flat-row:last-child { border-bottom: none; }
   .flat-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
   .flat-title { font-weight: 600; color: var(--text); font-size: 0.93rem; }
   .flat-title code { background: transparent; padding: 0; color: var(--muted); font-weight: 500; font-size: 0.86rem; }
-  .flat-summary { font-size: 0.86rem; color: #c7cbd4; }
+  .flat-summary { font-size: 0.86rem; color: var(--text-2); }
   .flat-meta { font-size: 0.78rem; color: var(--muted); }
   .flat-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-  .tag-quiet { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+  .empty-note { padding: 18px 0; font-size: 0.88rem; color: var(--muted); border-bottom: 1px solid var(--border-subtle); }
+
+  /* Findings, Capabilities & Disclosures */
+  .finding-list { border-top: 1px solid var(--border); }
+  .finding-row { padding: 13px 0; border-bottom: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 5px; }
+  .finding-row-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+  .finding-row-title { font-weight: 600; color: var(--text); font-size: 0.92rem; }
+  .finding-row-meta { font-family: var(--mono); font-size: 0.77rem; color: var(--muted); }
+  .finding-row-why { font-size: 0.85rem; color: var(--muted); max-width: 78ch; }
+  details.ev-details { margin-top: 2px; font-size: 0.8rem; }
+  details.ev-details summary { cursor: pointer; color: var(--accent); font-family: var(--mono); font-size: 0.76rem; list-style: none; display: inline-block; }
+  details.ev-details summary::-webkit-details-marker { display: none; }
+  details.ev-details summary:hover { text-decoration: underline; }
+  .ev-grid {
+    margin-top: 6px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--border-subtle);
+    border-radius: 5px; font-family: var(--mono); font-size: 0.76rem; color: var(--muted);
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .ev-grid strong { color: var(--text); font-weight: 500; }
+
+  .flat-section { border-top: 1px solid var(--border); }
+  .cap-row { padding: 12px 0; border-bottom: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 4px; }
+  .cap-row-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+  .cap-row-name { font-weight: 600; color: var(--text); font-size: 0.92rem; }
+  .cap-row-prompt { font-size: 0.82rem; color: var(--text-2); border-left: 1px solid var(--border-strong); padding-left: 10px; margin: 2px 0; }
+
+  details.disclosure {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+    padding: 9px 14px; margin-top: 12px;
+  }
+  details.disclosure summary {
+    cursor: pointer; font-family: var(--mono); font-size: 0.81rem; color: var(--muted);
+    list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  details.disclosure summary::-webkit-details-marker { display: none; }
+  details.disclosure summary::after { content: "▸"; font-size: 0.9rem; color: var(--accent); }
+  details.disclosure[open] summary::after { content: "▾"; }
+  details.disclosure[open] summary { color: var(--text); margin-bottom: 10px; }
+
+  /* Feeds & Docs */
   .feeds-section { margin-top: 34px; padding-top: 8px; }
   .feeds-list { border-top: 1px solid var(--border); }
   .feed-line {
     display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px;
-    padding: 10px 0; border-bottom: 1px solid #22252b; font-size: 0.86rem;
+    padding: 10px 0; border-bottom: 1px solid var(--border-subtle); font-size: 0.86rem;
   }
   .feed-line-left { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
   .feed-line-left strong { color: var(--text); font-weight: 550; }
@@ -810,199 +930,140 @@ const sharedCSS = `{{define "styles"}}
     font-size: 0.78rem; cursor: pointer;
   }
   .btn-link:hover { text-decoration: underline; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
-  .card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-    padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 12px;
-    transition: border-color 0.15s ease;
+  .doc-p { color: var(--text-2); max-width: 74ch; margin: 0 0 12px; font-size: 0.92rem; }
+  .doc-list { margin: 0 0 16px; padding-left: 20px; color: var(--text-2); max-width: 74ch; font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
+  .doc-list strong { color: var(--text); }
+  .terminal {
+    background: #0c0d0f; border: 1px solid var(--border); border-radius: 6px;
+    padding: 14px 16px; font-family: var(--mono); font-size: 0.81rem; line-height: 1.65;
+    overflow-x: auto; color: var(--text); margin: 0;
   }
-  .card:hover { border-color: #364156; }
-  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .card-title { font-weight: 650; font-size: 0.98rem; color: var(--text); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .card-cat { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border); flex-shrink: 0; }
-  .vendor { font-size: 0.76rem; color: var(--muted); font-family: var(--mono); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ver { font-family: var(--mono); font-size: 0.78rem; color: var(--accent); font-weight: 600; }
-  .card-status {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
-    padding: 7px 10px;
-  }
-  .card-status-label { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
-  .card-metrics {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px;
-    font-family: var(--mono); font-size: 0.78rem; font-variant-numeric: tabular-nums;
-  }
-  .card-metric { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 2px 0; color: var(--muted); }
-  .card-metric strong { color: var(--text); font-size: 0.88rem; }
-  .card-metric.warn strong { color: var(--high); }
-  .card-foot {
-    margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    font-family: var(--mono); font-size: 0.78rem;
-  }
-  .card-foot a.secondary { color: var(--muted); }
-  .card-foot a.secondary:hover { color: var(--text); }
-  .stats-row { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.8rem; color: var(--muted); font-family: var(--mono); }
-  .stats-row strong { color: var(--text); }
-  .badge {
-    display: inline-block; font-family: var(--mono); font-size: 0.7rem; font-weight: 700;
-    padding: 2px 8px; border-radius: 999px; letter-spacing: 0.04em; white-space: nowrap; flex-shrink: 0;
-  }
-  .badge-critical { color: var(--critical); background: var(--critical-bg); border: 1px solid rgba(248,113,113,.35); }
-  .badge-high { color: var(--high); background: var(--high-bg); border: 1px solid rgba(251,146,60,.35); }
-  .badge-medium { color: var(--medium); background: var(--medium-bg); border: 1px solid rgba(250,204,21,.3); }
-  .badge-info { color: var(--info); background: var(--info-bg); border: 1px solid rgba(148,163,184,.25); }
-  .badge-clean { color: var(--ok); background: rgba(108,169,130,.12); border: 1px solid rgba(108,169,130,.3); }
-  .badge-retro { color: var(--accent); background: rgba(122,162,212,.12); border: 1px solid rgba(122,162,212,.3); }
-  .retro-banner {
-    background: rgba(122,162,212,.07); border: 1px solid rgba(122,162,212,.25); border-radius: 6px;
-    padding: 12px 15px; margin-bottom: 16px; font-size: 0.84rem; color: #c7cbd4; line-height: 1.5;
-  }
-  .retro-banner strong { color: var(--accent); }
-  .migration-banner {
-    background: rgba(203,176,90,.07); border: 1px solid rgba(203,176,90,.28); border-radius: 6px;
-    padding: 12px 15px; margin-bottom: 16px; font-size: 0.84rem; color: #c7cbd4; line-height: 1.5;
-  }
-  .migration-banner strong { color: var(--medium); }
-  .diff-badges { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; flex-shrink: 0; }
-  .verdict {
-    background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent);
-    border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 8px;
-  }
-  .verdict-critical { border-left-color: var(--critical); background: linear-gradient(90deg, rgba(248,113,113,.09), var(--surface) 45%); }
-  .verdict-high { border-left-color: var(--high); background: linear-gradient(90deg, rgba(251,146,60,.09), var(--surface) 45%); }
-  .verdict-medium { border-left-color: var(--medium); background: linear-gradient(90deg, rgba(250,204,21,.08), var(--surface) 45%); }
-  .verdict-clean { border-left-color: var(--accent); background: linear-gradient(90deg, rgba(110,231,183,.08), var(--surface) 45%); }
-  .verdict-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-  .verdict-title { font-weight: 650; font-size: 1.02rem; color: var(--text); }
-  .verdict-body { margin: 0; font-size: 0.89rem; color: var(--muted); max-width: 78ch; line-height: 1.5; }
-  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
-  .kpi {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
-    display: flex; flex-direction: column; gap: 4px;
-  }
-  .kpi-label { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-  .kpi-val { font-size: 1.25rem; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
-  .kpi-val.ok { color: var(--accent); }
-  .kpi-val.warn { color: var(--critical); }
-  .kpi-sub { font-size: 0.78rem; color: var(--muted); }
-  .meta-line { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); margin: 0 0 24px; line-height: 1.7; }
-  .nowrap { white-space: nowrap; }
-  .kpi-link { color: inherit; text-decoration: none; transition: border-color 0.15s ease; }
-  .kpi-link:hover { border-color: var(--accent); text-decoration: none; }
-  .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; margin: 32px 0 14px; }
-  .section-head h2 { margin: 0; }
-  .section-note { font-size: 0.82rem; color: var(--muted); margin: -6px 0 14px; max-width: 76ch; }
-  details.disclosure {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
-    padding: 9px 14px; margin-top: 12px;
-  }
-  details.disclosure summary {
-    cursor: pointer; font-family: var(--mono); font-size: 0.82rem; color: var(--muted);
-    list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  }
-  details.disclosure summary::-webkit-details-marker { display: none; }
-  details.disclosure summary::after { content: "▸"; font-size: 0.9rem; color: var(--accent); }
-  details.disclosure[open] summary::after { content: "▾"; }
-  details.disclosure[open] summary { color: var(--text); margin-bottom: 12px; }
-  .legend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; font-size: 0.82rem; color: var(--muted); }
-  .legend-item { display: flex; flex-direction: column; gap: 4px; background: var(--surface-2); padding: 10px 12px; border-radius: 8px; }
-  .cap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .cap-grid.single { grid-template-columns: 1fr; }
-  .cap-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;
-  }
-  .cap-card.cap-sensitive { border-left: 3px solid var(--high); }
-  .cap-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-  .cap-name { font-weight: 650; font-size: 0.93rem; color: var(--text); }
-  .cap-desc { font-size: 0.83rem; color: var(--muted); margin: 0; line-height: 1.45; }
-  .cap-vendor { font-size: 0.8rem; color: #cbd5e1; background: var(--surface-2); padding: 6px 9px; border-radius: 6px; border-left: 2px solid var(--border); }
-  .cap-keys { font-family: var(--mono); font-size: 0.73rem; color: #64748b; overflow-wrap: anywhere; word-break: normal; }
-  .recon-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    padding: 13px 16px; display: flex; flex-direction: column; gap: 6px;
-  }
-  .recon-card.recon-noise { opacity: 0.72; }
-  .recon-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .recon-title { font-weight: 650; font-size: 0.93rem; color: var(--text); }
-  .recon-desc { font-size: 0.84rem; color: var(--muted); margin: 0; line-height: 1.45; }
-  .ep-group { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; }
-  .ep-group-title { font-weight: 650; font-size: 0.88rem; color: var(--text); margin-bottom: 8px; display: flex; justify-content: space-between; }
-  .ep-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .ep-chip { font-family: var(--mono); font-size: 0.78rem; color: #cbd5e1; background: var(--surface-2); border: 1px solid var(--border); padding: 3px 8px; border-radius: 6px; }
-  .finding-card {
-    background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--info);
-    border-radius: 10px; padding: 13px 16px; display: flex; flex-direction: column; gap: 6px;
-  }
-  .finding-card.f-critical { border-left-color: var(--critical); }
-  .finding-card.f-high { border-left-color: var(--high); }
-  .finding-card.f-medium { border-left-color: var(--medium); }
-  .finding-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .finding-why { font-size: 0.83rem; color: var(--muted); line-height: 1.45; }
-  .evidence-box {
-    margin-top: 4px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 7px;
-    padding: 8px 11px; font-family: var(--mono); font-size: 0.75rem; color: var(--muted);
-    display: flex; flex-wrap: wrap; gap: 6px 18px;
-  }
-  .evidence-box strong { color: #cbd5e1; font-weight: 600; }
-  .health-bar {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    padding: 12px 16px; margin-bottom: 24px; display: flex; flex-wrap: wrap;
-    align-items: center; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: 0.8rem;
-  }
-  .health-dot { display: inline-block; width: 7px; height: 7px; border-radius: 999px; background: var(--ok); margin-right: 7px; vertical-align: middle; }
-  .health-dot.err { background: var(--critical); }
-  .prov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; font-family: var(--mono); font-size: 0.78rem; }
-  .prov-item { display: flex; flex-direction: column; gap: 3px; }
-  .prov-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-  .prov-val { color: var(--text); overflow-wrap: anywhere; }
-  .first-seen { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); background: rgba(110,231,183,.08); padding: 1px 6px; border-radius: 5px; }
+  .terminal .c { color: #7c8494; }
+  .terminal .p { color: var(--accent); user-select: none; }
+
+  /* Comparison Matrix (Desktop sticky table + Mobile single-column scannable list) */
   .matrix-legend {
-    background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--border);
-    border-radius: 0; padding: 11px 15px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 6px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+    padding: 11px 14px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 6px;
   }
   .matrix-legend-items {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px;
-    font-family: var(--mono); font-size: 0.78rem; color: var(--text);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px;
+    font-family: var(--mono); font-size: 0.77rem; color: var(--text);
   }
   .matrix-legend-note { font-size: 0.82rem; color: var(--muted); margin: 0; line-height: 1.45; }
   .matrix-shell { container: matrix / inline-size; }
   .matrix-wrap {
-    overflow: auto; max-inline-size: 100%; max-block-size: min(920px, 85vh);
-    border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+    overflow-x: auto; max-inline-size: 100%;
+    border: 1px solid var(--border); border-radius: 6px; background: var(--surface);
   }
+  .matrix-wrap table {
+    width: 100%; border: none; border-collapse: separate; border-spacing: 0;
+    background: var(--surface); font-size: 0.85rem;
+  }
+  .matrix-wrap thead th {
+    background: var(--surface-2); font-family: var(--mono); font-size: 0.74rem;
+    text-transform: uppercase; color: var(--muted); padding: 8px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .matrix-wrap th, .matrix-wrap td { border-bottom: 1px solid var(--border-subtle); padding: 7px 8px; }
+  .matrix-wrap tbody tr:last-child th, .matrix-wrap tbody tr:last-child td { border-bottom: none; }
+  .matrix-wrap thead th.corner {
+    position: sticky; inset-inline-start: 0; z-index: 4; background: var(--surface-2);
+    border-right: 1px solid var(--border); min-width: 210px; text-align: left; padding-left: 12px;
+  }
+  .matrix-wrap tbody th[scope="row"] {
+    position: sticky; inset-inline-start: 0; z-index: 2; background: var(--surface);
+    border-right: 1px solid var(--border); font-family: var(--sans); text-transform: none;
+    color: var(--text); font-weight: 500; min-width: 210px; text-align: left; padding-left: 12px;
+  }
+  .matrix-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .matrix-wrap tbody tr:hover th[scope="row"],
+  .matrix-wrap tbody tr:hover td { background: var(--surface-hover); }
+  .matrix-wrap .group-head {
+    text-align: center; font-size: 0.7rem; letter-spacing: 0.07em; color: var(--muted);
+    background: #141619; padding: 6px 8px; border-bottom: 1px solid var(--border);
+  }
+  .matrix-wrap .group-head.cli-group { color: var(--accent); }
+  .matrix-wrap .group-sep { border-left: 2px solid var(--border-strong); }
+  .cell-yes, .cell-yes-std, .cell-no { text-align: center; }
+  .cell-no { color: var(--quiet); }
+  .dot-btn {
+    background: transparent; border: 1px solid transparent; border-radius: 999px;
+    width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; padding: 0; color: inherit;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+  .dot-mark {
+    width: 9px; height: 9px; border-radius: 999px; display: inline-block; flex-shrink: 0;
+  }
+  .dot-btn.sens .dot-mark { background: var(--high); }
+  .dot-btn.std .dot-mark { background: var(--accent); }
+  .dot-action { display: none; font-family: var(--mono); font-size: 0.73rem; color: var(--muted); }
+  .dot-btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
+
+  /* Matrix Dialog */
+  .cap-dialog {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border-strong);
+    border-radius: 8px; padding: 0; max-width: 520px; width: calc(100vw - 32px);
+    box-shadow: 0 4px 14px rgba(0,0,0,.38);
+  }
+  .cap-dialog:modal { overscroll-behavior: contain; }
+  .cap-dialog::backdrop { background: rgba(7, 8, 10, 0.72); backdrop-filter: blur(2px); }
+  .cap-dialog-inner { padding: 18px 20px; display: flex; flex-direction: column; gap: 13px; }
+  .cap-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .cap-dialog-title { margin: 0; font-size: 1.05rem; font-weight: 650; color: var(--text); line-height: 1.3; }
+  .cap-dialog-sub { font-family: var(--mono); font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+  .cap-dialog-close {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    font-family: var(--mono); font-size: 0.78rem; padding: 5px 10px; border-radius: 5px; cursor: pointer; flex-shrink: 0;
+  }
+  .cap-dialog-close:hover { color: var(--text); border-color: var(--accent); }
+  .cap-dialog-desc { font-size: 0.85rem; color: var(--text-2); margin: 0; line-height: 1.5; }
+  .cap-dialog-section { display: flex; flex-direction: column; gap: 5px; }
+  .cap-dialog-label { font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .cap-dialog-keys { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cap-vendor { font-size: 0.82rem; color: var(--text-2); background: var(--surface-2); padding: 7px 10px; border-radius: 5px; border: 1px solid var(--border); }
+  .cap-dialog-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-family: var(--mono); font-size: 0.78rem; }
+
+  /* Responsive Container Queries */
   .table-shell { container: table / inline-size; }
   @container matrix (width < 640px) {
-    .matrix-wrap {
-      max-block-size: none; overflow: visible; border: none; border-radius: 0;
-      background: transparent;
-    }
+    .matrix-wrap { overflow: visible; border: none; border-radius: 0; background: transparent; }
     .matrix-wrap table, .matrix-wrap tbody { display: block; width: 100%; background: transparent; }
     .matrix-wrap thead { display: none; }
     .matrix-wrap tbody tr {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px;
-      padding: 12px 0; border-bottom: 1px solid var(--border);
+      display: block; padding: 14px 0 8px; border-bottom: 1px solid var(--border);
     }
     .matrix-wrap tbody tr:first-child { border-top: 1px solid var(--border); }
     .matrix-wrap tbody tr:hover th[scope="row"],
     .matrix-wrap tbody tr:hover td { background: transparent; }
     .matrix-wrap tbody th[scope="row"] {
-      grid-column: 1 / -1; position: static; min-width: 0; background: transparent;
-      border: none; padding: 0 0 8px; font-size: 0.92rem;
-      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      display: block; position: static; min-width: 0; background: transparent;
+      border: none; padding: 0 0 8px; font-size: 0.95rem; font-weight: 600;
     }
     .matrix-wrap tbody td {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      padding: 5px 0; border: none; border-bottom: 1px solid #1d2026;
-      text-align: right; min-height: 36px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 4px 0; border: none; border-bottom: 1px solid #1b1e23;
+      text-align: right; min-height: 34px;
     }
-    .matrix-wrap tbody td.group-sep { border-left: none; }
+    .matrix-wrap tbody td:last-child { border-bottom: none; }
+    .matrix-wrap tbody td.group-sep { border-left: none; margin-top: 2px; }
     .matrix-wrap tbody td::before {
-      content: attr(data-label); text-align: left; font-size: 0.78rem;
-      color: var(--muted); line-height: 1.25;
+      content: attr(data-label); text-align: left; font-size: 0.84rem;
+      color: var(--quiet); line-height: 1.3;
     }
-    .matrix-wrap tbody td.cell-no { color: #525966; }
+    .matrix-wrap tbody td.cell-yes::before,
+    .matrix-wrap tbody td.cell-yes-std::before,
+    .matrix-wrap tbody td.cell-has-count::before {
+      color: var(--text); font-weight: 500;
+    }
+    .matrix-wrap tbody td.cell-yes,
+    .matrix-wrap tbody td.cell-yes-std { min-height: 40px; }
+    .matrix-wrap tbody td.cell-no { color: var(--quiet); font-size: 0.84rem; }
+    .dot-btn {
+      width: auto; height: 36px; padding: 0 4px 0 12px; gap: 7px; border-radius: 6px;
+    }
+    .dot-action { display: inline; }
   }
   @container table (width < 580px) {
     .clients-wrap { overflow: visible; }
@@ -1010,7 +1071,7 @@ const sharedCSS = `{{define "styles"}}
     table.data-table thead { display: none; }
     table.data-table tbody tr {
       display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px;
-      padding: 11px 0; border-bottom: 1px solid #22252b;
+      padding: 11px 0; border-bottom: 1px solid var(--border-subtle);
     }
     table.data-table tbody tr:last-child { border-bottom: none; }
     table.data-table tbody td {
@@ -1023,170 +1084,36 @@ const sharedCSS = `{{define "styles"}}
       content: attr(data-label); color: var(--muted); font-family: var(--sans); font-size: 0.74rem;
     }
   }
-  .matrix-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .matrix-wrap table { border: none; border-radius: 0; border-collapse: separate; border-spacing: 0; overflow: visible; }
-  .matrix-wrap thead { position: sticky; inset-block-start: 0; z-index: 5; }
-  .matrix-wrap thead th { background: var(--surface-2); }
-  .matrix-wrap th, .matrix-wrap td { border-bottom: 1px solid var(--border); padding: 7px 10px; }
-  .matrix-wrap thead th.corner { position: sticky; inset-inline-start: 0; z-index: 6; background: var(--surface-2); border-right: 1px solid var(--border); min-width: 196px; }
-  .matrix-wrap tbody th[scope="row"] {
-    position: sticky; inset-inline-start: 0; z-index: 2; background: var(--surface);
-    border-right: 1px solid var(--border); font-family: var(--sans); text-transform: none;
-    color: var(--text); font-weight: 500; min-width: 196px;
-  }
-  .matrix-wrap tbody tr:hover th[scope="row"],
-  .matrix-wrap tbody tr:hover td { background: #161b26; }
-  .matrix-wrap .group-head {
-    text-align: center; font-size: 0.7rem; letter-spacing: 0.08em; color: var(--accent);
-    background: #141925; padding: 7px 10px; border-bottom: 1px solid var(--border);
-  }
-  .matrix-wrap .group-head.cli-group { color: #93c5fd; }
-  .matrix-wrap .group-sep { border-left: 2px solid #364156; }
-  .cell-yes, .cell-yes-std, .cell-no { text-align: center; }
-  .cell-no { color: #334155; }
-  .dot-btn {
-    background: transparent; border: 1px solid transparent; border-radius: 999px;
-    width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
-    cursor: pointer; font-size: 1rem; line-height: 1; padding: 0;
-    transition: background 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
-  }
-  .dot-btn.sens { color: var(--high); }
-  .dot-btn.std { color: var(--accent); }
-  .dot-btn:hover { background: var(--surface-2); border-color: #3b475e; transform: scale(1.12); }
-  .dot-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .cap-dialog {
-    background: var(--surface); color: var(--text); border: 1px solid #364156;
-    border-radius: 12px; padding: 0; max-width: 540px; width: calc(100vw - 32px);
-    box-shadow: 0 20px 60px rgba(0,0,0,.6);
-  }
-  .cap-dialog:modal { overscroll-behavior: contain; }
-  .cap-dialog::backdrop { background: rgba(5, 7, 11, 0.72); backdrop-filter: blur(3px); overflow: hidden; overscroll-behavior: contain; }
-  .cap-dialog-inner { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
-  .cap-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-  .cap-dialog-title { margin: 0; font-size: 1.05rem; font-weight: 650; color: var(--text); line-height: 1.3; }
-  .cap-dialog-sub { font-family: var(--mono); font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
-  .cap-dialog-close {
-    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
-    font-family: var(--mono); font-size: 0.78rem; padding: 4px 10px; border-radius: 6px; cursor: pointer; flex-shrink: 0;
-  }
-  .cap-dialog-close:hover { color: var(--text); border-color: var(--accent); }
-  .cap-dialog-section { display: flex; flex-direction: column; gap: 5px; }
-  .cap-dialog-label { font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-  .cap-dialog-keys { display: flex; flex-wrap: wrap; gap: 6px; }
-  .cap-dialog-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-family: var(--mono); font-size: 0.78rem; }
-  .diff-summary { font-size: 0.84rem; color: #cbd5e1; }
-  .list { display: flex; flex-direction: column; gap: 10px; }
-  .diff-row {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-  }
-  .diff-main { display: flex; flex-direction: column; gap: 4px; }
-  .diff-title { font-weight: 600; color: var(--text); }
-  .diff-meta { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
-  code { font-family: var(--mono); font-size: 0.86em; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
-  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; font-size: 0.86rem; }
-  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); }
-  th { font-family: var(--mono); font-size: 0.76rem; text-transform: uppercase; color: var(--muted); background: var(--surface-2); }
-  tr:last-child td { border-bottom: none; }
-  ul.clean { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
-  ul.clean li { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; }
-  .pill-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-  .pill { background: var(--surface); border: 1px solid var(--border); color: var(--muted); font-family: var(--mono); font-size: 0.78rem; padding: 5px 11px; border-radius: 999px; cursor: pointer; }
-  .pill.active { color: var(--text); border-color: var(--accent); background: rgba(110,231,183,.09); }
-  .hero-box {
-    background: linear-gradient(135deg, rgba(110,231,183,.07), rgba(18,22,31,.9) 55%);
-    border: 1px solid var(--border); border-radius: 12px; padding: 24px 26px; margin-bottom: 28px;
-  }
-  .hero-box h2 { margin: 0 0 8px; font-size: 1.3rem; text-transform: none; letter-spacing: -0.02em; color: var(--text); font-family: var(--sans); }
-  .hero-box p { margin: 0; color: var(--muted); max-width: 68ch; font-size: 0.96rem; }
-  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 8px; }
-  .step {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    padding: 16px; position: relative;
-  }
-  .step-num { font-family: var(--mono); font-size: 0.74rem; color: var(--accent); letter-spacing: 0.08em; margin-bottom: 6px; font-weight: 700; }
-  .step-title { font-weight: 650; font-size: 0.98rem; margin-bottom: 6px; color: var(--text); }
-  .step-desc { font-size: 0.85rem; color: var(--muted); margin: 0; line-height: 1.45; }
-  .feat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
-  .feat {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    padding: 16px 18px; display: flex; flex-direction: column; gap: 6px;
-  }
-  .feat-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-  .feat-title { font-weight: 650; font-size: 0.95rem; color: var(--text); }
-  .feat-tag { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); background: var(--surface-2); padding: 2px 7px; border-radius: 6px; white-space: nowrap; flex-shrink: 0; }
-  .feat p { margin: 0; font-size: 0.86rem; color: var(--muted); line-height: 1.5; }
-  .sev-stack { display: flex; flex-direction: column; gap: 10px; }
-  .sev-card {
-    background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--info);
-    border-radius: 10px; padding: 14px 18px; display: grid; grid-template-columns: 110px 1fr; gap: 14px; align-items: start;
-  }
-  .sev-card.sev-critical { border-left-color: var(--critical); }
-  .sev-card.sev-high { border-left-color: var(--high); }
-  .sev-card.sev-medium { border-left-color: var(--medium); }
-  .sev-card.sev-info { border-left-color: var(--info); }
-  .sev-body { display: flex; flex-direction: column; gap: 4px; }
-  .sev-title { font-weight: 600; font-size: 0.92rem; color: var(--text); }
-  .sev-desc { font-size: 0.85rem; color: var(--muted); }
-  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
-  .feed-card {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    padding: 13px 16px; transition: border-color 0.15s ease;
-  }
-  .feed-card:hover { border-color: var(--accent); text-decoration: none; }
-  .feed-card-title { font-weight: 600; font-size: 0.92rem; color: var(--text); }
-  .feed-card-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
-  .terminal {
-    background: #07090d; border: 1px solid var(--border); border-radius: 10px;
-    padding: 16px 18px; font-family: var(--mono); font-size: 0.82rem; line-height: 1.65;
-    overflow-x: auto; color: var(--text); margin: 0;
-  }
-  .terminal .c { color: #64748b; }
-  .terminal .p { color: var(--accent); user-select: none; }
-  .alert-box {
-    background: linear-gradient(135deg, rgba(110,231,183,.06), rgba(18,22,31,.92) 60%);
-    border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-top: 28px;
-  }
-  .alert-box-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-  .alert-box-title { font-weight: 650; font-size: 1rem; color: var(--text); }
-  .alert-box-sub { font-size: 0.84rem; color: var(--muted); }
-  .alert-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
-  .sub-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
-    padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
-  }
-  .sub-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .sub-card-name { font-weight: 600; font-size: 0.88rem; color: var(--text); }
-  .sub-card-desc { font-size: 0.79rem; color: var(--muted); line-height: 1.4; }
-  .sub-actions { display: flex; gap: 8px; align-items: center; margin-top: auto; }
-  .btn-copy {
-    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-    font-family: var(--mono); font-size: 0.74rem; padding: 4px 9px; border-radius: 6px; cursor: pointer;
-  }
-  .btn-copy:hover { border-color: var(--accent); color: var(--accent); }
+
   @media (pointer: coarse) {
-    .dot-btn { width: 44px; height: 44px; margin: -4px -8px -4px 0; font-size: 1.15rem; }
     .filter-tab { min-block-size: 44px; display: inline-flex; align-items: center; }
     .cap-dialog-close { min-block-size: 40px; min-inline-size: 44px; }
     details.disclosure summary { min-block-size: 40px; }
+    .matrix-wrap tbody td.cell-yes .dot-btn,
+    .matrix-wrap tbody td.cell-yes-std .dot-btn { min-block-size: 42px; }
   }
   @media (max-width: 680px) {
-    .sev-card { grid-template-columns: 1fr; gap: 8px; }
-    .cap-grid { grid-template-columns: 1fr; }
     .col-hide-sm { display: none; }
     .flat-row { flex-direction: column; gap: 6px; }
+    h1.page-title { font-size: 1.38rem; }
+    h1.page-title code { display: block; margin-left: 0; margin-top: 2px; font-size: 0.92rem; }
+    nav.links { gap: 6px 14px; font-size: 0.85rem; }
   }
   @media (max-width: 640px) {
     table.kv-table, .kv-table tbody, .kv-table tr, .kv-table th, .kv-table td {
       display: block; width: 100% !important;
     }
-    .kv-table tr { padding: 9px 0; border-bottom: 1px solid #22252b; }
+    .kv-table tr { padding: 9px 0; border-bottom: 1px solid var(--border-subtle); }
     .kv-table tr:last-child { border-bottom: none; }
     .kv-table th { padding: 0 0 3px !important; border: none; font-size: 0.78rem; color: var(--muted); }
     .kv-table td { padding: 0 !important; border: none; }
+    .terminal { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.79rem; }
   }
-  footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.82rem; font-family: var(--mono); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  footer {
+    margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 0.8rem; font-family: var(--mono);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px;
+  }
 </style>
 {{end}}`
 
@@ -1215,21 +1142,23 @@ const indexTmpl = `{{define "page"}}<!doctype html>
   {{template "styles"}}
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="wrap">
   <header class="top">
-    <div class="brand">
-      <h1><a href="index.html" style="color:inherit;text-decoration:none">{{.Site.SiteTitle}}</a></h1>
-    </div>
-    <nav class="links">
-      <a href="matrix.html">Compare clients</a>
+    <a class="brand-name" href="index.html">{{.Site.SiteTitle}}</a>
+    <nav class="links" aria-label="Primary">
+      <a href="matrix.html">Compare</a>
       <a href="about.html">How it works</a>
       <a href="#subscribe">Alerts</a>
-      <a href="https://github.com/tagmark-dev/tagmark-watch">GitHub</a>
-      <a href="https://tagmark.dev">tagmark.dev</a>
+      <a class="nav-ext" href="https://github.com/tagmark-dev/tagmark-watch">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
-  <p class="lead">Independent static changelog of binary, permission, signing, and telemetry changes across AI desktop apps and CLIs.</p>
+  <main id="main">
+  <div class="page-head">
+    <h1 class="page-title">AI client release security changelog</h1>
+  </div>
+  <p class="lead">Independent static diffs of binary, permission, signing, and telemetry changes across AI desktop apps and CLIs.</p>
 
   {{if .Health}}{{if not .Health.UpdatedAt.IsZero}}
   <div class="status-line">
@@ -1322,7 +1251,7 @@ const indexTmpl = `{{define "page"}}<!doctype html>
     <div class="flat-row" data-risk="{{.Report.RiskLevel}}" data-cat="{{.Category}}">
       <div class="flat-main">
         <a class="flat-title" href="{{.ReportURL}}">{{.TargetName}} <code>{{.Report.FromVersion}} → {{.Report.ToVersion}}</code></a>
-        <div class="flat-summary">{{summarizeDiff .Report}}</div>
+        <div class="flat-summary">{{humanizeLabel (summarizeDiff .Report)}}</div>
         <div class="flat-meta">
           {{if not .Report.PublishedAt.IsZero}}Released {{fmtDate .Report.PublishedAt}} · Scanned {{fmtDate .GeneratedAt}}{{else}}Scanned {{fmtTime .GeneratedAt}}{{end}}{{if .Report.Retrospective}} · Retrospective{{end}}{{if .Report.FrameworkMigration}} · Framework migration{{end}}
         </div>
@@ -1396,10 +1325,11 @@ const indexTmpl = `{{define "page"}}<!doctype html>
       </div>
     </div>
   </section>
+  </main>
 
   <footer>
-    <span>Generated {{fmtTime .GeneratedAt}} by tagmark-watch</span>
-    <span><a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · Metadata indicators only</span>
+    <span>Generated {{fmtTime .GeneratedAt}} by <span class="nowrap">tagmark-watch</span></span>
+    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · Metadata indicators only</span>
   </footer>
 </div>
 <script>
@@ -1456,17 +1386,15 @@ const targetTmpl = `{{define "page"}}<!doctype html>
   {{template "styles"}}
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="wrap">
   <header class="top">
-    <div class="brand">
-      <h1><a href="../index.html" style="color:inherit;text-decoration:none">{{.Site.SiteTitle}}</a></h1>
-    </div>
-    <nav class="links">
-      <a href="../matrix.html">Compare clients</a>
+    <a class="brand-name" href="../index.html">{{.Site.SiteTitle}}</a>
+    <nav class="links" aria-label="Primary">
+      <a href="../matrix.html">Compare</a>
       <a href="../about.html">How it works</a>
       <a href="../index.html#subscribe">Alerts</a>
-      <a href="https://github.com/tagmark-dev/tagmark-watch">GitHub</a>
-      <a href="https://tagmark.dev">tagmark.dev</a>
+      <a class="nav-ext" href="https://github.com/tagmark-dev/tagmark-watch">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
@@ -1477,18 +1405,20 @@ const targetTmpl = `{{define "page"}}<!doctype html>
     {{if .Target.Config.Homepage}}<a href="{{.Target.Config.Homepage}}">Vendor site</a>{{end}}
   </nav>
 
+  <main id="main">
   {{if .Target.Snapshot}}
   {{$s := .Target.Snapshot}}
   <div class="page-head">
     <h1 class="page-title">{{.Target.Config.Name}} <code>v{{$s.Version}}</code></h1>
-    <div>
+    <div class="diff-badges">
       {{if and $s.ScanStatus (ne $s.ScanStatus "COMPLETE")}}<span class="badge badge-high">{{$s.ScanStatus}}</span>{{end}}
       {{if $s.Retrospective}}<span class="tag-quiet">RETROSPECTIVE</span>{{end}}
     </div>
   </div>
 
-  <div class="note-bar {{noteToneClass .Verdict.Tone}}">
+  <div class="note-box">
     <div class="note-head">
+      <span class="tone-dot {{noteToneClass .Verdict.Tone}}" aria-hidden="true"></span>
       <strong>{{.Verdict.Headline}}</strong>
     </div>
     <p class="note-body">{{.Verdict.Body}}</p>
@@ -1498,7 +1428,7 @@ const targetTmpl = `{{define "page"}}<!doctype html>
     <tbody>
       <tr>
         <th>Client &amp; channel</th>
-        <td>{{.Target.Config.Vendor}} · {{prettyCategory .Target.Config.Category}}{{if $s.Provenance}}{{if $s.Provenance.Channel}} · {{$s.Provenance.Channel}}{{end}}{{end}}{{if $s.Kind}} · <code>{{$s.Kind}}</code>{{if $s.Arch}} (<code>{{$s.Arch}}</code>){{end}}{{end}}{{if $s.BundleID}} · <code>{{$s.BundleID}}</code>{{end}}</td>
+        <td>{{.Target.Config.Vendor}} · {{prettyCategory .Target.Config.Category}}{{if $s.Provenance}}{{if $s.Provenance.Channel}} · {{$s.Provenance.Channel}}{{end}}{{end}}{{if $s.Kind}} · <code>{{$s.Kind}}</code>{{if $s.Arch}} <span class="nowrap">(<code>{{$s.Arch}}</code>)</span>{{end}}{{end}}{{if $s.BundleID}} · <code>{{$s.BundleID}}</code>{{end}}</td>
       </tr>
       <tr>
         <th>Opaque high-entropy files</th>
@@ -1559,7 +1489,7 @@ const targetTmpl = `{{define "page"}}<!doctype html>
       <table class="clients-table data-table">
         <thead><tr><th>File path</th><th>Kind</th><th style="text-align:right">Size</th><th style="text-align:right">Entropy</th></tr></thead>
         <tbody>
-          {{range .OpaqueFiles}}<tr><td class="cell-path"><code>{{.Path}}</code></td><td data-label="Kind"><code>{{.Kind}}</code></td><td class="num" data-label="Size">{{humanBytes .Size}}</td><td class="num" data-label="Entropy"><strong>{{printf "%.3f" .Entropy}}</strong> / 8.0</td></tr>{{end}}
+          {{range .OpaqueFiles}}<tr><td class="cell-path"><code>{{.Path}}</code></td><td class="cell-nowrap" data-label="Kind"><code>{{.Kind}}</code></td><td class="num" data-label="Size">{{humanBytes .Size}}</td><td class="num" data-label="Entropy"><strong>{{printf "%.3f" .Entropy}}</strong> / 8.0</td></tr>{{end}}
         </tbody>
       </table>
     </div>
@@ -1573,7 +1503,7 @@ const targetTmpl = `{{define "page"}}<!doctype html>
     <div class="flat-row">
       <div class="flat-main">
         <a class="flat-title" href="../{{.ReportURL}}"><code>{{.Report.FromVersion}} → {{.Report.ToVersion}}</code></a>
-        <div class="flat-summary">{{summarizeDiff .Report}}</div>
+        <div class="flat-summary">{{humanizeLabel (summarizeDiff .Report)}}</div>
         <div class="flat-meta">
           {{if not .Report.PublishedAt.IsZero}}Released {{fmtDate .Report.PublishedAt}} · Scanned {{fmtDate .GeneratedAt}}{{else}}Scanned {{fmtTime .GeneratedAt}}{{end}}{{if .Report.Retrospective}} · Retrospective{{end}}{{if .Report.FrameworkMigration}} · Framework migration{{end}} · Critical {{.Report.Summary.Critical}} · High {{.Report.Summary.High}} · Medium {{.Report.Summary.Medium}}
         </div>
@@ -1675,7 +1605,7 @@ const targetTmpl = `{{define "page"}}<!doctype html>
           <span class="cap-row-name">{{.Label}}</span>
           <code style="margin-left:6px">{{.Signal}}</code>
         </div>
-        <span class="tag-quiet">{{.Category}}{{with index $sigSeen .Signal}} · first observed v{{.}}{{end}}</span>
+        <span class="tag-quiet">{{humanizeLabel .Category}}{{with index $sigSeen .Signal}} · first observed v{{.}}{{end}}</span>
       </div>
       <div class="finding-row-why">{{.Explanation}}</div>
       <div class="finding-row-meta">Found in: {{join .Files ", "}}</div>
@@ -1739,10 +1669,11 @@ const targetTmpl = `{{define "page"}}<!doctype html>
   <h1 class="page-title">{{.Target.Config.Name}}</h1>
   <p class="lead">No snapshot recorded yet for {{.Target.Config.Name}}.</p>
   {{end}}
+  </main>
 
   <footer>
-    <span>Generated {{fmtTime .GeneratedAt}} by tagmark-watch</span>
-    <span><a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · Metadata indicators only</span>
+    <span>Generated {{fmtTime .GeneratedAt}} by <span class="nowrap">tagmark-watch</span></span>
+    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · Metadata indicators only</span>
   </footer>
 </div>
 </body>
@@ -1766,18 +1697,16 @@ const diffTmpl = `{{define "page"}}<!doctype html>
   {{template "styles"}}
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="wrap">
   {{$r := .Diff.Report}}
   <header class="top">
-    <div class="brand">
-      <h1><a href="../../index.html" style="color:inherit;text-decoration:none">{{.Site.SiteTitle}}</a></h1>
-    </div>
-    <nav class="links">
-      <a href="../../matrix.html">Compare clients</a>
+    <a class="brand-name" href="../../index.html">{{.Site.SiteTitle}}</a>
+    <nav class="links" aria-label="Primary">
+      <a href="../../matrix.html">Compare</a>
       <a href="../../about.html">How it works</a>
       <a href="../../index.html#subscribe">Alerts</a>
-      <a href="https://github.com/tagmark-dev/tagmark-watch">GitHub</a>
-      <a href="https://tagmark.dev">tagmark.dev</a>
+      <a class="nav-ext" href="https://github.com/tagmark-dev/tagmark-watch">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
@@ -1785,9 +1714,9 @@ const diffTmpl = `{{define "page"}}<!doctype html>
     <div>
       <a href="../../index.html">{{.Site.SiteTitle}}</a><span class="crumb-sep">/</span><a href="../../targets/{{.Diff.TargetID}}.html">{{.Diff.TargetName}}</a><span class="crumb-sep">/</span><span>{{$r.FromVersion}} → {{$r.ToVersion}}</span>
     </div>
-    <a href="{{.Diff.Slug}}.json">Raw JSON</a>
   </nav>
 
+  <main id="main">
   <div class="page-head">
     <h1 class="page-title">{{.Diff.TargetName}} <code>{{$r.FromVersion}} → {{$r.ToVersion}}</code></h1>
     <div class="diff-badges">
@@ -1809,19 +1738,20 @@ const diffTmpl = `{{define "page"}}<!doctype html>
     </div>
   </div>
 
-  {{if $r.Retrospective}}
-  <div class="note-bar note-retro">
-    <strong>Retrospective analysis:</strong> This release was published by the vendor{{if not $r.PublishedAt.IsZero}} on <code>{{fmtTime $r.PublishedAt}}</code>{{end}} and backfilled from the official vendor archive by Tagmark Watch on <code>{{fmtTime $r.GeneratedAt}}</code> for historical verification. Static indicators establish structural artifact changes only and do not establish runtime behavior.
-  </div>
-  {{end}}
-  {{if $r.FrameworkMigration}}
-  <div class="note-bar note-medium">
-    <strong>Major framework migration detected:</strong> {{$r.FrameworkMigration}}. Broad binary, permission, and resource-pack changes are expected across an architecture rewrite—evaluate individual findings in that context rather than as an isolated patch.
+  {{if or $r.Retrospective $r.FrameworkMigration}}
+  <div class="context-note">
+    {{if $r.Retrospective}}
+    <p><strong>Retrospective analysis:</strong> Published by the vendor{{if not $r.PublishedAt.IsZero}} on <code>{{fmtTime $r.PublishedAt}}</code>{{end}} and backfilled from the official archive on <code>{{fmtTime $r.GeneratedAt}}</code> for historical verification. Static indicators establish structural changes only and do not establish runtime behavior.</p>
+    {{end}}
+    {{if $r.FrameworkMigration}}
+    <p><strong>Major framework migration:</strong> {{$r.FrameworkMigration}}. Broad binary, permission, and resource-pack changes are expected across an architecture rewrite; evaluate individual findings in that context.</p>
+    {{end}}
   </div>
   {{end}}
 
-  <div class="note-bar {{noteToneClass .Verdict.Tone}}">
+  <div class="note-box">
     <div class="note-head">
+      <span class="tone-dot {{noteToneClass .Verdict.Tone}}" aria-hidden="true"></span>
       <strong>{{.Verdict.Headline}}</strong>
     </div>
     <p class="note-body">{{.Verdict.Body}}</p>
@@ -1836,7 +1766,7 @@ const diffTmpl = `{{define "page"}}<!doctype html>
     <tbody>
       <tr>
         <th>Release comparison</th>
-        <td><a href="../../targets/{{.Diff.TargetID}}.html">{{.Diff.TargetName}}</a> · <code>{{$r.FromVersion}}</code> → <code>{{$r.ToVersion}}</code></td>
+        <td><a href="../../targets/{{.Diff.TargetID}}.html">{{.Diff.TargetName}}</a> · <code>{{$r.FromVersion}}</code> → <code>{{$r.ToVersion}}</code> · <a href="{{.Diff.Slug}}.json">Raw JSON</a></td>
       </tr>
       {{if not $r.PublishedAt.IsZero}}
       <tr>
@@ -1874,7 +1804,7 @@ const diffTmpl = `{{define "page"}}<!doctype html>
         {{else}}
           <span class="risk-text {{riskTextClass .Severity}}">{{upper (printf "%s" .Severity)}}</span>
         {{end}}
-        <span class="finding-row-title">{{.Title}}</span>
+        <span class="finding-row-title">{{humanizeLabel .Title}}</span>
         {{if .Confidence}}<span class="finding-row-meta">{{.Confidence}} confidence</span>{{end}}
       </div>
       {{if .Detail}}<div class="finding-row-meta">{{.Detail}}</div>{{end}}
@@ -1904,7 +1834,7 @@ const diffTmpl = `{{define "page"}}<!doctype html>
     <div class="finding-row">
       <div class="finding-row-head">
         <span class="risk-text r-ok">REMOVED</span>
-        <span class="finding-row-title">{{.Title}}</span>
+        <span class="finding-row-title">{{humanizeLabel .Title}}</span>
       </div>
       {{if .Detail}}<div class="finding-row-meta">{{.Detail}}</div>{{end}}
     </div>
@@ -1919,10 +1849,12 @@ const diffTmpl = `{{define "page"}}<!doctype html>
       <table class="clients-table data-table">
         <thead><tr><th>Change</th><th>Path</th><th>Kind</th><th style="text-align:right">Size / delta</th><th style="text-align:right">Entropy</th></tr></thead>
         <tbody>
-          {{range capAddedFiles $r.AddedFiles 25}}<tr><td><span class="risk-text r-critical">+ add</span></td><td class="cell-path"><code>{{.Path}}</code></td><td data-label="Kind"><code>{{.Kind}}</code></td><td class="num" data-label="Size">{{humanBytes .Size}}</td><td class="num" data-label="Entropy">{{printf "%.3f" .Entropy}}</td></tr>{{end}}
-          {{$moreAdd := overflowAddedFiles $r.AddedFiles 25}}{{if gt $moreAdd 0}}<tr><td><span class="risk-text r-muted">+ more</span></td><td colspan="4" class="client-sub cell-span">…and {{$moreAdd}} additional files (see <a href="{{.Diff.Slug}}.json">Raw JSON</a> for the complete list)</td></tr>{{end}}
-          {{range $r.RemovedFiles}}<tr><td><span class="risk-text r-ok">- rem</span></td><td class="cell-path"><code>{{.Path}}</code></td><td data-label="Kind"><code>{{.Kind}}</code></td><td class="num" data-label="Size">{{humanBytes .Size}}</td><td class="num" data-label="Entropy">{{printf "%.3f" .Entropy}}</td></tr>{{end}}
-          {{range $r.ModifiedFiles}}{{if not (isSameSizeModified .)}}<tr><td><span class="risk-text r-medium">~ mod</span></td><td class="cell-path"><code>{{.Path}}</code></td><td data-label="Kind"><code>{{.Kind}}</code></td><td class="num" data-label="Delta">{{deltaBytes .OldSize .NewSize}}</td><td class="num" data-label="Entropy">{{printf "%.3f → %.3f" .OldEntropy .NewEntropy}}</td></tr>{{end}}{{end}}
+          {{range capAddedFiles $r.AddedFiles 25}}<tr><td class="cell-nowrap"><span class="risk-text r-critical">+ add</span></td><td class="cell-path"><code>{{.Path}}</code></td><td class="cell-nowrap" data-label="Kind"><code>{{.Kind}}</code></td><td class="num" data-label="Size">{{humanBytes .Size}}</td><td class="num" data-label="Entropy">{{printf "%.3f" .Entropy}}</td></tr>{{end}}
+          {{$moreAdd := overflowAddedFiles $r.AddedFiles 25}}{{if gt $moreAdd 0}}<tr><td class="cell-nowrap"><span class="risk-text r-muted">+ more</span></td><td colspan="4" class="client-sub cell-span">…and {{$moreAdd}} additional added files (see <a href="{{.Diff.Slug}}.json">Raw JSON</a> for the complete list)</td></tr>{{end}}
+          {{range capAddedFiles $r.RemovedFiles 25}}<tr><td class="cell-nowrap"><span class="risk-text r-ok">- rem</span></td><td class="cell-path"><code>{{.Path}}</code></td><td class="cell-nowrap" data-label="Kind"><code>{{.Kind}}</code></td><td class="num" data-label="Size">{{humanBytes .Size}}</td><td class="num" data-label="Entropy">{{printf "%.3f" .Entropy}}</td></tr>{{end}}
+          {{$moreRem := overflowAddedFiles $r.RemovedFiles 25}}{{if gt $moreRem 0}}<tr><td class="cell-nowrap"><span class="risk-text r-muted">- more</span></td><td colspan="4" class="client-sub cell-span">…and {{$moreRem}} additional removed files (see <a href="{{.Diff.Slug}}.json">Raw JSON</a> for the complete list)</td></tr>{{end}}
+          {{range capModifiedFiles $r.ModifiedFiles 25}}<tr><td class="cell-nowrap"><span class="risk-text r-medium">~ mod</span></td><td class="cell-path"><code>{{.Path}}</code></td><td class="cell-nowrap" data-label="Kind"><code>{{.Kind}}</code></td><td class="num" data-label="Delta">{{deltaBytes .OldSize .NewSize}}</td><td class="num" data-label="Entropy">{{printf "%.3f → %.3f" .OldEntropy .NewEntropy}}</td></tr>{{end}}
+          {{$moreMod := overflowModifiedFiles $r.ModifiedFiles 25}}{{if gt $moreMod 0}}<tr><td class="cell-nowrap"><span class="risk-text r-muted">~ more</span></td><td colspan="4" class="client-sub cell-span">…and {{$moreMod}} additional modified files (see <a href="{{.Diff.Slug}}.json">Raw JSON</a> for the complete list)</td></tr>{{end}}
         </tbody>
       </table>
     </div>
@@ -1936,7 +1868,7 @@ const diffTmpl = `{{define "page"}}<!doctype html>
         <table class="clients-table data-table">
           <thead><tr><th>Path</th><th>Kind</th><th style="text-align:right">Size</th><th>SHA-256 change</th><th style="text-align:right">Entropy</th></tr></thead>
           <tbody>
-            {{range $sameSize}}<tr><td class="cell-path"><code>{{.Path}}</code></td><td data-label="Kind"><code>{{.Kind}}</code></td><td class="num" data-label="Size">{{humanBytes .NewSize}}</td><td data-label="SHA-256"><code>{{shortHash .OldSHA256}}</code> → <code>{{shortHash .NewSHA256}}</code></td><td class="num" data-label="Entropy">{{printf "%.3f → %.3f" .OldEntropy .NewEntropy}}</td></tr>{{end}}
+            {{range $sameSize}}<tr><td class="cell-path"><code>{{.Path}}</code></td><td class="cell-nowrap" data-label="Kind"><code>{{.Kind}}</code></td><td class="num" data-label="Size">{{humanBytes .NewSize}}</td><td class="cell-nowrap" data-label="SHA-256"><code>{{shortHash .OldSHA256}}</code> → <code>{{shortHash .NewSHA256}}</code></td><td class="num" data-label="Entropy">{{printf "%.3f → %.3f" .OldEntropy .NewEntropy}}</td></tr>{{end}}
           </tbody>
         </table>
       </div>
@@ -1964,14 +1896,15 @@ const diffTmpl = `{{define "page"}}<!doctype html>
   {{if or $r.AddedRecon $r.RemovedRecon}}
   <h2>Host-recon indicator changes</h2>
   <div class="flat-section">
-    {{range $r.AddedRecon}}<div class="cap-row"><div class="finding-row-meta"><span class="risk-text r-high">+</span> <code>{{.Signal}}</code> ({{.Category}}) · {{join .Files ", "}}</div></div>{{end}}
-    {{range $r.RemovedRecon}}<div class="cap-row"><div class="finding-row-meta"><span class="risk-text r-muted">-</span> <code>{{.Signal}}</code> ({{.Category}})</div></div>{{end}}
+    {{range $r.AddedRecon}}<div class="cap-row"><div class="finding-row-meta"><span class="risk-text r-high">+</span> <code>{{.Signal}}</code> ({{humanizeLabel .Category}}) · {{join .Files ", "}}</div></div>{{end}}
+    {{range $r.RemovedRecon}}<div class="cap-row"><div class="finding-row-meta"><span class="risk-text r-muted">-</span> <code>{{.Signal}}</code> ({{humanizeLabel .Category}})</div></div>{{end}}
   </div>
   {{end}}
+  </main>
 
   <footer>
-    <span>Generated {{fmtTime .GeneratedAt}} by tagmark-watch</span>
-    <span><a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · Metadata indicators only</span>
+    <span>Generated {{fmtTime .GeneratedAt}} by <span class="nowrap">tagmark-watch</span></span>
+    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · Metadata indicators only</span>
   </footer>
 </div>
 </body>
@@ -1995,17 +1928,15 @@ const aboutTmpl = `{{define "page"}}<!doctype html>
   {{template "styles"}}
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="wrap">
   <header class="top">
-    <div class="brand">
-      <h1><a href="index.html" style="color:inherit;text-decoration:none">{{.Site.SiteTitle}}</a></h1>
-    </div>
-    <nav class="links">
-      <a href="matrix.html">Compare clients</a>
-      <a href="about.html" class="active">How it works</a>
+    <a class="brand-name" href="index.html">{{.Site.SiteTitle}}</a>
+    <nav class="links" aria-label="Primary">
+      <a href="matrix.html">Compare</a>
+      <a href="about.html" aria-current="page">How it works</a>
       <a href="index.html#subscribe">Alerts</a>
-      <a href="https://github.com/tagmark-dev/tagmark-watch">GitHub</a>
-      <a href="https://tagmark.dev">tagmark.dev</a>
+      <a class="nav-ext" href="https://github.com/tagmark-dev/tagmark-watch">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
@@ -2015,6 +1946,7 @@ const aboutTmpl = `{{define "page"}}<!doctype html>
     </div>
   </nav>
 
+  <main id="main">
   <div class="page-head">
     <h1 class="page-title">How it works</h1>
   </div>
@@ -2137,10 +2069,11 @@ const aboutTmpl = `{{define "page"}}<!doctype html>
 
 <span class="c"># Diff two releases or saved snapshots</span>
 <span class="p">$ </span>tagmark-watch diff old-release.json new-release.json</pre>
+  </main>
 
   <footer>
-    <span>Generated {{fmtTime .GeneratedAt}} by tagmark-watch</span>
-    <span><a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · Metadata indicators only</span>
+    <span>Generated {{fmtTime .GeneratedAt}} by <span class="nowrap">tagmark-watch</span></span>
+    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · Metadata indicators only</span>
   </footer>
 </div>
 </body>
@@ -2164,17 +2097,15 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
   {{template "styles"}}
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="wrap">
   <header class="top">
-    <div class="brand">
-      <h1><a href="index.html" style="color:inherit;text-decoration:none">{{.Site.SiteTitle}}</a></h1>
-    </div>
-    <nav class="links">
-      <a href="matrix.html" class="active">Compare clients</a>
+    <a class="brand-name" href="index.html">{{.Site.SiteTitle}}</a>
+    <nav class="links" aria-label="Primary">
+      <a href="matrix.html" aria-current="page">Compare</a>
       <a href="about.html">How it works</a>
       <a href="index.html#subscribe">Alerts</a>
-      <a href="https://github.com/tagmark-dev/tagmark-watch">GitHub</a>
-      <a href="https://tagmark.dev">tagmark.dev</a>
+      <a class="nav-ext" href="https://github.com/tagmark-dev/tagmark-watch">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
@@ -2184,6 +2115,7 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
     </div>
   </nav>
 
+  <main id="main">
   <div class="page-head">
     <h1 class="page-title" id="matrix-heading">Compare clients</h1>
   </div>
@@ -2191,10 +2123,10 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
 
   <div class="matrix-legend">
     <div class="matrix-legend-items">
-      <span><span style="color:var(--high)">●</span> Sensitive declaration detected</span>
-      <span><span style="color:var(--accent)">●</span> Standard declaration detected</span>
-      <span><span style="color:#64748b">—</span> No matching declaration detected</span>
-      <span style="color:var(--muted)">Tap or click any <strong>●</strong> to inspect underlying keys &amp; vendor justification</span>
+      <span><span class="dot-mark" style="background:var(--high);vertical-align:middle;margin-right:6px" aria-hidden="true"></span>Sensitive declaration</span>
+      <span><span class="dot-mark" style="background:var(--accent);vertical-align:middle;margin-right:6px" aria-hidden="true"></span>Standard declaration</span>
+      <span><span style="color:var(--quiet);margin-right:5px">—</span>No matching declaration detected</span>
+      <span style="color:var(--muted)">Select any dot to inspect keys &amp; vendor justification</span>
     </div>
     <p class="matrix-legend-note"><strong>Scope caveat:</strong> A dash (<code>—</code>) means no matching entitlement or <code>Info.plist</code> usage key was found in the inspected artifact—not a guarantee that an app cannot access a resource. Actual access depends on macOS permissions, application behavior, and execution context (CLIs run inside a terminal and can inherit permissions granted to that terminal).</p>
   </div>
@@ -2224,8 +2156,10 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
         {{range .Matrix.Rows}}
         <tr>
           <th scope="row">
-            <strong>{{.Capability}}</strong>
-            {{if .Sensitive}} <span class="badge badge-high" style="margin-left:4px">SENSITIVE</span>{{end}}
+            <div class="matrix-row-head">
+              <span>{{.Capability}}</span>
+              {{if .Sensitive}}<span class="sens-tag">Sensitive</span>{{end}}
+            </div>
           </th>
           {{$clients := $.Matrix.Clients}}
           {{range $idx, $cell := .Cells}}
@@ -2236,7 +2170,7 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
                   type="button"
                   class="dot-btn {{if $cell.Sensitive}}sens{{else}}std{{end}}"
                   aria-label="Inspect {{$cell.Capability}} declaration in {{$cell.ClientName}}"
-                  title="Declaration detected — click to inspect keys &amp; justification"
+                  title="Declaration detected — inspect keys &amp; justification"
                   data-client="{{$cell.ClientName}}"
                   data-version="{{$cell.ClientVersion}}"
                   data-url="{{$cell.ClientPageURL}}"
@@ -2245,7 +2179,10 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
                   data-desc="{{$cell.Explanation}}"
                   data-keys="{{join $cell.Keys "||"}}"
                   data-vendor="{{$cell.VendorNote}}"
-                  data-first="{{$cell.FirstObserved}}">●</button>
+                  data-first="{{$cell.FirstObserved}}">
+                  <span class="dot-mark" aria-hidden="true"></span>
+                  <span class="dot-action">Details ›</span>
+                </button>
               </td>
             {{else}}
               <td data-label="{{$mc.Name}}" class="cell-no{{if $mc.GroupStart}} group-sep{{end}}" title="No matching declaration detected">—</td>
@@ -2254,13 +2191,13 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
         </tr>
         {{end}}
         <tr>
-          <th scope="row"><strong>Unrecognized high-entropy files</strong></th>
+          <th scope="row"><div class="matrix-row-head"><span>Unrecognized high-entropy files</span></div></th>
           {{range .Matrix.Clients}}
-          <td data-label="{{.Name}}" class="{{if .GroupStart}}group-sep{{end}}" style="text-align:center">
+          <td data-label="{{.Name}}" class="{{if gt .OpaqueHighEnt 0}}cell-has-count{{else}}cell-no{{end}}{{if .GroupStart}} group-sep{{end}}" style="text-align:center">
             {{if gt .OpaqueHighEnt 0}}
-              <a href="{{.PageURL}}#opaque-files" class="badge badge-info" title="Unrecognized high-entropy files (may include compressed resource packs — click to inspect)">{{.OpaqueHighEnt}}</a>
+              <a href="{{.PageURL}}#opaque-files" class="badge badge-info" title="Unrecognized high-entropy files (may include compressed resource packs — inspect)">{{.OpaqueHighEnt}}</a>
             {{else}}
-              <span style="color:var(--muted)">0</span>
+              <span>0</span>
             {{end}}
           </td>
           {{end}}
@@ -2274,14 +2211,14 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
     <div class="cap-dialog-inner">
       <div class="cap-dialog-head">
         <div>
-          <h1 id="cap-dialog-title" class="cap-dialog-title"></h1>
+          <h2 id="cap-dialog-title" class="cap-dialog-title"></h2>
           <div id="cap-dialog-sub" class="cap-dialog-sub"></div>
         </div>
         <form method="dialog">
           <button type="submit" class="cap-dialog-close" autofocus aria-label="Close declaration details">Close</button>
         </form>
       </div>
-      <p id="cap-dialog-desc" class="cap-desc"></p>
+      <p id="cap-dialog-desc" class="cap-dialog-desc"></p>
       <div class="cap-dialog-section">
         <span class="cap-dialog-label">Underlying declarations</span>
         <div id="cap-dialog-keys" class="cap-dialog-keys"></div>
@@ -2296,10 +2233,11 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
       </div>
     </div>
   </dialog>
+  </main>
 
   <footer>
-    <span>Generated {{fmtTime .GeneratedAt}} by tagmark-watch</span>
-    <span><a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · Metadata indicators only</span>
+    <span>Generated {{fmtTime .GeneratedAt}} by <span class="nowrap">tagmark-watch</span></span>
+    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · Metadata indicators only</span>
   </footer>
 </div>
 <script>
@@ -2319,7 +2257,7 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
     btn.addEventListener('click', () => {
       const d = btn.dataset;
       titleEl.textContent = d.cap || '';
-      subEl.textContent = d.client + (d.version ? ' · v' + d.version : '') + (d.sensitive === 'true' ? ' · SENSITIVE' : ' · STANDARD');
+      subEl.textContent = d.client + (d.version ? ' · v' + d.version : '') + (d.sensitive === 'true' ? ' · Sensitive' : ' · Standard');
       descEl.textContent = d.desc || '';
       keysEl.textContent = '';
       (d.keys || '').split('||').filter(Boolean).forEach((k) => {

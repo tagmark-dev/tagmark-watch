@@ -83,9 +83,9 @@ func TestBuildGeneratesValidHTMLRSSAndJSONFeed(t *testing.T) {
 		rel  string
 		want []string
 	}{
-		{"targets/claude-desktop.html", []string{"Tagmark Watch", "Compare clients", `class="crumb"`, `class="kv-table"`}},
-		{"about.html", []string{"Tagmark Watch", "Compare clients", `class="crumb"`, "What static analysis can and cannot prove"}},
-		{"matrix.html", []string{"Tagmark Watch", "Compare clients", `class="crumb"`}},
+		{"targets/claude-desktop.html", []string{"Tagmark Watch", ">Compare<", `class="crumb"`, `class="kv-table"`}},
+		{"about.html", []string{"Tagmark Watch", `aria-current="page"`, `class="crumb"`, "What static analysis can and cannot prove"}},
+		{"matrix.html", []string{"Tagmark Watch", "Compare clients", `aria-current="page"`, `class="crumb"`}},
 	} {
 		b, err := os.ReadFile(filepath.Join(outDir, check.rel))
 		if err != nil {
