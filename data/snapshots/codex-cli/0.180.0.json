@@ -1,6 +1,6 @@
 {
   "schema_version": "2",
-  "analyzer_version": "0.2.0",
+  "analyzer_version": "0.3.0",
   "target": "Codex CLI",
   "version": "0.180.0",
   "source_path": "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-aarch64-apple-darwin.tar.gz",
@@ -8,8 +8,25 @@
   "kind": "tarball",
   "arch": "arm64",
   "scan_status": "COMPLETE",
-  "scanned_at": "2026-12-30T03:27:05.801767Z",
-  "duration_ms": 1936,
+  "provenance": {
+    "artifact_sha256": "831d567bcae971710c6f8ea876dc25c386d25b1f4c9149fad421e506ab5ade8a",
+    "artifact_size": 121714133,
+    "download_url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-aarch64-apple-darwin.tar.gz",
+    "published_at": "2026-12-23T01:47:07Z",
+    "etag": "\"0x8DF60963F5C4E96\"",
+    "last_modified": "Wed, 23 Dec 2026 01:44:13 GMT",
+    "channel": "github_release",
+    "arch": "arm64"
+  },
+  "signing": {
+    "team_id": "2DC432GLL2",
+    "authority": "Developer ID Application: OpenAI OpCo, LLC (2DC432GLL2)",
+    "identifier": "codex",
+    "signature_valid": true,
+    "verify_detail": "valid (codesign --verify --strict)"
+  },
+  "scanned_at": "2026-12-30T03:36:42.022024Z",
+  "duration_ms": 2069,
   "entitlements": {
     "com.apple.security.cs.allow-jit": "true",
     "com.apple.security.cs.allow-unsigned-executable-memory": "true"

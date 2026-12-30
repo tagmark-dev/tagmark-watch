@@ -1,10 +1,20 @@
 package fetch_test
 
 import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"io"
+	"net/http"
 	"testing"
 
 	"github.com/tagmark-dev/tagmark-watch/internal/fetch"
 )
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
 func TestParseNPMResponse(t *testing.T) {
 	raw := []byte(`{"name":"@anthropic-ai/claude-code","version":"2.1.358","dist":{"tarball":"https://registry.npmjs.org/@anthropic-ai/claude-code/-/claude-code-2.1.358.tgz"}}`)
@@ -101,5 +111,52 @@ func TestParseJSONAPI(t *testing.T) {
 	}
 	if rel.Version != "0.49.2" || rel.Filename != "Cursor-darwin-arm64.dmg" {
 		t.Fatalf("unexpected release: %+v", rel)
+	}
+}
+
+func TestDownloadAndHeadMetadataProvenance(t *testing.T) {
+	payload := []byte("verified-artifact-bytes-v1")
+	sum := sha256.Sum256(payload)
+	wantHash := hex.EncodeToString(sum[:])
+
+	client := fetch.NewClient()
+	client.HTTP = &http.Client{
+		Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			hdr := make(http.Header)
+			hdr.Set("ETag", `"etag-v1"`)
+			hdr.Set("Last-Modified", "Tue, 29 Dec 2026 20:00:00 GMT")
+			hdr.Set("Content-Length", "26")
+			var body io.ReadCloser = io.NopCloser(bytes.NewReader(payload))
+			if r.Method == http.MethodHead {
+				body = io.NopCloser(bytes.NewReader(nil))
+			}
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header:     hdr,
+				Body:       body,
+				Request:    r,
+			}, nil
+		}),
+	}
+
+	meta, err := client.HeadMetadata(context.Background(), "https://example.invalid/app.tgz")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if meta.ETag != `"etag-v1"` || meta.ContentLength != 26 {
+		t.Fatalf("unexpected head metadata: %+v", meta)
+	}
+
+	dl, err := client.Download(context.Background(), &fetch.Release{
+		TargetID:    "test-app",
+		Version:     "1.0.0",
+		DownloadURL: "https://example.invalid/app.tgz",
+		Filename:    "app.tgz",
+	}, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if dl.SHA256 != wantHash || dl.Size != int64(len(payload)) || dl.ETag != `"etag-v1"` {
+		t.Fatalf("unexpected download provenance: %+v", dl)
 	}
 }

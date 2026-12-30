@@ -54,7 +54,7 @@ jobs:
           set -o pipefail
           OUTPUT=$(./tagmark-watch sync $ARGS)
           echo "$OUTPUT"
-          if [ "${{ github.event.inputs.force }}" = "true" ] || echo "$OUTPUT" | grep -q "(NEW)"; then
+          if [ "${{ github.event.inputs.force }}" = "true" ] || echo "$OUTPUT" | grep -qE '\((NEW|REPLACED)\)'; then
             echo "has_updates=true" >> "$GITHUB_OUTPUT"
           else
             echo "has_updates=false" >> "$GITHUB_OUTPUT"

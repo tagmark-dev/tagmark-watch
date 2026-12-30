@@ -2,6 +2,8 @@ package fetch
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
@@ -11,9 +13,29 @@ import (
 	"os"
 	"path"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 )
+
+// DownloadResult captures the saved file path plus independent artifact provenance
+// computed while streaming the download.
+type DownloadResult struct {
+	Path         string
+	SHA256       string
+	Size         int64
+	ETag         string
+	LastModified string
+	FinalURL     string
+}
+
+// RemoteMetadata holds lightweight HTTP HEAD metadata for same-version replacement checks.
+type RemoteMetadata struct {
+	ETag          string
+	LastModified  string
+	ContentLength int64
+	FinalURL      string
+}
 
 type Client struct {
 	HTTP        *http.Client
@@ -55,27 +77,67 @@ func (c *Client) ResolveLatest(ctx context.Context, target TargetConfig) (*Relea
 	}
 }
 
-// Download streams a Release artifact into destDir and returns the saved file path.
-func (c *Client) Download(ctx context.Context, rel *Release, destDir string) (string, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rel.DownloadURL, nil)
+// HeadMetadata issues a lightweight HTTP HEAD request to inspect ETag, Last-Modified,
+// and Content-Length without downloading the full binary.
+func (c *Client) HeadMetadata(ctx context.Context, rawURL string) (*RemoteMetadata, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodHead, rawURL, nil)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	req.Header.Set("User-Agent", c.UserAgent)
 
 	resp, err := c.HTTP.Do(req)
 	if err != nil {
-		return "", err
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return nil, fmt.Errorf("HEAD %s: HTTP %d", rawURL, resp.StatusCode)
+	}
+
+	var cl int64
+	if raw := resp.Header.Get("Content-Length"); raw != "" {
+		cl, _ = strconv.ParseInt(raw, 10, 64)
+	}
+	finalURL := rawURL
+	if resp.Request != nil && resp.Request.URL != nil {
+		finalURL = resp.Request.URL.String()
+	}
+	return &RemoteMetadata{
+		ETag:          strings.TrimSpace(resp.Header.Get("ETag")),
+		LastModified:  strings.TrimSpace(resp.Header.Get("Last-Modified")),
+		ContentLength: cl,
+		FinalURL:      finalURL,
+	}, nil
+}
+
+// Download streams a Release artifact into destDir while computing its SHA-256 hash
+// and recording HTTP provenance headers.
+func (c *Client) Download(ctx context.Context, rel *Release, destDir string) (*DownloadResult, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rel.DownloadURL, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("User-Agent", c.UserAgent)
+
+	resp, err := c.HTTP.Do(req)
+	if err != nil {
+		return nil, err
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return "", fmt.Errorf("download %s: HTTP %d", rel.DownloadURL, resp.StatusCode)
+		return nil, fmt.Errorf("download %s: HTTP %d", rel.DownloadURL, resp.StatusCode)
+	}
+
+	finalURL := rel.DownloadURL
+	if resp.Request != nil && resp.Request.URL != nil {
+		finalURL = resp.Request.URL.String()
 	}
 
 	filename := rel.Filename
 	if filename == "" {
-		if u, err := url.Parse(resp.Request.URL.String()); err == nil {
+		if u, err := url.Parse(finalURL); err == nil {
 			filename = path.Base(u.Path)
 		}
 	}
@@ -86,17 +148,26 @@ func (c *Client) Download(ctx context.Context, rel *Release, destDir string) (st
 	destPath := path.Join(destDir, filename)
 	f, err := os.Create(destPath)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
-	if _, err := io.Copy(f, resp.Body); err != nil {
+	hasher := sha256.New()
+	n, err := io.Copy(io.MultiWriter(f, hasher), resp.Body)
+	if err != nil {
 		f.Close()
 		os.Remove(destPath)
-		return "", err
+		return nil, err
 	}
 	if err := f.Close(); err != nil {
-		return "", err
+		return nil, err
 	}
-	return destPath, nil
+	return &DownloadResult{
+		Path:         destPath,
+		SHA256:       hex.EncodeToString(hasher.Sum(nil)),
+		Size:         n,
+		ETag:         strings.TrimSpace(resp.Header.Get("ETag")),
+		LastModified: strings.TrimSpace(resp.Header.Get("Last-Modified")),
+		FinalURL:     finalURL,
+	}, nil
 }
 
 func (c *Client) getBytes(ctx context.Context, rawURL string, githubAuth bool) ([]byte, error) {

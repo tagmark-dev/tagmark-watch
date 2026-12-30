@@ -180,6 +180,10 @@ func scanMacOSApp(appPath string, snap *model.Snapshot, sc *SignalCollector) err
 		addScanError(snap, "failed reading Info.plist: %v", err)
 	}
 
+	if sig := machoent.InspectSigning(appPath, snap.Entitlements); sig != nil {
+		snap.Signing = sig
+	}
+
 	return scanDirectory(appPath, snap, sc)
 }
 
@@ -188,6 +192,9 @@ func scanSingleBinary(binPath string, snap *model.Snapshot, sc *SignalCollector)
 		for k, v := range ent {
 			snap.Entitlements[k] = v
 		}
+	}
+	if sig := machoent.InspectSigning(binPath, snap.Entitlements); sig != nil {
+		snap.Signing = sig
 	}
 	f, err := os.Open(binPath)
 	if err != nil {
@@ -423,6 +430,11 @@ func scanTarGz(tarPath string, snap *model.Snapshot, sc *SignalCollector) error 
 				if ent, eerr := machoent.ExtractEntitlements(tmpPath); eerr == nil {
 					for k, v := range ent {
 						snap.Entitlements[k] = v
+					}
+				}
+				if snap.Signing == nil {
+					if sig := machoent.InspectSigning(tmpPath, snap.Entitlements); sig != nil {
+						snap.Signing = sig
 					}
 				}
 			}

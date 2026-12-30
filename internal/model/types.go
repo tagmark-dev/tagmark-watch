@@ -2,7 +2,7 @@ package model
 
 import "time"
 
-const AnalyzerVersion = "0.2.0"
+const AnalyzerVersion = "0.3.0"
 
 const (
 	ScanStatusComplete = "COMPLETE"
@@ -16,23 +16,47 @@ const (
 	ConfidenceLow    = "low"
 )
 
+// ArtifactProvenance records the independently verified identity of the downloaded
+// upstream installer or archive before unpacking.
+type ArtifactProvenance struct {
+	ArtifactSHA256 string    `json:"artifact_sha256,omitempty"`
+	ArtifactSize   int64     `json:"artifact_size,omitempty"`
+	DownloadURL    string    `json:"download_url,omitempty"`
+	PublishedAt    time.Time `json:"published_at,omitempty"`
+	ETag           string    `json:"etag,omitempty"`
+	LastModified   string    `json:"last_modified,omitempty"`
+	Channel        string    `json:"channel,omitempty"`
+	Arch           string    `json:"arch,omitempty"`
+}
+
+// SigningInfo captures macOS code-signing identity and verification status.
+type SigningInfo struct {
+	TeamID         string `json:"team_id,omitempty"`
+	Authority      string `json:"authority,omitempty"`
+	Identifier     string `json:"identifier,omitempty"`
+	SignatureValid *bool  `json:"signature_valid,omitempty"`
+	VerifyDetail   string `json:"verify_detail,omitempty"`
+}
+
 // Snapshot captures the security-relevant static surface of an AI client release.
 // It stores only structural metadata, hashes, permissions, domains, API paths,
 // and recon signature indicators—never raw proprietary source code or user data.
 type Snapshot struct {
-	SchemaVersion   string    `json:"schema_version"`
-	AnalyzerVersion string    `json:"analyzer_version,omitempty"`
-	Target          string    `json:"target"`
-	Version         string    `json:"version"`
-	BundleID        string    `json:"bundle_id,omitempty"`
-	SourcePath      string    `json:"source_path"`
-	SourceType      string    `json:"source_type,omitempty"` // npm, github_release, squirrel_json, sparkle_appcast, json_api, homebrew_cask, local
-	Kind            string    `json:"kind"`                  // "macos_app", "directory", "binary", "tarball"
-	Arch            string    `json:"arch,omitempty"`        // arm64, x64, universal, noarch
-	ScanStatus      string    `json:"scan_status,omitempty"` // COMPLETE, PARTIAL, FAILED
-	ScanErrors      []string  `json:"scan_errors,omitempty"`
-	ScannedAt       time.Time `json:"scanned_at"`
-	DurationMS      int64     `json:"duration_ms"`
+	SchemaVersion   string              `json:"schema_version"`
+	AnalyzerVersion string              `json:"analyzer_version,omitempty"`
+	Target          string              `json:"target"`
+	Version         string              `json:"version"`
+	BundleID        string              `json:"bundle_id,omitempty"`
+	SourcePath      string              `json:"source_path"`
+	SourceType      string              `json:"source_type,omitempty"` // npm, github_release, squirrel_json, sparkle_appcast, json_api, homebrew_cask, local
+	Kind            string              `json:"kind"`                  // "macos_app", "directory", "binary", "tarball"
+	Arch            string              `json:"arch,omitempty"`        // arm64, x64, universal, noarch
+	ScanStatus      string              `json:"scan_status,omitempty"` // COMPLETE, PARTIAL, FAILED
+	ScanErrors      []string            `json:"scan_errors,omitempty"`
+	Provenance      *ArtifactProvenance `json:"provenance,omitempty"`
+	Signing         *SigningInfo        `json:"signing,omitempty"`
+	ScannedAt       time.Time           `json:"scanned_at"`
+	DurationMS      int64               `json:"duration_ms"`
 
 	Entitlements map[string]string `json:"entitlements,omitempty"` // key -> value summary
 	PrivacyKeys  map[string]string `json:"privacy_keys,omitempty"` // NS*UsageDescription -> string
@@ -107,6 +131,7 @@ type DiffReport struct {
 	ScanWarnings        []string  `json:"scan_warnings,omitempty"`
 	BaselineReset       bool      `json:"baseline_reset,omitempty"`
 	BaselineResetReason string    `json:"baseline_reset_reason,omitempty"`
+	ArtifactReplaced    bool      `json:"artifact_replaced,omitempty"`
 
 	Summary  DiffSummary `json:"summary"`
 	Findings []Finding   `json:"findings"`

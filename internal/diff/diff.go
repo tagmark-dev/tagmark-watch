@@ -92,6 +92,54 @@ func Compare(from, to *model.Snapshot) *model.DiffReport {
 		return rep
 	}
 
+	// 0. Artifact provenance & code-signing integrity checks
+	if from.Provenance != nil && to.Provenance != nil &&
+		from.Provenance.ArtifactSHA256 != "" && to.Provenance.ArtifactSHA256 != "" &&
+		from.Provenance.ArtifactSHA256 != to.Provenance.ArtifactSHA256 &&
+		(from.Version == to.Version || strings.HasPrefix(to.Version, from.Version+"+replaced-")) {
+		rep.ArtifactReplaced = true
+		rep.Findings = append(rep.Findings, model.Finding{
+			Severity:   model.SeverityCritical,
+			Confidence: model.ConfidenceHigh,
+			Category:   "artifact_replaced",
+			Title:      fmt.Sprintf("Same-version upstream artifact silently replaced for v%s", from.Version),
+			Detail:     fmt.Sprintf("artifact SHA-256 changed: %s -> %s", shortSHA(from.Provenance.ArtifactSHA256), shortSHA(to.Provenance.ArtifactSHA256)),
+			Evidence: &model.FindingEvidence{
+				Location:      to.Provenance.DownloadURL,
+				EvidenceType:  "Upstream archive SHA-256 mismatch under identical version tag",
+				RuntimeStatus: "Verified on downloaded artifact",
+			},
+		})
+	}
+	if from.Signing != nil && to.Signing != nil && from.Signing.TeamID != "" && to.Signing.TeamID != "" && from.Signing.TeamID != to.Signing.TeamID {
+		rep.Findings = append(rep.Findings, model.Finding{
+			Severity:   model.SeverityCritical,
+			Confidence: model.ConfidenceHigh,
+			Category:   "signing_changed",
+			Title:      fmt.Sprintf("macOS signing Team ID changed: %s -> %s", from.Signing.TeamID, to.Signing.TeamID),
+			Detail:     fmt.Sprintf("authority: %s -> %s", from.Signing.Authority, to.Signing.Authority),
+			Evidence: &model.FindingEvidence{
+				Location:      "Mach-O code signature",
+				EvidenceType:  "codesign TeamIdentifier comparison",
+				RuntimeStatus: "Enforced by macOS Gatekeeper",
+			},
+		})
+	}
+	if to.Signing != nil && to.Signing.SignatureValid != nil && !*to.Signing.SignatureValid {
+		rep.Findings = append(rep.Findings, model.Finding{
+			Severity:   model.SeverityCritical,
+			Confidence: model.ConfidenceHigh,
+			Category:   "signing_invalid",
+			Title:      "macOS code signature verification failed",
+			Detail:     to.Signing.VerifyDetail,
+			Evidence: &model.FindingEvidence{
+				Location:      "App bundle code signature",
+				EvidenceType:  "codesign --verify --strict",
+				RuntimeStatus: "Verified on unpacked bundle",
+			},
+		})
+	}
+
 	// 1. Entitlements diff (properly distinguishes permission additions vs reductions)
 	for k, v := range to.Entitlements {
 		oldV, existed := from.Entitlements[k]
@@ -650,6 +698,13 @@ func confidenceRank(c string) int {
 	default:
 		return 0
 	}
+}
+
+func shortSHA(h string) string {
+	if len(h) <= 12 {
+		return h
+	}
+	return h[:12]
 }
 
 func humanBytes(n int64) string {

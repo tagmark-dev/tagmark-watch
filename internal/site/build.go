@@ -119,7 +119,8 @@ func Build(cfg *fetch.Config, st *store.Store, outDir string) error {
 		summaries = append(summaries, ts)
 	}
 
-	// 1. Write index.html & about.html
+	// 1. Write index.html, matrix.html & about.html
+	matrix := BuildClientMatrix(summaries)
 	if err := renderTemplate(filepath.Join(outDir, "index.html"), indexTmpl, map[string]any{
 		"Site":         cfg,
 		"Targets":      summaries,
@@ -130,6 +131,13 @@ func Build(cfg *fetch.Config, st *store.Store, outDir string) error {
 		"GeneratedAt":  time.Now().UTC(),
 	}); err != nil {
 		return fmt.Errorf("render index.html: %w", err)
+	}
+	if err := renderTemplate(filepath.Join(outDir, "matrix.html"), matrixTmpl, map[string]any{
+		"Site":        cfg,
+		"Matrix":      matrix,
+		"GeneratedAt": time.Now().UTC(),
+	}); err != nil {
+		return fmt.Errorf("render matrix.html: %w", err)
 	}
 	if err := renderTemplate(filepath.Join(outDir, "about.html"), aboutTmpl, map[string]any{
 		"Site":        cfg,
@@ -146,9 +154,11 @@ func Build(cfg *fetch.Config, st *store.Store, outDir string) error {
 		}
 	}
 
-	// 2. Write per-target snapshot pages
+	// 2. Write per-target snapshot pages (with historical capability timelines)
 	for _, ts := range summaries {
 		caps := BuildCapabilities(ts.Snapshot)
+		histSnaps, _ := st.LoadTargetSnapshots(ts.Config.ID)
+		targetHist := BuildTargetHistory(histSnaps)
 		var realRecons, filteredRecons []ReconView
 		var cleanEPs []string
 		var epGroups []EndpointGroup
@@ -160,17 +170,18 @@ func Build(cfg *fetch.Config, st *store.Store, outDir string) error {
 			opaqueFiles = FlaggedOpaqueFiles(ts.Snapshot)
 		}
 		if err := renderTemplate(filepath.Join(outDir, "targets", ts.Config.ID+".html"), targetTmpl, map[string]any{
-			"Site":            cfg,
-			"Target":          ts,
-			"Verdict":         TargetVerdict(ts),
-			"Capabilities":    caps,
-			"SensitiveCount":  CountSensitiveCapabilities(caps),
-			"ReconViews":      realRecons,
-			"FilteredRecons":  filteredRecons,
-			"CleanEndpoints":  cleanEPs,
-			"EndpointGroups":  epGroups,
-			"OpaqueFiles":     opaqueFiles,
-			"GeneratedAt":     time.Now().UTC(),
+			"Site":           cfg,
+			"Target":         ts,
+			"Verdict":        TargetVerdict(ts),
+			"History":        targetHist,
+			"Capabilities":   caps,
+			"SensitiveCount": CountSensitiveCapabilities(caps),
+			"ReconViews":     realRecons,
+			"FilteredRecons": filteredRecons,
+			"CleanEndpoints": cleanEPs,
+			"EndpointGroups": epGroups,
+			"OpaqueFiles":    opaqueFiles,
+			"GeneratedAt":    time.Now().UTC(),
 		}); err != nil {
 			return fmt.Errorf("render target %s: %w", ts.Config.ID, err)
 		}
@@ -641,6 +652,16 @@ const sharedCSS = `{{define "styles"}}
   }
   .health-dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: var(--accent); margin-right: 8px; }
   .health-dot.err { background: var(--critical); }
+  .prov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; font-family: var(--mono); font-size: 0.78rem; }
+  .prov-item { display: flex; flex-direction: column; gap: 3px; }
+  .prov-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .prov-val { color: var(--text); overflow-wrap: anywhere; }
+  .first-seen { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); background: rgba(110,231,183,.08); padding: 1px 6px; border-radius: 5px; }
+  .matrix-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+  .matrix-wrap table { border: none; border-radius: 0; }
+  .cell-yes { color: var(--high); font-weight: 700; text-align: center; }
+  .cell-yes-std { color: var(--accent); font-weight: 700; text-align: center; }
+  .cell-no { color: #334155; text-align: center; }
   .diff-summary { font-size: 0.84rem; color: #cbd5e1; }
   .list { display: flex; flex-direction: column; gap: 10px; }
   .diff-row {
@@ -759,6 +780,7 @@ const indexTmpl = `{{define "page"}}<!doctype html>
       <span class="tag">watch.tagmark.dev</span>
     </div>
     <nav class="links">
+      <a href="matrix.html">Compare Clients</a>
       <a href="about.html">How It Works</a>
       <a href="#subscribe">Get Alerts</a>
       <a href="https://github.com/tagmark-dev/tagmark-watch">GitHub</a>
@@ -766,7 +788,7 @@ const indexTmpl = `{{define "page"}}<!doctype html>
     </nav>
   </header>
 
-  <p class="lead">{{.Site.SiteDescription}} Tracks opaque/encrypted payloads, WebAssembly modules, macOS entitlements, privacy permissions, network domains, telemetry endpoints, and host-recon indicators across updates.</p>
+  <p class="lead">An independent, verifiable security &amp; privacy changelog for AI desktop apps and CLIs. Tracks opaque/encrypted payloads, WebAssembly modules, macOS entitlements, privacy permissions, network domains, telemetry endpoints, and artifact provenance across updates.</p>
 
   {{if .Health}}{{if not .Health.UpdatedAt.IsZero}}
   <div class="health-bar">
@@ -783,15 +805,44 @@ const indexTmpl = `{{define "page"}}<!doctype html>
   </div>
   {{end}}{{end}}
 
-  <h2>Tracked AI Clients ({{len .Targets}})</h2>
-  <p class="section-note">Badges on each card indicate <strong>Latest update risk</strong> (what changed in the most recent release)—click any client to inspect its full existing permissions and signals.</p>
+  <h2>Recent Release Diffs ({{len .Diffs}})</h2>
+  {{if .Diffs}}
+  <div class="pill-bar" role="group" aria-label="Filter diffs">
+    <button class="pill active" data-filter="all">All</button>
+    <button class="pill" data-filter="elevated">Critical &amp; High</button>
+    <button class="pill" data-filter="desktop">Desktop</button>
+    <button class="pill" data-filter="cli">CLI</button>
+  </div>
+  <div class="list" id="diff-list">
+    {{range .Diffs}}
+    <div class="diff-row" data-risk="{{.Report.RiskLevel}}" data-cat="{{.Category}}">
+      <div class="diff-main">
+        <a class="diff-title" href="{{.ReportURL}}">{{.TargetName}}: <code>{{.Report.FromVersion}}</code> → <code>{{.Report.ToVersion}}</code></a>
+        <div class="diff-summary">{{summarizeDiff .Report}}</div>
+        <div class="diff-meta">
+          {{fmtTime .GeneratedAt}} · Critical {{.Report.Summary.Critical}} · High {{.Report.Summary.High}} · Medium {{.Report.Summary.Medium}}
+        </div>
+      </div>
+      <span class="badge {{riskClass .Report.RiskLevel}}">{{upper (printf "%s" .Report.RiskLevel)}}</span>
+    </div>
+    {{end}}
+  </div>
+  {{else}}
+  <p class="lead">No multi-version diffs yet—once a second release lands for any tracked client, diffs appear here automatically.</p>
+  {{end}}
+
+  <div class="section-head">
+    <h2>Tracked AI Clients ({{len .Targets}})</h2>
+    <a href="matrix.html" style="font-family:var(--mono);font-size:.82rem">Compare permissions matrix →</a>
+  </div>
+  <p class="section-note">Badges show <strong>Latest update risk</strong> (what changed in the most recent release)—click any client to inspect its full existing permissions, provenance, and capability timeline.</p>
   <div class="grid">
     {{range .Targets}}
     <div class="card">
       <div class="card-head">
         <div>
           <a class="card-title" href="{{.TargetPageURL}}">{{.Config.Name}}</a>
-          <div class="vendor">{{.Config.Vendor}} · {{.Config.Category}}</div>
+          <div class="vendor">{{.Config.Vendor}} · {{.Config.Category}} · {{.Config.Source.Type}}</div>
         </div>
         {{if .LatestRisk}}
           <span class="badge {{riskClass .LatestRisk}}" title="Latest update risk">UPDATE: {{upper (printf "%s" .LatestRisk)}}</span>
@@ -819,32 +870,6 @@ const indexTmpl = `{{define "page"}}<!doctype html>
     </div>
     {{end}}
   </div>
-
-  <h2>Recent Release Diffs ({{len .Diffs}})</h2>
-  {{if .Diffs}}
-  <div class="pill-bar" role="group" aria-label="Filter diffs">
-    <button class="pill active" data-filter="all">All</button>
-    <button class="pill" data-filter="elevated">Critical &amp; High</button>
-    <button class="pill" data-filter="desktop">Desktop</button>
-    <button class="pill" data-filter="cli">CLI</button>
-  </div>
-  <div class="list" id="diff-list">
-    {{range .Diffs}}
-    <div class="diff-row" data-risk="{{.Report.RiskLevel}}" data-cat="{{.Category}}">
-      <div class="diff-main">
-        <a class="diff-title" href="{{.ReportURL}}">{{.TargetName}}: <code>{{.Report.FromVersion}}</code> → <code>{{.Report.ToVersion}}</code></a>
-        <div class="diff-summary">{{summarizeDiff .Report}}</div>
-        <div class="diff-meta">
-          {{fmtTime .GeneratedAt}} · Critical {{.Report.Summary.Critical}} · High {{.Report.Summary.High}} · Medium {{.Report.Summary.Medium}}
-        </div>
-      </div>
-      <span class="badge {{riskClass .Report.RiskLevel}}">{{upper (printf "%s" .Report.RiskLevel)}}</span>
-    </div>
-    {{end}}
-  </div>
-  {{else}}
-  <p class="lead">No multi-version diffs yet—once a second release lands for any tracked client, diffs appear here automatically.</p>
-  {{end}}
 
   <section class="alert-box" id="subscribe">
     <div class="alert-box-head">
@@ -942,6 +967,7 @@ const targetTmpl = `{{define "page"}}<!doctype html>
     </div>
     <nav class="links">
       <a href="../index.html">← All Clients</a>
+      <a href="../matrix.html">Compare</a>
       <a href="../about.html">How It Works</a>
       <a href="https://github.com/tagmark-dev/tagmark-watch">GitHub</a>
       <a href="{{.Target.Config.Homepage}}">Vendor Site</a>
@@ -991,6 +1017,22 @@ const targetTmpl = `{{define "page"}}<!doctype html>
   </div>
   <p class="meta-line">Version <code>{{$s.Version}}</code> · {{.Target.Config.Vendor}} ({{.Target.Config.Category}}){{if $s.BundleID}} · Bundle <code>{{$s.BundleID}}</code>{{end}}{{if gt $s.Stats.AsarArchives 0}} · {{plural $s.Stats.AsarArchives "ASAR archive" "ASAR archives"}} ({{$s.Stats.AsarEntries}} entries){{end}} · <span class="nowrap">Scanned {{fmtTime $s.ScannedAt}}</span></p>
 
+  {{if or $s.Provenance $s.Signing}}
+  <h2>Artifact Provenance &amp; Signing</h2>
+  <div class="prov-grid">
+    {{if $s.Provenance}}
+      {{if $s.Provenance.ArtifactSHA256}}<div class="prov-item"><span class="prov-label">Artifact SHA-256</span><span class="prov-val"><code>{{shortHash $s.Provenance.ArtifactSHA256}}</code> ({{humanBytes $s.Provenance.ArtifactSize}})</span></div>{{end}}
+      {{if $s.Provenance.Channel}}<div class="prov-item"><span class="prov-label">Channel / Format</span><span class="prov-val">{{$s.Provenance.Channel}} · {{$s.Kind}}{{if $s.Arch}} ({{$s.Arch}}){{end}}</span></div>{{end}}
+    {{end}}
+    {{if $s.Signing}}
+      {{if $s.Signing.TeamID}}<div class="prov-item"><span class="prov-label">macOS Team ID</span><span class="prov-val"><code>{{$s.Signing.TeamID}}</code></span></div>{{end}}
+      {{if $s.Signing.Authority}}<div class="prov-item"><span class="prov-label">Signing Authority</span><span class="prov-val">{{$s.Signing.Authority}}</span></div>{{end}}
+      {{if $s.Signing.VerifyDetail}}<div class="prov-item"><span class="prov-label">Signature Check</span><span class="prov-val">{{$s.Signing.VerifyDetail}}</span></div>{{end}}
+    {{end}}
+    {{if $s.AnalyzerVersion}}<div class="prov-item"><span class="prov-label">Analyzer</span><span class="prov-val">v{{$s.AnalyzerVersion}}{{if $s.ScanStatus}} ({{$s.ScanStatus}}){{end}}</span></div>{{end}}
+  </div>
+  {{end}}
+
   {{if .OpaqueFiles}}
   <div class="section-head" id="opaque-files">
     <h2>Flagged High-Entropy / Opaque Files ({{len .OpaqueFiles}})</h2>
@@ -1034,6 +1076,7 @@ const targetTmpl = `{{define "page"}}<!doctype html>
   {{if .Capabilities}}
   <h2>What This App Can Access ({{len .Capabilities}})</h2>
   <p class="section-note">Declared macOS entitlements and privacy prompts bundled in v{{$s.Version}}. On macOS, sensitive permissions still require you to click "Allow" unless already granted{{if .Target.Diffs}}—watch the diffs above for newly added capabilities{{else}}—future updates will diff against this baseline{{end}}.</p>
+  {{$capSeen := .History.CapFirstSeen}}
   <div class="cap-grid {{if eq (len .Capabilities) 1}}single{{end}}">
     {{range .Capabilities}}
     <div class="cap-card {{if eq .Level "sensitive"}}cap-sensitive{{end}}">
@@ -1043,10 +1086,30 @@ const targetTmpl = `{{define "page"}}<!doctype html>
       </div>
       <p class="cap-desc">{{.Explanation}}</p>
       {{if .VendorNote}}<div class="cap-vendor"><strong>App's prompt:</strong> “{{.VendorNote}}”</div>{{end}}
-      <div class="cap-keys">{{join .Keys ", "}}</div>
+      <div class="cap-keys">{{join .Keys ", "}}{{with index $capSeen .Name}} · <span class="first-seen">first observed v{{.}}</span>{{end}}</div>
     </div>
     {{end}}
   </div>
+  {{end}}
+
+  {{if gt .History.SnapshotCount 1}}
+  {{if .History.CapTimeline}}
+  <details class="disclosure">
+    <summary>Capability timeline across {{.History.SnapshotCount}} tracked releases (since v{{.History.FirstVersion}})</summary>
+    <table>
+      <thead><tr><th>Capability</th><th>First Observed</th><th>Current Status</th></tr></thead>
+      <tbody>
+        {{range .History.CapTimeline}}
+        <tr>
+          <td><strong>{{.Name}}</strong></td>
+          <td><code>v{{.FirstObserved}}</code></td>
+          <td>{{if .Active}}<span class="badge badge-clean">ACTIVE</span>{{else}}<span class="badge badge-info">REMOVED in v{{.RemovedIn}}</span>{{end}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </details>
+  {{end}}
   {{end}}
 
   {{if or $s.Entitlements $s.PrivacyKeys}}
@@ -1069,6 +1132,7 @@ const targetTmpl = `{{define "page"}}<!doctype html>
   <h2>System &amp; Hardware Signals in This Build ({{len .ReconViews}})</h2>
   <p class="section-note">Static API and command references found in executable code for v{{$s.Version}}. Presence alone is often normal (for Computer Use, shortcuts, or telemetry SDKs){{if .Target.Diffs}}—pay attention when a release <em>newly adds</em> one in a diff above{{else}}—future diffs will alert if new ones are added{{end}}.</p>
   {{if .ReconViews}}
+  {{$sigSeen := .History.SignalFirstSeen}}
   <div class="list">
     {{range .ReconViews}}
     <div class="recon-card">
@@ -1076,6 +1140,7 @@ const targetTmpl = `{{define "page"}}<!doctype html>
         <span class="recon-title">{{.Label}}</span>
         <code>{{.Signal}}</code>
         <span class="badge badge-medium">{{.Category}}</span>
+        {{with index $sigSeen .Signal}}<span class="first-seen">first observed v{{.}}</span>{{end}}
       </div>
       <p class="recon-desc">{{.Explanation}}</p>
       <div class="cap-keys">Found in: {{join .Files ", "}}</div>
@@ -1449,6 +1514,88 @@ const aboutTmpl = `{{define "page"}}<!doctype html>
   <footer>
     <span>Generated {{fmtTime .GeneratedAt}} by tagmark-watch</span>
     <span>Metadata indicators only — no proprietary source redistributed</span>
+  </footer>
+</div>
+</body>
+</html>{{end}}`
+
+const matrixTmpl = `{{define "page"}}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compare AI Clients — {{.Site.SiteTitle}}</title>
+  {{template "styles"}}
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1><a href="index.html" style="color:inherit">{{.Site.SiteTitle}}</a> <span style="color:var(--muted);font-weight:400">›</span> Compare Clients</h1>
+    </div>
+    <nav class="links">
+      <a href="index.html">← Dashboard</a>
+      <a href="about.html">How It Works</a>
+      <a href="alerts.xml">Alerts RSS</a>
+      <a href="https://github.com/tagmark-dev/tagmark-watch">GitHub</a>
+    </nav>
+  </header>
+
+  <section class="hero-box">
+    <h2>Cross-client capability &amp; signing comparison</h2>
+    <p>Side-by-side view of declared macOS entitlements, privacy permissions, signing Team IDs, and flagged high-entropy blobs across every tracked AI client's latest verified release.</p>
+  </section>
+
+  <h2>Declared Capabilities Matrix</h2>
+  <div class="matrix-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Capability</th>
+          {{range .Matrix.Clients}}
+          <th style="text-align:center">
+            <a href="{{.PageURL}}" style="color:var(--text)">{{.Name}}</a>
+            <div style="font-weight:400;color:var(--muted);font-size:.7rem;text-transform:none">{{if .Version}}v{{.Version}}{{else}}—{{end}}</div>
+          </th>
+          {{end}}
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Matrix.Rows}}
+        <tr>
+          <td>
+            <strong>{{.Capability}}</strong>
+            {{if .Sensitive}} <span class="badge badge-high" style="margin-left:4px">SENSITIVE</span>{{end}}
+          </td>
+          {{$sens := .Sensitive}}
+          {{range .Cells}}
+            {{if .}}
+              <td class="{{if $sens}}cell-yes{{else}}cell-yes-std{{end}}" title="Declared">●</td>
+            {{else}}
+              <td class="cell-no" title="Not declared">—</td>
+            {{end}}
+          {{end}}
+        </tr>
+        {{end}}
+        <tr>
+          <td><strong>Flagged High-Entropy Blobs</strong></td>
+          {{range .Matrix.Clients}}
+          <td style="text-align:center">{{if gt .OpaqueHighEnt 0}}<span class="badge badge-critical">{{.OpaqueHighEnt}}</span>{{else}}<span style="color:var(--accent)">0</span>{{end}}</td>
+          {{end}}
+        </tr>
+        <tr>
+          <td><strong>macOS Team ID</strong></td>
+          {{range .Matrix.Clients}}
+          <td style="text-align:center">{{if .TeamID}}<code>{{.TeamID}}</code>{{else}}<span style="color:var(--muted)">—</span>{{end}}</td>
+          {{end}}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    <span>Generated {{fmtTime .GeneratedAt}} by tagmark-watch</span>
+    <a href="index.html">Back to dashboard</a>
   </footer>
 </div>
 </body>

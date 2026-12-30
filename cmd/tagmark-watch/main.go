@@ -287,13 +287,36 @@ func runSync(args []string) {
 		health.Targets[t.ID] = th
 
 		alreadyHave := st.HasVersion(t.ID, rel.Version)
+		replacedCandidate := false
+		var latestExisting *model.Snapshot
+		if alreadyHave {
+			if ls, lerr := st.LatestSnapshot(t.ID); lerr == nil && ls != nil {
+				latestExisting = ls
+				if ls.Provenance != nil && ls.Provenance.ArtifactSHA256 != "" {
+					if rel.DownloadURL != "" && ls.Provenance.DownloadURL != "" && rel.DownloadURL != ls.Provenance.DownloadURL {
+						replacedCandidate = true
+					} else if meta, herr := client.HeadMetadata(ctx, rel.DownloadURL); herr == nil {
+						if meta.ETag != "" && ls.Provenance.ETag != "" && meta.ETag != ls.Provenance.ETag {
+							replacedCandidate = true
+						} else if meta.ContentLength > 0 && ls.Provenance.ArtifactSize > 0 && meta.ContentLength != ls.Provenance.ArtifactSize {
+							replacedCandidate = true
+						}
+					}
+				}
+			}
+		}
+
 		status := "NEW"
 		if alreadyHave {
-			status = "UP-TO-DATE"
+			if replacedCandidate {
+				status = "REPLACED"
+			} else {
+				status = "UP-TO-DATE"
+			}
 		}
 		fmt.Printf("[%s] latest=%s (%s) url=%s\n", t.ID, rel.Version, status, rel.DownloadURL)
 
-		if *dryRun || (alreadyHave && !*force) {
+		if *dryRun || (alreadyHave && !replacedCandidate && !*force) {
 			continue
 		}
 
@@ -304,7 +327,7 @@ func runSync(args []string) {
 			continue
 		}
 
-		artifactPath, err := client.Download(ctx, rel, dlDir)
+		dl, err := client.Download(ctx, rel, dlDir)
 		if err != nil {
 			_ = os.RemoveAll(dlDir)
 			fmt.Fprintf(os.Stderr, "[%s] download failed: %v\n", t.ID, err)
@@ -312,7 +335,22 @@ func runSync(args []string) {
 			continue
 		}
 
-		prep, err := fetch.PrepareForScan(artifactPath)
+		// If this was a same-version HEAD mismatch, confirm the SHA-256 actually changed
+		effectiveVer := rel.Version
+		if alreadyHave && replacedCandidate && latestExisting != nil && latestExisting.Provenance != nil {
+			if dl.SHA256 == latestExisting.Provenance.ArtifactSHA256 && !*force {
+				_ = os.RemoveAll(dlDir)
+				fmt.Printf("[%s] verified unchanged artifact SHA-256 (%s) despite header change\n", t.ID, dl.SHA256[:12])
+				continue
+			}
+			short := dl.SHA256
+			if len(short) > 8 {
+				short = short[:8]
+			}
+			effectiveVer = rel.Version + "+replaced-" + short
+		}
+
+		prep, err := fetch.PrepareForScan(dl.Path)
 		if err != nil {
 			_ = os.RemoveAll(dlDir)
 			fmt.Fprintf(os.Stderr, "[%s] unpack failed: %v\n", t.ID, err)
@@ -322,7 +360,7 @@ func runSync(args []string) {
 
 		snap, err := analyze.ScanPath(prep.ScanPath, analyze.Options{
 			TargetName: t.Name,
-			Version:    rel.Version,
+			Version:    effectiveVer,
 			SourceType: rel.SourceType,
 		})
 		prep.Cleanup()
@@ -334,6 +372,16 @@ func runSync(args []string) {
 			continue
 		}
 		snap.SourcePath = rel.DownloadURL
+		snap.Provenance = &model.ArtifactProvenance{
+			ArtifactSHA256: dl.SHA256,
+			ArtifactSize:   dl.Size,
+			DownloadURL:    rel.DownloadURL,
+			PublishedAt:    rel.PublishedAt,
+			ETag:           dl.ETag,
+			LastModified:   dl.LastModified,
+			Channel:        rel.SourceType,
+			Arch:           snap.Arch,
+		}
 
 		prev, err := st.SaveSnapshot(t.ID, snap)
 		if err != nil {

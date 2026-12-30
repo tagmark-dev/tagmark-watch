@@ -133,4 +133,13 @@ func TestBuildGeneratesValidHTMLRSSAndJSONFeed(t *testing.T) {
 	if err := json.Unmarshal(alertJSON, &ajf); err != nil {
 		t.Fatalf("alerts.json invalid JSON: %v", err)
 	}
+
+	// Verify matrix.html was generated with client comparison columns
+	matBytes, err := os.ReadFile(filepath.Join(outDir, "matrix.html"))
+	if err != nil {
+		t.Fatalf("expected matrix.html: %v", err)
+	}
+	if !strings.Contains(string(matBytes), "Declared Capabilities Matrix") || !strings.Contains(string(matBytes), "Claude Desktop") {
+		t.Fatalf("matrix.html missing expected content")
+	}
 }

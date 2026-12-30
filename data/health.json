@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30T03:27:01.704426Z",
+  "updated_at": "2026-12-30T03:36:38.498335Z",
   "targets": {
     "chatgpt-desktop": {
       "target_id": "chatgpt-desktop",
@@ -14,8 +14,8 @@
       "status": "OK",
       "latest_version": "2.1.358",
       "source_type": "npm",
-      "last_checked_at": "2026-12-30T03:27:01.704426Z",
-      "last_success_at": "2026-12-30T03:27:01.704426Z"
+      "last_checked_at": "2026-12-30T03:36:38.318924Z",
+      "last_success_at": "2026-12-30T03:36:38.318924Z"
     },
     "claude-desktop": {
       "target_id": "claude-desktop",
@@ -30,8 +30,8 @@
       "status": "OK",
       "latest_version": "0.180.0",
       "source_type": "github_release",
-      "last_checked_at": "2026-12-30T03:27:01.704426Z",
-      "last_success_at": "2026-12-30T03:27:01.704426Z"
+      "last_checked_at": "2026-12-30T03:36:38.498335Z",
+      "last_success_at": "2026-12-30T03:36:38.498335Z"
     },
     "cursor": {
       "target_id": "cursor",

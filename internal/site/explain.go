@@ -307,6 +307,12 @@ func Plural(n int, singular, plural string) string {
 // ExplainFinding adds a 1-sentence "why this matters" note for diff report findings.
 func ExplainFinding(f model.Finding) string {
 	switch f.Category {
+	case "artifact_replaced":
+		return "The upstream vendor replaced the downloadable archive/installer under an already-published version number—always inspect the diff to verify what changed."
+	case "signing_changed":
+		return "The Apple Developer Team ID signing this binary changed compared to the previous release—verify this was an intentional vendor transfer or re-signing."
+	case "signing_invalid":
+		return "macOS strict code-signature verification failed on the unpacked bundle."
 	case "opaque_payload":
 		return "High-entropy unknown binaries (entropy >= 7.5) can indicate encrypted or packed payloads that cannot be inspected statically—always verify what this file is."
 	case "wasm_module":

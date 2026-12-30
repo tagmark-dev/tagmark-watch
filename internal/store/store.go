@@ -262,6 +262,24 @@ func (s *Store) LoadLatestSnapshots() (map[string]*model.Snapshot, error) {
 	return res, nil
 }
 
+// LoadTargetSnapshots returns all recorded snapshots for targetID in chronological history order.
+func (s *Store) LoadTargetSnapshots(targetID string) ([]*model.Snapshot, error) {
+	hist, err := s.LoadHistory(targetID)
+	if err != nil || len(hist) == 0 {
+		return nil, err
+	}
+	dir := s.snapDir(targetID)
+	out := make([]*model.Snapshot, 0, len(hist))
+	for _, h := range hist {
+		snap, err := s.LoadSnapshotFile(filepath.Join(dir, h.File))
+		if err != nil {
+			continue
+		}
+		out = append(out, snap)
+	}
+	return out, nil
+}
+
 func (s *Store) LoadHealth() (*model.HealthReport, error) {
 	p := filepath.Join(s.Root, "health.json")
 	b, err := os.ReadFile(p)

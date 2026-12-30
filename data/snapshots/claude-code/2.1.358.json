@@ -1,13 +1,22 @@
 {
   "schema_version": "2",
-  "analyzer_version": "0.2.0",
+  "analyzer_version": "0.3.0",
   "target": "Claude Code",
   "version": "2.1.358",
   "source_path": "https://registry.npmjs.org/@anthropic-ai/claude-code/-/claude-code-2.1.358.tgz",
   "source_type": "npm",
   "kind": "tarball",
   "scan_status": "COMPLETE",
-  "scanned_at": "2026-12-30T03:27:01.878205Z",
+  "provenance": {
+    "artifact_sha256": "8c491c68645552103b19e25fd00d91250093c1b658503db0d6de2b71d83004ae",
+    "artifact_size": 33179,
+    "download_url": "https://registry.npmjs.org/@anthropic-ai/claude-code/-/claude-code-2.1.358.tgz",
+    "published_at": "2026-12-30T03:36:38.441781Z",
+    "etag": "\"e60e15e37742396606f325ab084b18c0\"",
+    "last_modified": "Thu, 24 Dec 2026 03:45:48 GMT",
+    "channel": "npm"
+  },
+  "scanned_at": "2026-12-30T03:36:38.467104Z",
   "duration_ms": 4,
   "files": null,
   "stats": {

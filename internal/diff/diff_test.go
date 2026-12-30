@@ -172,6 +172,24 @@ func TestResourcePackHighEntropyIsHighNotCritical(t *testing.T) {
 	}
 }
 
+func TestSilentArtifactReplacementAndSigningChangeAreCritical(t *testing.T) {
+	s1 := &model.Snapshot{
+		Target: "Claude Desktop", Version: "20.10192.1", Kind: "macos_app", SourceType: "squirrel_json",
+		Provenance: &model.ArtifactProvenance{ArtifactSHA256: "1111111111111111", DownloadURL: "https://downloads.claude.ai/a.zip"},
+		Signing:    &model.SigningInfo{TeamID: "Q6L2SF6YDW", Authority: "Developer ID Application: Anthropic PBC"},
+	}
+	s2 := &model.Snapshot{
+		Target: "Claude Desktop", Version: "20.10192.1+replaced-22222222", Kind: "macos_app", SourceType: "squirrel_json",
+		Provenance: &model.ArtifactProvenance{ArtifactSHA256: "2222222222222222", DownloadURL: "https://downloads.claude.ai/a.zip"},
+		Signing:    &model.SigningInfo{TeamID: "DIFFERENT1", Authority: "Developer ID Application: Unknown"},
+	}
+	rep := diff.Compare(s1, s2)
+	if !rep.ArtifactReplaced || rep.RiskLevel != model.SeverityCritical || rep.Summary.Critical != 2 {
+		t.Fatalf("expected ArtifactReplaced=true & 2 CRITICAL findings (replacement + team ID change), got replaced=%v risk=%s crit=%d",
+			rep.ArtifactReplaced, rep.RiskLevel, rep.Summary.Critical)
+	}
+}
+
 func writeFile(t *testing.T, p string, data []byte) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Dir(p), 0755); err != nil {
