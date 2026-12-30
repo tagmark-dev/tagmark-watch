@@ -1817,11 +1817,11 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Compare AI Clients — {{.Site.SiteTitle}}</title>
-  <meta name="description" content="Side-by-side macOS entitlements, camera/mic/input permissions, Team IDs, and high-entropy file counts across tracked AI desktop apps and CLIs.">
+  <meta name="description" content="Side-by-side macOS entitlements, camera/mic/input permissions, and high-entropy file counts across tracked AI desktop apps and CLIs.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{{.Site.SiteTitle}}">
-  <meta property="og:title" content="Compare AI Client Permissions &amp; Signing | {{.Site.SiteTitle}}">
-  <meta property="og:description" content="Side-by-side macOS entitlements, camera/mic/input permissions, Team IDs, and high-entropy file counts across tracked AI desktop apps and CLIs.">
+  <meta property="og:title" content="Compare AI Client Permissions | {{.Site.SiteTitle}}">
+  <meta property="og:description" content="Side-by-side macOS entitlements, camera/mic/input permissions, and high-entropy file counts across tracked AI desktop apps and CLIs.">
   <meta property="og:url" content="{{.Site.SiteURL}}/matrix.html">
   <meta property="og:image" content="{{.Site.SiteURL}}/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -1843,8 +1843,8 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
   </header>
 
   <section class="hero-box">
-    <h2>Cross-client capability &amp; signing comparison</h2>
-    <p>Side-by-side view of declared macOS entitlements, privacy permissions, signing Team IDs, and flagged high-entropy blobs across every tracked AI client's latest verified release.</p>
+    <h2>Cross-client capability comparison</h2>
+    <p>Side-by-side view of declared macOS entitlements, privacy permissions, and unrecognized high-entropy files across every tracked AI client's latest verified release.</p>
   </section>
 
   <h2 id="matrix-heading">Declared Capabilities Matrix</h2>
@@ -1921,12 +1921,6 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
               <span style="color:var(--muted)">0</span>
             {{end}}
           </td>
-          {{end}}
-        </tr>
-        <tr>
-          <th scope="row"><strong>macOS Team ID</strong></th>
-          {{range .Matrix.Clients}}
-          <td class="{{if .GroupStart}}group-sep{{end}}" style="text-align:center">{{if .TeamID}}<code>{{.TeamID}}</code>{{else}}<span style="color:var(--muted)">—</span>{{end}}</td>
           {{end}}
         </tr>
       </tbody>
