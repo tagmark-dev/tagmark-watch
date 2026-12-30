@@ -233,6 +233,17 @@ func (s *Store) LoadAllDiffs() ([]StoredDiff, error) {
 	}
 
 	sort.Slice(out, func(i, j int) bool {
+		ti := out[i].Report.PublishedAt
+		if ti.IsZero() {
+			ti = out[i].Report.GeneratedAt
+		}
+		tj := out[j].Report.PublishedAt
+		if tj.IsZero() {
+			tj = out[j].Report.GeneratedAt
+		}
+		if !ti.Equal(tj) {
+			return ti.After(tj)
+		}
 		if !out[i].Report.GeneratedAt.Equal(out[j].Report.GeneratedAt) {
 			return out[i].Report.GeneratedAt.After(out[j].Report.GeneratedAt)
 		}

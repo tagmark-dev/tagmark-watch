@@ -71,12 +71,16 @@ func Compare(from, to *model.Snapshot) *model.DiffReport {
 		FromVersion:         from.Version,
 		ToVersion:           to.Version,
 		GeneratedAt:         time.Now().UTC(),
+		Retrospective:       to.Retrospective,
 		RiskLevel:           model.SeverityInfo,
 		ScanStatus:          model.ScanStatusComplete,
 		AddedEntitlements:   make(map[string]string),
 		RemovedEntitlements: make(map[string]string),
 		AddedPrivacyKeys:    make(map[string]string),
 		RemovedPrivacyKeys:  make(map[string]string),
+	}
+	if to.Provenance != nil && !to.Provenance.PublishedAt.IsZero() {
+		rep.PublishedAt = to.Provenance.PublishedAt
 	}
 
 	// Propagate incomplete or failed scan statuses so failed scans never masquerade as clean updates

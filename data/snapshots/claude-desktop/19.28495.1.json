@@ -17,7 +17,7 @@
     "signature_valid": true,
     "verify_detail": "valid (codesign --verify --strict)"
   },
-  "scanned_at": "2026-12-15T18:46:18Z",
+  "scanned_at": "2026-12-30T04:19:40Z",
   "duration_ms": 3279,
   "entitlements": {
     "com.apple.application-identifier": "Q6L2SF6YDW.com.anthropic.claudefordesktop",
@@ -1632,8 +1632,11 @@
     "artifact_sha256": "6239450fffb2a35dbaf8fb0980939da09f403fdaf211896263d9da17af4e0721",
     "artifact_size": 435331246,
     "download_url": "https://downloads.claude.ai/releases/darwin/universal/19.28495.1/Claude-be6e82c95ab7bafdada597dc61e8c231289b62a4.zip",
-    "published_at": "2026-12-15T18:46:18Z",
+    "published_at": "2026-12-15T17:16:29Z",
     "channel": "squirrel_json",
-    "arch": "universal"
-  }
+    "arch": "universal",
+    "last_modified": "Tue, 15 Dec 2026 17:16:29 GMT",
+    "etag": "\"1ecf99699cae6b03893de36dbc29aa33\""
+  },
+  "retrospective": true
 }

@@ -2,7 +2,8 @@
   "target": "OpenCode Desktop",
   "from_version": "2.3.2",
   "to_version": "2.7.0",
-  "generated_at": "2026-12-30T04:20:22.885944Z",
+  "published_at": "2026-12-29T08:51:22Z",
+  "generated_at": "2026-12-30T04:27:55.277081Z",
   "risk_level": "critical",
   "scan_status": "COMPLETE",
   "correlated_alert": true,
@@ -430,12 +431,6 @@
       "severity": "info",
       "confidence": "high",
       "category": "notable_removal",
-      "title": "macOS privacy permission prompt removed: NSAudioCaptureUsageDescription"
-    },
-    {
-      "severity": "info",
-      "confidence": "high",
-      "category": "notable_removal",
       "title": "macOS privacy permission prompt removed: NSBluetoothPeripheralUsageDescription"
     },
     {
@@ -443,6 +438,12 @@
       "confidence": "high",
       "category": "notable_removal",
       "title": "macOS privacy permission prompt removed: NSCameraUsageDescription"
+    },
+    {
+      "severity": "info",
+      "confidence": "high",
+      "category": "notable_removal",
+      "title": "macOS privacy permission prompt removed: NSAudioCaptureUsageDescription"
     },
     {
       "severity": "info",

@@ -192,3 +192,61 @@ func TestIncompleteScanNeverShowsRoutineOrInfoAcrossSiteAndFeeds(t *testing.T) {
 		t.Fatalf("feed.json must classify incomplete scan as incomplete, not info:\n%s", string(jfBytes))
 	}
 }
+
+func TestRetrospectiveBackfillTimestampsAndAlertExclusion(t *testing.T) {
+	dataDir := t.TempDir()
+	outDir := t.TempDir()
+	st := store.New(dataDir)
+	cfg := &fetch.Config{
+		SiteTitle:       "Tagmark Watch",
+		SiteURL:         "https://watch.tagmark.dev",
+		SiteDescription: "AI client tracker",
+		Targets: []fetch.TargetConfig{
+			{ID: "claude-desktop", Name: "Claude Desktop", Vendor: "Anthropic", Category: "desktop"},
+		},
+	}
+
+	released := time.Date(2026, 12, 15, 18, 46, 0, 0, time.UTC)
+	scanned := time.Date(2026, 12, 30, 4, 19, 0, 0, time.UTC)
+
+	s1 := &model.Snapshot{
+		Target: "Claude Desktop", Version: "19.9903.1", Kind: "macos_app",
+		ScanStatus: model.ScanStatusComplete, ScannedAt: scanned, Retrospective: true,
+		Provenance: &model.ArtifactProvenance{PublishedAt: time.Date(2026, 12, 11, 2, 55, 0, 0, time.UTC)},
+	}
+	s2 := &model.Snapshot{
+		Target: "Claude Desktop", Version: "19.28495.1", Kind: "macos_app",
+		ScanStatus: model.ScanStatusComplete, ScannedAt: scanned, Retrospective: true,
+		Provenance: &model.ArtifactProvenance{PublishedAt: released},
+		Files: []model.FileEntry{
+			{Path: "Contents/Resources/app.asar::resources/payload.bin", Kind: "opaque_bin", Size: 52777, SHA256: "abc", Entropy: 7.996, HighEntropy: true},
+		},
+	}
+	_, _ = st.SaveSnapshot("claude-desktop", s1)
+	prev, _ := st.SaveSnapshot("claude-desktop", s2)
+	rep := diff.Compare(prev, s2)
+	if !rep.Retrospective || !rep.PublishedAt.Equal(released) {
+		t.Fatalf("expected retrospective=true and PublishedAt=%v, got retro=%v pub=%v", released, rep.Retrospective, rep.PublishedAt)
+	}
+	_, _ = st.SaveDiff("claude-desktop", rep, report.RenderDiffMarkdown(rep))
+
+	if err := site.Build(cfg, st, outDir); err != nil {
+		t.Fatal(err)
+	}
+
+	repHTML, _ := os.ReadFile(filepath.Join(outDir, "reports/claude-desktop/19.9903.1__to__19.28495.1.html"))
+	for _, want := range []string{"RETROSPECTIVE", "Retrospective analysis:", "2026-12-15 18:46 UTC", "Scanned/Analyzed"} {
+		if !strings.Contains(string(repHTML), want) {
+			t.Fatalf("report HTML missing %q", want)
+		}
+	}
+
+	alertRSS, _ := os.ReadFile(filepath.Join(outDir, "alerts.xml"))
+	if strings.Contains(string(alertRSS), "19.28495.1") {
+		t.Fatalf("retrospective backfill should not appear in live alerts.xml:\n%s", string(alertRSS))
+	}
+	allFeed, _ := os.ReadFile(filepath.Join(outDir, "feed.json"))
+	if !strings.Contains(string(allFeed), `[RETROSPECTIVE]`) || !strings.Contains(string(allFeed), `"retrospective": true`) {
+		t.Fatalf("feed.json missing retrospective labeling:\n%s", string(allFeed))
+	}
+}

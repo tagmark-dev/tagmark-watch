@@ -213,6 +213,9 @@ func Build(cfg *fetch.Config, st *store.Store, outDir string) error {
 	}
 	var alertDiffs []DiffView
 	for _, dv := range diffViews {
+		if dv.Report.Retrospective {
+			continue
+		}
 		if dv.Report.RiskLevel == model.SeverityCritical || dv.Report.RiskLevel == model.SeverityHigh {
 			alertDiffs = append(alertDiffs, dv)
 		}
@@ -274,8 +277,15 @@ func writeRSS(cfg *fetch.Config, title, description string, diffs []DiffView, ou
 	for _, d := range diffs {
 		link := base + "/" + d.ReportURL
 		badge := DiffBadgeLabel(d.Report)
-		itemTitle := fmt.Sprintf("[%s] %s %s → %s", badge, d.TargetName, d.Report.FromVersion, d.Report.ToVersion)
+		retroPrefix := ""
+		if d.Report.Retrospective {
+			retroPrefix = "[RETROSPECTIVE] "
+		}
+		itemTitle := fmt.Sprintf("%s[%s] %s %s → %s", retroPrefix, badge, d.TargetName, d.Report.FromVersion, d.Report.ToVersion)
 		var desc strings.Builder
+		if d.Report.Retrospective && !d.Report.PublishedAt.IsZero() {
+			fmt.Fprintf(&desc, "Retrospective backfill (Released %s; Analyzed %s). ", d.Report.PublishedAt.UTC().Format("2006-01-02"), d.GeneratedAt.UTC().Format("2006-01-02"))
+		}
 		if IsIncompleteDiff(d.Report) {
 			fmt.Fprintf(&desc, "INCOMPLETE SCAN (%s) — one or more artifacts failed to parse; do not treat as a clean verdict.", d.Report.ScanStatus)
 			for i, w := range d.Report.ScanWarnings {
@@ -349,25 +359,38 @@ func writeJSONFeed(cfg *fetch.Config, title, feedFilename, description string, d
 		if len(d.Report.NotableRemovals) > 0 {
 			tags = append(tags, "removals")
 		}
+		if d.Report.Retrospective {
+			tags = append(tags, "retrospective")
+		}
+		retroPrefix := ""
+		if d.Report.Retrospective {
+			retroPrefix = "[RETROSPECTIVE] "
+		}
+		ext := map[string]any{
+			"target_id":        d.TargetID,
+			"from_version":     d.Report.FromVersion,
+			"to_version":       d.Report.ToVersion,
+			"risk_level":       riskTag,
+			"scan_status":      d.Report.ScanStatus,
+			"scan_warnings":    d.Report.ScanWarnings,
+			"correlated_alert": d.Report.CorrelatedAlert,
+			"retrospective":    d.Report.Retrospective,
+			"analyzed_at":      d.GeneratedAt.UTC().Format(time.RFC3339),
+			"summary":          d.Report.Summary,
+			"findings":         d.Report.Findings,
+			"notable_removals": d.Report.NotableRemovals,
+		}
+		if !d.Report.PublishedAt.IsZero() {
+			ext["released_at"] = d.Report.PublishedAt.UTC().Format(time.RFC3339)
+		}
 		items = append(items, map[string]any{
 			"id":             fmt.Sprintf("%s:%s", d.TargetID, d.Slug),
 			"url":            link,
-			"title":          fmt.Sprintf("[%s] %s %s → %s", badge, d.TargetName, d.Report.FromVersion, d.Report.ToVersion),
+			"title":          fmt.Sprintf("%s[%s] %s %s → %s", retroPrefix, badge, d.TargetName, d.Report.FromVersion, d.Report.ToVersion),
 			"date_published": d.GeneratedAt.UTC().Format(time.RFC3339),
 			"tags":           tags,
 			"summary":        summary,
-			"_tagmark_watch": map[string]any{
-				"target_id":        d.TargetID,
-				"from_version":     d.Report.FromVersion,
-				"to_version":       d.Report.ToVersion,
-				"risk_level":       riskTag,
-				"scan_status":      d.Report.ScanStatus,
-				"scan_warnings":    d.Report.ScanWarnings,
-				"correlated_alert": d.Report.CorrelatedAlert,
-				"summary":          d.Report.Summary,
-				"findings":         d.Report.Findings,
-				"notable_removals": d.Report.NotableRemovals,
-			},
+			"_tagmark_watch": ext,
 		})
 	}
 	payload := map[string]any{
@@ -430,6 +453,12 @@ var funcMap = template.FuncMap{
 			return "—"
 		}
 		return t.UTC().Format("2006-01-02 15:04 UTC")
+	},
+	"fmtDate": func(t time.Time) string {
+		if t.IsZero() {
+			return "—"
+		}
+		return t.UTC().Format("2006-01-02")
 	},
 	"riskClass": func(s model.Severity) string {
 		switch s {
@@ -651,6 +680,13 @@ const sharedCSS = `{{define "styles"}}
   .badge-medium { color: var(--medium); background: var(--medium-bg); border: 1px solid rgba(250,204,21,.3); }
   .badge-info { color: var(--info); background: var(--info-bg); border: 1px solid rgba(148,163,184,.25); }
   .badge-clean { color: var(--accent); background: rgba(110,231,183,.12); border: 1px solid rgba(110,231,183,.3); }
+  .badge-retro { color: #93c5fd; background: rgba(147,197,253,.12); border: 1px solid rgba(147,197,253,.32); }
+  .retro-banner {
+    background: rgba(147,197,253,.08); border: 1px solid rgba(147,197,253,.28); border-radius: 10px;
+    padding: 12px 16px; margin-bottom: 18px; font-size: 0.84rem; color: #cbd5e1; line-height: 1.5;
+  }
+  .retro-banner strong { color: #93c5fd; }
+  .diff-badges { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; flex-shrink: 0; }
   .verdict {
     background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent);
     border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 8px;
@@ -957,10 +993,13 @@ const indexTmpl = `{{define "page"}}<!doctype html>
         <a class="diff-title" href="{{.ReportURL}}">{{.TargetName}}: <code>{{.Report.FromVersion}}</code> → <code>{{.Report.ToVersion}}</code></a>
         <div class="diff-summary">{{summarizeDiff .Report}}</div>
         <div class="diff-meta">
-          {{fmtTime .GeneratedAt}} · Critical {{.Report.Summary.Critical}} · High {{.Report.Summary.High}} · Medium {{.Report.Summary.Medium}}
+          {{if not .Report.PublishedAt.IsZero}}Released {{fmtDate .Report.PublishedAt}} · Scanned {{fmtDate .GeneratedAt}}{{else}}Scanned {{fmtTime .GeneratedAt}}{{end}} · Critical {{.Report.Summary.Critical}} · High {{.Report.Summary.High}} · Medium {{.Report.Summary.Medium}}
         </div>
       </div>
-      <span class="badge {{diffBadgeClass .Report}}">{{diffBadgeLabel .Report}}</span>
+      <div class="diff-badges">
+        {{if .Report.Retrospective}}<span class="badge badge-retro" title="Historical backfill analyzed after vendor release">RETROSPECTIVE</span>{{end}}
+        <span class="badge {{diffBadgeClass .Report}}">{{diffBadgeLabel .Report}}</span>
+      </div>
     </div>
     {{end}}
   </div>
@@ -1112,7 +1151,7 @@ const targetTmpl = `{{define "page"}}<!doctype html>
       <span class="kpi-sub">{{plural (len $s.Domains) "external domain" "external domains"}} ↓</span>
     </a>
   </div>
-  <p class="meta-line">Version <code>{{$s.Version}}</code> · {{.Target.Config.Vendor}} ({{.Target.Config.Category}}){{if $s.BundleID}} · Bundle <code>{{$s.BundleID}}</code>{{end}}{{if gt $s.Stats.AsarArchives 0}} · {{plural $s.Stats.AsarArchives "ASAR archive" "ASAR archives"}} ({{$s.Stats.AsarEntries}} entries){{end}} · <span class="nowrap">Scanned {{fmtTime $s.ScannedAt}}</span></p>
+  <p class="meta-line">Version <code>{{$s.Version}}</code> · {{.Target.Config.Vendor}} ({{.Target.Config.Category}}){{if $s.BundleID}} · Bundle <code>{{$s.BundleID}}</code>{{end}}{{if gt $s.Stats.AsarArchives 0}} · {{plural $s.Stats.AsarArchives "ASAR archive" "ASAR archives"}} ({{$s.Stats.AsarEntries}} entries){{end}}{{if $s.Provenance}}{{if not $s.Provenance.PublishedAt.IsZero}} · <span class="nowrap">Released {{fmtTime $s.Provenance.PublishedAt}}</span>{{end}}{{end}} · <span class="nowrap">Scanned {{fmtTime $s.ScannedAt}}</span>{{if $s.Retrospective}} · <span class="badge badge-retro">RETROSPECTIVE</span>{{end}}</p>
 
   {{if or $s.Provenance $s.Signing}}
   <h2>Artifact Provenance &amp; Signing</h2>
@@ -1120,7 +1159,9 @@ const targetTmpl = `{{define "page"}}<!doctype html>
     {{if $s.Provenance}}
       {{if $s.Provenance.ArtifactSHA256}}<div class="prov-item"><span class="prov-label">Artifact SHA-256</span><span class="prov-val"><code>{{shortHash $s.Provenance.ArtifactSHA256}}</code> ({{humanBytes $s.Provenance.ArtifactSize}})</span></div>{{end}}
       {{if $s.Provenance.Channel}}<div class="prov-item"><span class="prov-label">Channel / Format</span><span class="prov-val">{{$s.Provenance.Channel}} · {{$s.Kind}}{{if $s.Arch}} ({{$s.Arch}}){{end}}</span></div>{{end}}
+      {{if not $s.Provenance.PublishedAt.IsZero}}<div class="prov-item"><span class="prov-label">Vendor Released</span><span class="prov-val">{{fmtTime $s.Provenance.PublishedAt}}</span></div>{{end}}
     {{end}}
+    <div class="prov-item"><span class="prov-label">Scanned By Watch</span><span class="prov-val">{{fmtTime $s.ScannedAt}}{{if $s.Retrospective}} (retrospective backfill){{end}}</span></div>
     {{if $s.Signing}}
       {{if $s.Signing.TeamID}}<div class="prov-item"><span class="prov-label">macOS Team ID</span><span class="prov-val"><code>{{$s.Signing.TeamID}}</code></span></div>{{end}}
       {{if $s.Signing.Authority}}<div class="prov-item"><span class="prov-label">Signing Authority</span><span class="prov-val">{{$s.Signing.Authority}}</span></div>{{end}}
@@ -1153,9 +1194,12 @@ const targetTmpl = `{{define "page"}}<!doctype html>
       <div class="diff-main">
         <a class="diff-title" href="../{{.ReportURL}}"><code>{{.Report.FromVersion}}</code> → <code>{{.Report.ToVersion}}</code></a>
         <div class="diff-summary">{{summarizeDiff .Report}}</div>
-        <div class="diff-meta">{{fmtTime .GeneratedAt}} · Critical {{.Report.Summary.Critical}} · High {{.Report.Summary.High}} · Medium {{.Report.Summary.Medium}}</div>
+        <div class="diff-meta">{{if not .Report.PublishedAt.IsZero}}Released {{fmtDate .Report.PublishedAt}} · Scanned {{fmtDate .GeneratedAt}}{{else}}Scanned {{fmtTime .GeneratedAt}}{{end}} · Critical {{.Report.Summary.Critical}} · High {{.Report.Summary.High}} · Medium {{.Report.Summary.Medium}}</div>
       </div>
-      <span class="badge {{diffBadgeClass .Report}}">{{diffBadgeLabel .Report}}</span>
+      <div class="diff-badges">
+        {{if .Report.Retrospective}}<span class="badge badge-retro" title="Historical backfill analyzed after vendor release">RETROSPECTIVE</span>{{end}}
+        <span class="badge {{diffBadgeClass .Report}}">{{diffBadgeLabel .Report}}</span>
+      </div>
     </div>
     {{end}}
   </div>
@@ -1324,6 +1368,7 @@ const diffTmpl = `{{define "page"}}<!doctype html>
     <div class="brand">
       <h1>{{.Diff.TargetName}} <code>{{$r.FromVersion}}</code> → <code>{{$r.ToVersion}}</code></h1>
       <span class="badge {{diffBadgeClass $r}}">{{diffBadgeLabel $r}}</span>
+      {{if $r.Retrospective}}<span class="badge badge-retro" title="Historical backfill analyzed after vendor release">RETROSPECTIVE</span>{{end}}
     </div>
     <nav class="links">
       <a href="../../index.html">← Dashboard</a>
@@ -1332,6 +1377,12 @@ const diffTmpl = `{{define "page"}}<!doctype html>
       <a href="{{.Diff.Slug}}.json">Raw JSON</a>
     </nav>
   </header>
+
+  {{if $r.Retrospective}}
+  <div class="retro-banner">
+    <strong>Retrospective analysis:</strong> This release was published by the vendor{{if not $r.PublishedAt.IsZero}} on <code>{{fmtTime $r.PublishedAt}}</code>{{end}} and backfilled from the official vendor archive by Tagmark Watch on <code>{{fmtTime $r.GeneratedAt}}</code> for historical verification. Static indicators establish structural artifact changes only and do not establish runtime behavior.
+  </div>
+  {{end}}
 
   <section class="verdict {{verdictClass .Verdict.Tone}}">
     <div class="verdict-head">
@@ -1345,7 +1396,7 @@ const diffTmpl = `{{define "page"}}<!doctype html>
     </ul>
     {{end}}
   </section>
-  <p class="meta-line">Generated {{fmtTime $r.GeneratedAt}}{{if $r.ScanStatus}} · Scan status: <strong>{{$r.ScanStatus}}</strong>{{end}} · Critical: <strong>{{$r.Summary.Critical}}</strong> · High: <strong>{{$r.Summary.High}}</strong> · Medium: <strong>{{$r.Summary.Medium}}</strong> · Info: <strong>{{$r.Summary.Info}}</strong></p>
+  <p class="meta-line">{{if not $r.PublishedAt.IsZero}}Released <strong>{{fmtTime $r.PublishedAt}}</strong> · {{end}}Scanned/Analyzed <strong>{{fmtTime $r.GeneratedAt}}</strong>{{if $r.Retrospective}} · <strong>Retrospective backfill</strong>{{end}}{{if $r.ScanStatus}} · Scan status: <strong>{{$r.ScanStatus}}</strong>{{end}} · Critical: <strong>{{$r.Summary.Critical}}</strong> · High: <strong>{{$r.Summary.High}}</strong> · Medium: <strong>{{$r.Summary.Medium}}</strong> · Info: <strong>{{$r.Summary.Info}}</strong></p>
 
   <h2>Findings ({{len $r.Findings}})</h2>
   {{if $r.Findings}}

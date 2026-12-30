@@ -2,7 +2,9 @@
   "target": "Claude Desktop",
   "from_version": "19.9903.1",
   "to_version": "19.28495.1",
-  "generated_at": "2026-12-15T18:46:18Z",
+  "published_at": "2026-12-15T17:16:29Z",
+  "generated_at": "2026-12-30T04:27:55.271293Z",
+  "retrospective": true,
   "risk_level": "critical",
   "scan_status": "COMPLETE",
   "summary": {
@@ -22,7 +24,7 @@
       "path": "Contents/Resources/app.asar::resources/umber-finch.bin",
       "evidence": {
         "location": "Contents/Resources/app.asar::resources/umber-finch.bin",
-        "evidence_type": "Shannon entropy & magic-byte analysis",
+        "evidence_type": "Shannon entropy \u0026 magic-byte analysis",
         "runtime_status": "Unverified (static analysis)"
       }
     },
@@ -413,7 +415,7 @@
       "new_sha256": "76136e95aa4c0068f55ffc0e9018bccb8ff2da50dde5b51403e4aa11b3efcc4e"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/c1e35bcba-CSgzyddn.wasm -> c1e35bcba-DzUKAd0J.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c1e35bcba-CSgzyddn.wasm -\u003e c1e35bcba-DzUKAd0J.wasm",
       "kind": "wasm",
       "old_size": 30153,
       "new_size": 30484,
@@ -423,7 +425,7 @@
       "new_sha256": "c7809ca617562fa1a5ca4cd78fdddd5ac51b78d1b0d4369c102102fef4dbefb8"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/c1f2174ca-DuG_9XH_.wasm -> c1f2174ca-nbhlEFgG.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c1f2174ca-DuG_9XH_.wasm -\u003e c1f2174ca-nbhlEFgG.wasm",
       "kind": "wasm",
       "old_size": 15415,
       "new_size": 15424,
@@ -433,7 +435,7 @@
       "new_sha256": "ef01eaec819b9967af2735b4c422e618fe88940f606f4f797587e6bc762f9e73"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/c23eeeb43-xVh0vNlb.wasm -> c23eeeb43-B7cj28Bo.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c23eeeb43-xVh0vNlb.wasm -\u003e c23eeeb43-B7cj28Bo.wasm",
       "kind": "wasm",
       "old_size": 10907,
       "new_size": 10987,
@@ -443,7 +445,7 @@
       "new_sha256": "d022c34db84dd8ce4fe9df265b7f95f07e8dfb410be7396bf02d0316bee22132"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/c2c5f2cba-CvzAXJr9.wasm -> c2c5f2cba-CSmT7RwI.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c2c5f2cba-CvzAXJr9.wasm -\u003e c2c5f2cba-CSmT7RwI.wasm",
       "kind": "wasm",
       "old_size": 10263,
       "new_size": 10781,
@@ -453,7 +455,7 @@
       "new_sha256": "ab384e786ddebd3bc76a5bf986955854a013cc4bd76af5d277cbf26dca80e6f9"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/c2d2dee7a-sISfUvau.wasm -> c2d2dee7a-J0N97DZC.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c2d2dee7a-sISfUvau.wasm -\u003e c2d2dee7a-J0N97DZC.wasm",
       "kind": "wasm",
       "old_size": 277,
       "new_size": 595,
@@ -463,7 +465,7 @@
       "new_sha256": "64fd101e563cc8ed9a677bf536adf9c451d3fc418dddf75d02d79a14b264d450"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/c47224073-BJPbpdCq.wasm -> c47224073-CLUN6hMJ.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c47224073-BJPbpdCq.wasm -\u003e c47224073-CLUN6hMJ.wasm",
       "kind": "wasm",
       "old_size": 11320,
       "new_size": 11425,
@@ -473,7 +475,7 @@
       "new_sha256": "346b9e9b6d85d6d84be353585a841edd19c922bac38933d583ece0ceea6a8d06"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/c4a8a08f0-D7x65yN2.wasm -> c4a8a08f0-BnoM5RAU.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c4a8a08f0-D7x65yN2.wasm -\u003e c4a8a08f0-BnoM5RAU.wasm",
       "kind": "wasm",
       "old_size": 9427,
       "new_size": 9436,
@@ -483,7 +485,7 @@
       "new_sha256": "9f29fede4d03f71aaa59cb9e9e3ad516cea553ecc77fa2c1d66f3bd39f4fb45d"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/c4d90362d-_pVOqhk9.wasm -> c4d90362d-xI_cKx36.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c4d90362d-_pVOqhk9.wasm -\u003e c4d90362d-xI_cKx36.wasm",
       "kind": "wasm",
       "old_size": 354,
       "new_size": 367,
@@ -493,7 +495,7 @@
       "new_sha256": "9aa622f7b479537ec214ec0af2c94f4dca2ec698712008346b844c2ba927f3b2"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/c4fba3bc0-CBLDUwIO.wasm -> c4fba3bc0-DlF61RWt.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c4fba3bc0-CBLDUwIO.wasm -\u003e c4fba3bc0-DlF61RWt.wasm",
       "kind": "wasm",
       "old_size": 3134,
       "new_size": 3170,
@@ -503,7 +505,7 @@
       "new_sha256": "5f5ff7edd642fedf5b97e60bc2a88533243d321b379ed57ca36571b0055d6f5c"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/c58e53d13-DqQw09ag.wasm -> c58e53d13-xgLs8dmo.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c58e53d13-DqQw09ag.wasm -\u003e c58e53d13-xgLs8dmo.wasm",
       "kind": "wasm",
       "old_size": 7296,
       "new_size": 7319,
@@ -513,7 +515,7 @@
       "new_sha256": "6bcd1f8e4446736228c7a22c717c1f8e330ec67e3a45a6f4be96550f0154b6e1"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/c590fc197-B3kctBzy.wasm -> c590fc197-DEMTb7Nj.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c590fc197-B3kctBzy.wasm -\u003e c590fc197-DEMTb7Nj.wasm",
       "kind": "wasm",
       "old_size": 2601,
       "new_size": 3163,
@@ -523,7 +525,7 @@
       "new_sha256": "a92158faa7d1c8e454689b5df579f648da394314c6b76ddc2bc8c42db1bbe1f6"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/c6eedc03a-po-DB0_G.wasm -> c6eedc03a-jkvoruiL.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c6eedc03a-po-DB0_G.wasm -\u003e c6eedc03a-jkvoruiL.wasm",
       "kind": "wasm",
       "old_size": 17406,
       "new_size": 17448,
@@ -533,7 +535,7 @@
       "new_sha256": "7e6f98447ad668ea1e2b6b83d5597f9fc813777b6309a98e2f45a45f2616fc47"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/c70cc9c17-B1gpApJ1.wasm -> c70cc9c17-B1hkPB1s.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c70cc9c17-B1gpApJ1.wasm -\u003e c70cc9c17-B1hkPB1s.wasm",
       "kind": "wasm",
       "old_size": 9199,
       "new_size": 9304,
@@ -543,7 +545,7 @@
       "new_sha256": "3ab364c30f39ac8e353b0c69b7e8877b83b6be25fd001da57c8827e221506081"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/c818056db-CehG6DWb.wasm -> c818056db-X04Py24b.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c818056db-CehG6DWb.wasm -\u003e c818056db-X04Py24b.wasm",
       "kind": "wasm",
       "old_size": 10330,
       "new_size": 10344,
@@ -553,7 +555,7 @@
       "new_sha256": "eb68df19e719f2591f031ba4686db18593b6ee6db793eec0cc4136109f713b1b"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/c93f725a0-PZ23ocvV.wasm -> c93f725a0-EmCu42Hy.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c93f725a0-PZ23ocvV.wasm -\u003e c93f725a0-EmCu42Hy.wasm",
       "kind": "wasm",
       "old_size": 7895,
       "new_size": 8255,
@@ -563,7 +565,7 @@
       "new_sha256": "a8817daf55312c8a3c34b85ec43c1e9e0e7f47644c1d9691542275c8e72df0f6"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/c94f59083-DZIqtY17.wasm -> c94f59083-DzeYyDep.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c94f59083-DZIqtY17.wasm -\u003e c94f59083-DzeYyDep.wasm",
       "kind": "wasm",
       "old_size": 10886,
       "new_size": 10991,
@@ -573,7 +575,7 @@
       "new_sha256": "87a7e17dace9028558ec0640ef52eca5dea45371c4394b4949a9e0905f817de5"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/c951c1f75-m9nuhSF6.wasm -> c951c1f75-CNptwgH0.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/c951c1f75-m9nuhSF6.wasm -\u003e c951c1f75-CNptwgH0.wasm",
       "kind": "wasm",
       "old_size": 11470,
       "new_size": 11575,
@@ -583,7 +585,7 @@
       "new_sha256": "ac888aec3716897943f0035c6f647d76187d6549d2f0e3d9616ce34d5aab3be8"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/ca20d785d-D5KFuqO1.wasm -> ca20d785d-BzvjYwHv.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/ca20d785d-D5KFuqO1.wasm -\u003e ca20d785d-BzvjYwHv.wasm",
       "kind": "wasm",
       "old_size": 10548,
       "new_size": 10900,
@@ -593,7 +595,7 @@
       "new_sha256": "f6f5d0a3ab54bb52f9a2e206809f3d7658667a6024ee1dec7e44da5081294322"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/cc7a628cb-DkpHBwW9.wasm -> cc7a628cb-fXXEI9kU.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cc7a628cb-DkpHBwW9.wasm -\u003e cc7a628cb-fXXEI9kU.wasm",
       "kind": "wasm",
       "old_size": 4531,
       "new_size": 4649,
@@ -603,7 +605,7 @@
       "new_sha256": "c34db5c3bcd751ed72cc52bd5a6285161a9402ac110816fe067b83bb73c34a2b"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/cd711b551-CzJDQixC.wasm -> cd711b551-CoZz_Q0n.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cd711b551-CzJDQixC.wasm -\u003e cd711b551-CoZz_Q0n.wasm",
       "kind": "wasm",
       "old_size": 10774,
       "new_size": 10959,
@@ -613,7 +615,7 @@
       "new_sha256": "dfc08078ba9ab5f869dde6e66b19b2ac83aa62a5d881255cdb1669c9349c2c56"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/cdc1d71bb-C-Cdmx2p.wasm -> cdc1d71bb-W4xj1rtC.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cdc1d71bb-C-Cdmx2p.wasm -\u003e cdc1d71bb-W4xj1rtC.wasm",
       "kind": "wasm",
       "old_size": 2160,
       "new_size": 2232,
@@ -623,7 +625,7 @@
       "new_sha256": "cdd7085f4e64fd3b11ca52448ac8104cfb9a49063aabe28e2ad88fcf02889250"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/cde9b9ed7-B4HoPOrI.wasm -> cde9b9ed7-y15FUE4h.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cde9b9ed7-B4HoPOrI.wasm -\u003e cde9b9ed7-y15FUE4h.wasm",
       "kind": "wasm",
       "old_size": 21558,
       "new_size": 21619,
@@ -633,7 +635,7 @@
       "new_sha256": "e3168931491c0d68e22275ef18f9ce1966e97ac8eccf9046f77b9f72785c6142"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/ce1bfd762-7KnIv1j8.wasm -> ce1bfd762-CeYVE942.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/ce1bfd762-7KnIv1j8.wasm -\u003e ce1bfd762-CeYVE942.wasm",
       "kind": "wasm",
       "old_size": 9236,
       "new_size": 9272,
@@ -643,7 +645,7 @@
       "new_sha256": "703ac29fcb1696d3c41291e71c4f7dd459ac60aed65b469f2a5de41d6d9a9bad"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/ce37e8d91-D1U8tFF9.wasm -> ce37e8d91-BJPFJcf3.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/ce37e8d91-D1U8tFF9.wasm -\u003e ce37e8d91-BJPFJcf3.wasm",
       "kind": "wasm",
       "old_size": 10089,
       "new_size": 10235,
@@ -653,7 +655,7 @@
       "new_sha256": "9d8333cb9c48e6c0fdf72b9587cab6218a92784b8221a3ffdf60260618dd1b8a"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/cec18ad9a-S9M6-uvv.wasm -> cec18ad9a-CtGKxpAv.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cec18ad9a-S9M6-uvv.wasm -\u003e cec18ad9a-CtGKxpAv.wasm",
       "kind": "wasm",
       "old_size": 1269,
       "new_size": 1327,
@@ -663,7 +665,7 @@
       "new_sha256": "136c9b32e0d18d83be85d161798ec445226288eb34d666ea86893673c51734e3"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/cf83a0aa1-Dzn9p4lK.wasm -> cf83a0aa1-g1_vuwJv.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cf83a0aa1-Dzn9p4lK.wasm -\u003e cf83a0aa1-g1_vuwJv.wasm",
       "kind": "wasm",
       "old_size": 7185,
       "new_size": 7221,
@@ -673,7 +675,7 @@
       "new_sha256": "1ce7bbab49ba45adfe3ff79d84750c66c963f62af07906a2c351d3c33b2ce497"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/cf8dbbbdb-V5bSn17Q.wasm -> cf8dbbbdb-BoNL_kOV.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cf8dbbbdb-V5bSn17Q.wasm -\u003e cf8dbbbdb-BoNL_kOV.wasm",
       "kind": "wasm",
       "old_size": 6318,
       "new_size": 6327,
@@ -683,7 +685,7 @@
       "new_sha256": "c344c120ac869b6d0bfbf9da76ead9f54acad2855e1fccee35d912ea6a5415cb"
     },
     {
-      "path": "Contents/Resources/ion-dist.asar::assets/v1/cfc35fdc7-wuKpw1mT.wasm -> cfc35fdc7-BvGfGbvh.wasm",
+      "path": "Contents/Resources/ion-dist.asar::assets/v1/cfc35fdc7-wuKpw1mT.wasm -\u003e cfc35fdc7-BvGfGbvh.wasm",
       "kind": "wasm",
       "old_size": 15483,
       "new_size": 15591,

@@ -58,6 +58,7 @@ type Snapshot struct {
 	Provenance      *ArtifactProvenance `json:"provenance,omitempty"`
 	Signing         *SigningInfo        `json:"signing,omitempty"`
 	ScannedAt       time.Time           `json:"scanned_at"`
+	Retrospective   bool                `json:"retrospective,omitempty"` // true when backfilled after release date
 	DurationMS      int64               `json:"duration_ms"`
 
 	Entitlements map[string]string `json:"entitlements,omitempty"` // key -> value summary
@@ -127,7 +128,9 @@ type DiffReport struct {
 	Target              string    `json:"target"`
 	FromVersion         string    `json:"from_version"`
 	ToVersion           string    `json:"to_version"`
-	GeneratedAt         time.Time `json:"generated_at"`
+	PublishedAt         time.Time `json:"published_at,omitempty"`  // when vendor released ToVersion
+	GeneratedAt         time.Time `json:"generated_at"`            // when Tagmark Watch actually analyzed this diff
+	Retrospective       bool      `json:"retrospective,omitempty"` // true when ToVersion was backfilled after release
 	RiskLevel           Severity  `json:"risk_level"`
 	ScanStatus          string    `json:"scan_status,omitempty"` // COMPLETE, PARTIAL, FAILED
 	ScanWarnings        []string  `json:"scan_warnings,omitempty"`

@@ -2,7 +2,9 @@
   "target": "Claude Desktop",
   "from_version": "19.56994.1",
   "to_version": "20.3155.1",
-  "generated_at": "2026-12-24T19:46:12Z",
+  "published_at": "2026-12-24T18:13:21Z",
+  "generated_at": "2026-12-30T04:27:55.273313Z",
+  "retrospective": true,
   "risk_level": "high",
   "scan_status": "COMPLETE",
   "summary": {
@@ -18,11 +20,11 @@
       "confidence": "high",
       "category": "opaque_payload",
       "title": "Modified high-entropy/encrypted binary: Contents/Resources/app.asar::resources/umber-finch.bin",
-      "detail": "size 248.8 KB -> 249.6 KB, entropy 7.999 -> 7.999",
+      "detail": "size 248.8 KB -\u003e 249.6 KB, entropy 7.999 -\u003e 7.999",
       "path": "Contents/Resources/app.asar::resources/umber-finch.bin",
       "evidence": {
         "location": "Contents/Resources/app.asar::resources/umber-finch.bin",
-        "evidence_type": "SHA-256 & Shannon entropy comparison",
+        "evidence_type": "SHA-256 \u0026 Shannon entropy comparison",
         "runtime_status": "Unverified (static analysis)"
       }
     },

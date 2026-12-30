@@ -118,8 +118,18 @@ func RenderDiffMarkdown(r *model.DiffReport) string {
 	if r.ScanStatus != "" && r.ScanStatus != model.ScanStatusComplete {
 		statusSuffix = fmt.Sprintf(" | **Scan Status:** `%s`", r.ScanStatus)
 	}
-	fmt.Fprintf(&b, "**Overall Risk:** `%s`%s | Critical: **%d** · High: **%d** · Medium: **%d** · Low: **%d**\n\n",
+	fmt.Fprintf(&b, "**Overall Risk:** `%s`%s | Critical: **%d** · High: **%d** · Medium: **%d** · Low: **%d**\n",
 		strings.ToUpper(string(r.RiskLevel)), statusSuffix, r.Summary.Critical, r.Summary.High, r.Summary.Medium, r.Summary.Low)
+	if !r.PublishedAt.IsZero() {
+		fmt.Fprintf(&b, "**Released:** %s | **Analyzed:** %s", r.PublishedAt.UTC().Format("2006-01-02 15:04 UTC"), r.GeneratedAt.UTC().Format("2006-01-02 15:04 UTC"))
+		if r.Retrospective {
+			b.WriteString(" | **Mode:** `RETROSPECTIVE BACKFILL`")
+		}
+		b.WriteString("\n")
+	} else if r.Retrospective {
+		fmt.Fprintf(&b, "**Analyzed:** %s | **Mode:** `RETROSPECTIVE BACKFILL`\n", r.GeneratedAt.UTC().Format("2006-01-02 15:04 UTC"))
+	}
+	b.WriteString("\n")
 
 	if len(r.ScanWarnings) > 0 {
 		b.WriteString("> **Incomplete Scan Warning:** One or more artifacts could not be fully inspected. Do not treat this diff as a complete clean verdict.\n")
