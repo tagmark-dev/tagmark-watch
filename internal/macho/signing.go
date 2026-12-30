@@ -53,6 +53,13 @@ func InspectSigning(targetPath string, entitlements map[string]string) *model.Si
 		return nil
 	}
 
+	// Inside restricted sandboxes macOS SecurityServer is unreachable and `codesign -dvv`
+	// reports Authority=(unavailable); avoid emitting false signature-tampering alerts.
+	if info.Authority == "(unavailable)" {
+		info.VerifyDetail = "unverified (SecurityServer unavailable)"
+		return info
+	}
+
 	// Strict verification of main signature (shallow for speed on large Electron bundles;
 	// verifies main executable & Info.plist code directory seal)
 	verifyCmd := exec.Command("codesign", "--verify", "--strict", targetPath)

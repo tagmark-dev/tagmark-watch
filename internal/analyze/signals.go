@@ -75,9 +75,9 @@ var reconPatterns = []reconPattern{
 	{Category: "security_posture", Signal: "Windows Defender check", Needle: []byte("Windows Defender")},
 	{Category: "security_posture", Signal: "Little Snitch check", Needle: []byte("Little Snitch")},
 
-	// Dynamic encrypted / Wasm payload loading
+	// Dynamic encrypted / Wasm payload loading (generic indicators only)
 	{Category: "dynamic_loader", Signal: "device_check_token", Needle: []byte("device_check_token")},
-	{Category: "dynamic_loader", Signal: "umber-finch", Needle: []byte("umber-finch")},
+	{Category: "dynamic_loader", Signal: "WebAssembly.compile", Needle: []byte("WebAssembly.compile")},
 	{Category: "dynamic_loader", Signal: "WebAssembly.instantiate", Needle: []byte("WebAssembly.instantiate")},
 }
 

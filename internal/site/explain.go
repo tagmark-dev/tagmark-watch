@@ -254,8 +254,8 @@ func reconDescription(signal, category string) (string, string) {
 		return "Local Proxy Port Probe (:7890)", "Specifically references port 7890 (default local proxy port for Clash/tunneling tools)—a classic anti-fraud/proxy-detection fingerprint."
 	case "Windows Defender check":
 		return "Antivirus / Defender Check", "References Windows Defender status—often associated with endpoint security posture or anti-fraud scanning."
-	case "WebAssembly.instantiate":
-		return "Dynamic WebAssembly Loader", "Loads WebAssembly modules at runtime. Very common for document/PDF/syntax workers, though also how encrypted modules like Umber Finch execute once decrypted."
+	case "WebAssembly.instantiate", "WebAssembly.compile":
+		return "Dynamic WebAssembly Loader", "Compiles or loads WebAssembly modules at runtime. Common for document/PDF/syntax workers, though also how encrypted modules execute once decrypted."
 	case "device_check_token", "umber-finch":
 		return "Remote Device-Attestation Loader", "Matches the challenge-response grant pattern used to remotely unlock and run hidden device-fingerprinting modules."
 	default:

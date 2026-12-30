@@ -400,6 +400,20 @@ func Compare(from, to *model.Snapshot) *model.DiffReport {
 						RuntimeStatus: "Unverified (static analysis)",
 					},
 				})
+			} else if nf.HighEntropy && nf.Kind == "opaque_bin" && !isLikelyResourcePack(nf.Path) {
+				rep.Findings = append(rep.Findings, model.Finding{
+					Severity:   model.SeverityHigh,
+					Confidence: model.ConfidenceHigh,
+					Category:   "opaque_payload",
+					Title:      fmt.Sprintf("Modified high-entropy/encrypted binary: %s", nf.Path),
+					Detail:     fmt.Sprintf("size %s -> %s, entropy %.3f -> %.3f", humanBytes(of.Size), humanBytes(nf.Size), of.Entropy, nf.Entropy),
+					Path:       nf.Path,
+					Evidence: &model.FindingEvidence{
+						Location:      nf.Path,
+						EvidenceType:  "SHA-256 & Shannon entropy comparison",
+						RuntimeStatus: "Unverified (static analysis)",
+					},
+				})
 			}
 		}
 	}
@@ -524,7 +538,10 @@ func Compare(from, to *model.Snapshot) *model.DiffReport {
 
 			sev := model.SeverityHigh
 			conf := model.ConfidenceMedium
-			if r.Category == "input_monitoring" || r.Category == "dynamic_loader" {
+			switch {
+			case r.Signal == "WebAssembly.compile" || r.Signal == "WebAssembly.instantiate":
+				sev = model.SeverityMedium
+			case r.Category == "input_monitoring" || r.Category == "dynamic_loader":
 				sev = model.SeverityCritical
 			}
 			rep.Findings = append(rep.Findings, model.Finding{

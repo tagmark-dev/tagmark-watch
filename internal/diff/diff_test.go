@@ -254,6 +254,34 @@ func TestCorrelatedMultiSignalAlertAndSubsequentRemoval(t *testing.T) {
 	}
 }
 
+func TestModifiedHighEntropyOpaqueBinaryFlaggedHigh(t *testing.T) {
+	v1 := &model.Snapshot{
+		Target: "GenericAI", Version: "1.0.0", Kind: "macos_app", ScanStatus: model.ScanStatusComplete,
+		Files: []model.FileEntry{
+			{Path: "Contents/Resources/app.asar::resources/payload.bin", Kind: "opaque_bin", Size: 52777, SHA256: "aaa", Entropy: 7.996, HighEntropy: true},
+		},
+	}
+	v2 := &model.Snapshot{
+		Target: "GenericAI", Version: "1.1.0", Kind: "macos_app", ScanStatus: model.ScanStatusComplete,
+		Files: []model.FileEntry{
+			{Path: "Contents/Resources/app.asar::resources/payload.bin", Kind: "opaque_bin", Size: 191337, SHA256: "bbb", Entropy: 7.999, HighEntropy: true},
+		},
+	}
+	rep := diff.Compare(v1, v2)
+	if rep.RiskLevel != model.SeverityHigh {
+		t.Fatalf("expected HIGH risk when high-entropy opaque binary changes, got %s", rep.RiskLevel)
+	}
+	found := false
+	for _, f := range rep.Findings {
+		if f.Category == "opaque_payload" && strings.Contains(f.Title, "Modified high-entropy/encrypted binary") {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("expected modified high-entropy binary finding, got %+v", rep.Findings)
+	}
+}
+
 func writeFile(t *testing.T, p string, data []byte) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Dir(p), 0755); err != nil {
