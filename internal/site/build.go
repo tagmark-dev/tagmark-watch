@@ -662,8 +662,11 @@ const sharedCSS = `{{define "styles"}}
     font-family: var(--sans);
     font-size: 15px;
     line-height: 1.55;
+    overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
   }
+  :where(a, code) { overflow-wrap: anywhere; }
+  h1, h2 { text-wrap: balance; }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
   .wrap { max-width: 1020px; margin: 0 auto; padding: 28px 20px 64px; }
@@ -964,9 +967,61 @@ const sharedCSS = `{{define "styles"}}
     font-family: var(--mono); font-size: 0.78rem; color: var(--text);
   }
   .matrix-legend-note { font-size: 0.82rem; color: var(--muted); margin: 0; line-height: 1.45; }
+  .matrix-shell { container: matrix / inline-size; }
   .matrix-wrap {
     overflow: auto; max-inline-size: 100%; max-block-size: min(920px, 85vh);
     border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+  }
+  .table-shell { container: table / inline-size; }
+  @container matrix (width < 640px) {
+    .matrix-wrap {
+      max-block-size: none; overflow: visible; border: none; border-radius: 0;
+      background: transparent;
+    }
+    .matrix-wrap table, .matrix-wrap tbody { display: block; width: 100%; background: transparent; }
+    .matrix-wrap thead { display: none; }
+    .matrix-wrap tbody tr {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+    }
+    .matrix-wrap tbody tr:first-child { border-top: 1px solid var(--border); }
+    .matrix-wrap tbody tr:hover th[scope="row"],
+    .matrix-wrap tbody tr:hover td { background: transparent; }
+    .matrix-wrap tbody th[scope="row"] {
+      grid-column: 1 / -1; position: static; min-width: 0; background: transparent;
+      border: none; padding: 0 0 8px; font-size: 0.92rem;
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    }
+    .matrix-wrap tbody td {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 5px 0; border: none; border-bottom: 1px solid #1d2026;
+      text-align: right; min-height: 36px;
+    }
+    .matrix-wrap tbody td.group-sep { border-left: none; }
+    .matrix-wrap tbody td::before {
+      content: attr(data-label); text-align: left; font-size: 0.78rem;
+      color: var(--muted); line-height: 1.25;
+    }
+    .matrix-wrap tbody td.cell-no { color: #525966; }
+  }
+  @container table (width < 580px) {
+    .clients-wrap { overflow: visible; }
+    table.data-table, table.data-table tbody { display: block; width: 100%; }
+    table.data-table thead { display: none; }
+    table.data-table tbody tr {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px;
+      padding: 11px 0; border-bottom: 1px solid #22252b;
+    }
+    table.data-table tbody tr:last-child { border-bottom: none; }
+    table.data-table tbody td {
+      display: inline-flex; align-items: baseline; gap: 6px;
+      padding: 0 !important; border: none; text-align: left !important; font-size: 0.82rem;
+    }
+    table.data-table tbody td.cell-path { flex: 1 0 100%; order: -1; margin-bottom: 2px; font-size: 0.84rem; }
+    table.data-table tbody td.cell-span { flex: 1 0 100%; }
+    table.data-table tbody td[data-label]::before {
+      content: attr(data-label); color: var(--muted); font-family: var(--sans); font-size: 0.74rem;
+    }
   }
   .matrix-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .matrix-wrap table { border: none; border-radius: 0; border-collapse: separate; border-spacing: 0; overflow: visible; }
@@ -1110,12 +1165,26 @@ const sharedCSS = `{{define "styles"}}
     font-family: var(--mono); font-size: 0.74rem; padding: 4px 9px; border-radius: 6px; cursor: pointer;
   }
   .btn-copy:hover { border-color: var(--accent); color: var(--accent); }
+  @media (pointer: coarse) {
+    .dot-btn { width: 44px; height: 44px; margin: -4px -8px -4px 0; font-size: 1.15rem; }
+    .filter-tab { min-block-size: 44px; display: inline-flex; align-items: center; }
+    .cap-dialog-close { min-block-size: 40px; min-inline-size: 44px; }
+    details.disclosure summary { min-block-size: 40px; }
+  }
   @media (max-width: 680px) {
     .sev-card { grid-template-columns: 1fr; gap: 8px; }
     .cap-grid { grid-template-columns: 1fr; }
     .col-hide-sm { display: none; }
-    .kv-table th { width: 135px; }
     .flat-row { flex-direction: column; gap: 6px; }
+  }
+  @media (max-width: 640px) {
+    table.kv-table, .kv-table tbody, .kv-table tr, .kv-table th, .kv-table td {
+      display: block; width: 100% !important;
+    }
+    .kv-table tr { padding: 9px 0; border-bottom: 1px solid #22252b; }
+    .kv-table tr:last-child { border-bottom: none; }
+    .kv-table th { padding: 0 0 3px !important; border: none; font-size: 0.78rem; color: var(--muted); }
+    .kv-table td { padding: 0 !important; border: none; }
   }
   footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.82rem; font-family: var(--mono); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 </style>
@@ -1485,13 +1554,15 @@ const targetTmpl = `{{define "page"}}<!doctype html>
   {{if .OpaqueFiles}}
   <h2 id="opaque-files">Flagged high-entropy files ({{len .OpaqueFiles}})</h2>
   <p class="section-note">Files with Shannon entropy &ge; 7.5 that do not match standard ZIP, GZIP, media, font, or 3D archive headers. High entropy can indicate encryption, custom compression, or packed assets.</p>
-  <div class="clients-wrap">
-    <table class="clients-table">
-      <thead><tr><th>File path</th><th>Kind</th><th style="text-align:right">Size</th><th style="text-align:right">Entropy</th></tr></thead>
-      <tbody>
-        {{range .OpaqueFiles}}<tr><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td class="num">{{humanBytes .Size}}</td><td class="num"><strong>{{printf "%.3f" .Entropy}}</strong> / 8.0</td></tr>{{end}}
-      </tbody>
-    </table>
+  <div class="table-shell">
+    <div class="clients-wrap" tabindex="0" role="region" aria-labelledby="opaque-files">
+      <table class="clients-table data-table">
+        <thead><tr><th>File path</th><th>Kind</th><th style="text-align:right">Size</th><th style="text-align:right">Entropy</th></tr></thead>
+        <tbody>
+          {{range .OpaqueFiles}}<tr><td class="cell-path"><code>{{.Path}}</code></td><td data-label="Kind"><code>{{.Kind}}</code></td><td class="num" data-label="Size">{{humanBytes .Size}}</td><td class="num" data-label="Entropy"><strong>{{printf "%.3f" .Entropy}}</strong> / 8.0</td></tr>{{end}}
+        </tbody>
+      </table>
+    </div>
   </div>
   {{end}}
 
@@ -1561,18 +1632,20 @@ const targetTmpl = `{{define "page"}}<!doctype html>
   {{if .History.CapTimeline}}
   <details class="disclosure">
     <summary>Capability timeline across {{.History.SnapshotCount}} tracked releases (since v{{.History.FirstVersion}})</summary>
-    <table class="clients-table" style="margin-top:6px">
-      <thead><tr><th>Capability</th><th>First observed</th><th>Status</th></tr></thead>
-      <tbody>
-        {{range .History.CapTimeline}}
-        <tr>
-          <td><strong>{{.Name}}</strong></td>
-          <td class="ver-mono">v{{.FirstObserved}}</td>
-          <td>{{if .Active}}<span class="risk-text r-ok">Active</span>{{else}}<span class="risk-text r-muted">Removed in v{{.RemovedIn}}</span>{{end}}</td>
-        </tr>
-        {{end}}
-      </tbody>
-    </table>
+    <div class="clients-wrap" tabindex="0" role="region" aria-label="Capability timeline" style="margin-top:6px">
+      <table class="clients-table">
+        <thead><tr><th>Capability</th><th>First observed</th><th>Status</th></tr></thead>
+        <tbody>
+          {{range .History.CapTimeline}}
+          <tr>
+            <td><strong>{{.Name}}</strong></td>
+            <td class="ver-mono">v{{.FirstObserved}}</td>
+            <td>{{if .Active}}<span class="risk-text r-ok">Active</span>{{else}}<span class="risk-text r-muted">Removed in v{{.RemovedIn}}</span>{{end}}</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
   </details>
   {{end}}
   {{end}}
@@ -1840,28 +1913,34 @@ const diffTmpl = `{{define "page"}}<!doctype html>
   {{end}}
 
   {{if or $r.AddedFiles $r.RemovedFiles $r.ModifiedFiles}}
-  <h2>Binary &amp; artifact changes</h2>
-  <div class="clients-wrap">
-    <table class="clients-table">
-      <thead><tr><th>Change</th><th>Path</th><th>Kind</th><th style="text-align:right">Size / delta</th><th style="text-align:right">Entropy</th></tr></thead>
-      <tbody>
-        {{range capAddedFiles $r.AddedFiles 25}}<tr><td><span class="risk-text r-critical">+ add</span></td><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td class="num">{{humanBytes .Size}}</td><td class="num">{{printf "%.3f" .Entropy}}</td></tr>{{end}}
-        {{$moreAdd := overflowAddedFiles $r.AddedFiles 25}}{{if gt $moreAdd 0}}<tr><td><span class="risk-text r-muted">+ more</span></td><td colspan="4" class="client-sub">…and {{$moreAdd}} additional files (see <a href="{{.Diff.Slug}}.json">Raw JSON</a> for the complete list)</td></tr>{{end}}
-        {{range $r.RemovedFiles}}<tr><td><span class="risk-text r-ok">- rem</span></td><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td class="num">{{humanBytes .Size}}</td><td class="num">{{printf "%.3f" .Entropy}}</td></tr>{{end}}
-        {{range $r.ModifiedFiles}}{{if not (isSameSizeModified .)}}<tr><td><span class="risk-text r-medium">~ mod</span></td><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td class="num">{{deltaBytes .OldSize .NewSize}}</td><td class="num">{{printf "%.3f → %.3f" .OldEntropy .NewEntropy}}</td></tr>{{end}}{{end}}
-      </tbody>
-    </table>
+  <h2 id="artifact-changes">Binary &amp; artifact changes</h2>
+  <div class="table-shell">
+    <div class="clients-wrap" tabindex="0" role="region" aria-labelledby="artifact-changes">
+      <table class="clients-table data-table">
+        <thead><tr><th>Change</th><th>Path</th><th>Kind</th><th style="text-align:right">Size / delta</th><th style="text-align:right">Entropy</th></tr></thead>
+        <tbody>
+          {{range capAddedFiles $r.AddedFiles 25}}<tr><td><span class="risk-text r-critical">+ add</span></td><td class="cell-path"><code>{{.Path}}</code></td><td data-label="Kind"><code>{{.Kind}}</code></td><td class="num" data-label="Size">{{humanBytes .Size}}</td><td class="num" data-label="Entropy">{{printf "%.3f" .Entropy}}</td></tr>{{end}}
+          {{$moreAdd := overflowAddedFiles $r.AddedFiles 25}}{{if gt $moreAdd 0}}<tr><td><span class="risk-text r-muted">+ more</span></td><td colspan="4" class="client-sub cell-span">…and {{$moreAdd}} additional files (see <a href="{{.Diff.Slug}}.json">Raw JSON</a> for the complete list)</td></tr>{{end}}
+          {{range $r.RemovedFiles}}<tr><td><span class="risk-text r-ok">- rem</span></td><td class="cell-path"><code>{{.Path}}</code></td><td data-label="Kind"><code>{{.Kind}}</code></td><td class="num" data-label="Size">{{humanBytes .Size}}</td><td class="num" data-label="Entropy">{{printf "%.3f" .Entropy}}</td></tr>{{end}}
+          {{range $r.ModifiedFiles}}{{if not (isSameSizeModified .)}}<tr><td><span class="risk-text r-medium">~ mod</span></td><td class="cell-path"><code>{{.Path}}</code></td><td data-label="Kind"><code>{{.Kind}}</code></td><td class="num" data-label="Delta">{{deltaBytes .OldSize .NewSize}}</td><td class="num" data-label="Entropy">{{printf "%.3f → %.3f" .OldEntropy .NewEntropy}}</td></tr>{{end}}{{end}}
+        </tbody>
+      </table>
+    </div>
   </div>
   {{$sameSize := sameSizeModifiedFiles $r.ModifiedFiles}}
   {{if gt (len $sameSize) 0}}
   <details class="disclosure">
     <summary>Same-size modified files ({{len $sameSize}} — SHA-256 changed, byte size unchanged; signature-only status unverified)</summary>
-    <table class="clients-table" style="margin-top:6px">
-      <thead><tr><th>Path</th><th>Kind</th><th style="text-align:right">Size</th><th>SHA-256 change</th><th style="text-align:right">Entropy</th></tr></thead>
-      <tbody>
-        {{range $sameSize}}<tr><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td class="num">{{humanBytes .NewSize}}</td><td><code>{{shortHash .OldSHA256}}</code> → <code>{{shortHash .NewSHA256}}</code></td><td class="num">{{printf "%.3f → %.3f" .OldEntropy .NewEntropy}}</td></tr>{{end}}
-      </tbody>
-    </table>
+    <div class="table-shell" style="margin-top:6px">
+      <div class="clients-wrap" tabindex="0" role="region" aria-label="Same-size modified files">
+        <table class="clients-table data-table">
+          <thead><tr><th>Path</th><th>Kind</th><th style="text-align:right">Size</th><th>SHA-256 change</th><th style="text-align:right">Entropy</th></tr></thead>
+          <tbody>
+            {{range $sameSize}}<tr><td class="cell-path"><code>{{.Path}}</code></td><td data-label="Kind"><code>{{.Kind}}</code></td><td class="num" data-label="Size">{{humanBytes .NewSize}}</td><td data-label="SHA-256"><code>{{shortHash .OldSHA256}}</code> → <code>{{shortHash .NewSHA256}}</code></td><td class="num" data-label="Entropy">{{printf "%.3f → %.3f" .OldEntropy .NewEntropy}}</td></tr>{{end}}
+          </tbody>
+        </table>
+      </div>
+    </div>
   </details>
   {{end}}
   {{end}}
@@ -2115,10 +2194,11 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
       <span><span style="color:var(--high)">●</span> Sensitive declaration detected</span>
       <span><span style="color:var(--accent)">●</span> Standard declaration detected</span>
       <span><span style="color:#64748b">—</span> No matching declaration detected</span>
-      <span style="color:var(--muted)">Click any <strong>●</strong> to inspect underlying keys &amp; vendor justification</span>
+      <span style="color:var(--muted)">Tap or click any <strong>●</strong> to inspect underlying keys &amp; vendor justification</span>
     </div>
     <p class="matrix-legend-note"><strong>Scope caveat:</strong> A dash (<code>—</code>) means no matching entitlement or <code>Info.plist</code> usage key was found in the inspected artifact—not a guarantee that an app cannot access a resource. Actual access depends on macOS permissions, application behavior, and execution context (CLIs run inside a terminal and can inherit permissions granted to that terminal).</p>
   </div>
+  <div class="matrix-shell">
   <div class="matrix-wrap" tabindex="0" role="region" aria-labelledby="matrix-heading">
     <table>
       <thead>
@@ -2151,7 +2231,7 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
           {{range $idx, $cell := .Cells}}
             {{$mc := index $clients $idx}}
             {{if $cell.Declared}}
-              <td class="{{if $cell.Sensitive}}cell-yes{{else}}cell-yes-std{{end}}{{if $mc.GroupStart}} group-sep{{end}}">
+              <td data-label="{{$mc.Name}}" class="{{if $cell.Sensitive}}cell-yes{{else}}cell-yes-std{{end}}{{if $mc.GroupStart}} group-sep{{end}}">
                 <button
                   type="button"
                   class="dot-btn {{if $cell.Sensitive}}sens{{else}}std{{end}}"
@@ -2168,7 +2248,7 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
                   data-first="{{$cell.FirstObserved}}">●</button>
               </td>
             {{else}}
-              <td class="cell-no{{if $mc.GroupStart}} group-sep{{end}}" title="No matching declaration detected">—</td>
+              <td data-label="{{$mc.Name}}" class="cell-no{{if $mc.GroupStart}} group-sep{{end}}" title="No matching declaration detected">—</td>
             {{end}}
           {{end}}
         </tr>
@@ -2176,7 +2256,7 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
         <tr>
           <th scope="row"><strong>Unrecognized high-entropy files</strong></th>
           {{range .Matrix.Clients}}
-          <td class="{{if .GroupStart}}group-sep{{end}}" style="text-align:center">
+          <td data-label="{{.Name}}" class="{{if .GroupStart}}group-sep{{end}}" style="text-align:center">
             {{if gt .OpaqueHighEnt 0}}
               <a href="{{.PageURL}}#opaque-files" class="badge badge-info" title="Unrecognized high-entropy files (may include compressed resource packs — click to inspect)">{{.OpaqueHighEnt}}</a>
             {{else}}
@@ -2187,6 +2267,7 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
         </tr>
       </tbody>
     </table>
+  </div>
   </div>
 
   <dialog id="cap-dialog" class="cap-dialog" closedby="any" aria-labelledby="cap-dialog-title">

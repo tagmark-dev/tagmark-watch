@@ -162,7 +162,7 @@ func TestBuildGeneratesValidHTMLRSSAndJSONFeed(t *testing.T) {
 		t.Fatalf("expected matrix.html: %v", err)
 	}
 	matStr := string(matBytes)
-	for _, want := range []string{"Compare clients", "No matching declaration detected", "Desktop Applications", `id="cap-dialog"`, "Claude Desktop"} {
+	for _, want := range []string{"Compare clients", "No matching declaration detected", "Desktop Applications", `id="cap-dialog"`, "Claude Desktop", `class="matrix-shell"`, `data-label="Claude Desktop"`} {
 		if !strings.Contains(matStr, want) {
 			t.Fatalf("matrix.html missing expected content %q", want)
 		}
