@@ -130,6 +130,8 @@ func Compare(from, to *model.Snapshot) *model.DiffReport {
 		}
 	}
 	pairedOld := make(map[string]bool)
+	// Track added .wasm files by directory so bulk grammar/asset bundles collapse into 1 clean finding
+	addedWasmByDir := make(map[string][]model.FileEntry)
 
 	for _, nf := range to.Files {
 		of, exists := oldFiles[nf.Path]
@@ -180,13 +182,8 @@ func Compare(from, to *model.Snapshot) *model.DiffReport {
 					Path:     nf.Path,
 				})
 			case nf.Kind == "wasm":
-				rep.Findings = append(rep.Findings, model.Finding{
-					Severity: model.SeverityCritical,
-					Category: "wasm_module",
-					Title:    fmt.Sprintf("New WebAssembly module added: %s", nf.Path),
-					Detail:   fmt.Sprintf("size=%s entropy=%.3f", humanBytes(nf.Size), nf.Entropy),
-					Path:     nf.Path,
-				})
+				dir := path.Dir(nf.Path)
+				addedWasmByDir[dir] = append(addedWasmByDir[dir], nf)
 			case nf.Kind == "macho" || nf.Kind == "elf" || nf.Kind == "pe" || nf.Kind == "node_addon" || nf.Kind == "dylib":
 				rep.Findings = append(rep.Findings, model.Finding{
 					Severity: model.SeverityHigh,
@@ -216,6 +213,38 @@ func Compare(from, to *model.Snapshot) *model.DiffReport {
 					Path:     nf.Path,
 				})
 			}
+		}
+	}
+
+	// Emit individual CRITICAL findings for 1-3 standalone new Wasm modules,
+	// or a single grouped HIGH finding when >3 Wasm chunks land in the same asset directory.
+	for dir, entries := range addedWasmByDir {
+		if len(entries) <= 3 {
+			for _, nf := range entries {
+				rep.Findings = append(rep.Findings, model.Finding{
+					Severity: model.SeverityCritical,
+					Category: "wasm_module",
+					Title:    fmt.Sprintf("New WebAssembly module added: %s", nf.Path),
+					Detail:   fmt.Sprintf("size=%s entropy=%.3f", humanBytes(nf.Size), nf.Entropy),
+					Path:     nf.Path,
+				})
+			}
+		} else {
+			var totalSz int64
+			samples := make([]string, 0, 3)
+			for i, nf := range entries {
+				totalSz += nf.Size
+				if i < 3 {
+					samples = append(samples, path.Base(nf.Path))
+				}
+			}
+			rep.Findings = append(rep.Findings, model.Finding{
+				Severity: model.SeverityHigh,
+				Category: "wasm_module",
+				Title:    fmt.Sprintf("%d new WebAssembly modules added in %s/", len(entries), dir),
+				Detail:   fmt.Sprintf("total=%s; e.g. %s", humanBytes(totalSz), strings.Join(samples, ", ")),
+				Path:     dir,
+			})
 		}
 	}
 	for _, of := range from.Files {

@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
   pages: write
   id-token: write
 
@@ -88,7 +89,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ARGS="--targets targets.json --data data --site site"
+          ARGS="--targets targets.json --data data --site site --alerts-json alerts-out.json"
           if [ -n "${{ github.event.inputs.target }}" ]; then
             ARGS="$ARGS --target ${{ github.event.inputs.target }}"
           fi
@@ -96,6 +97,19 @@ jobs:
             ARGS="$ARGS --force"
           fi
           ./tagmark-watch sync $ARGS
+
+      - name: Open alert issues for HIGH/CRITICAL diffs
+        if: hashFiles('alerts-out.json') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create alert --color d73a4a --description "Automated HIGH/CRITICAL release diff alert" --force || true
+          jq -c '.[]' alerts-out.json | while read -r item; do
+            TITLE="[$(echo "$item" | jq -r .risk_level)] $(echo "$item" | jq -r .target_name) $(echo "$item" | jq -r .from_version) -> $(echo "$item" | jq -r .to_version)"
+            URL=$(echo "$item" | jq -r .report_url)
+            BODY=$(printf "Full interactive report: %s\n\n%s" "$URL" "$(echo "$item" | jq -r .markdown)")
+            gh issue create --title "$TITLE" --label alert --body "$BODY"
+          done
 
       - name: Commit updated snapshots & diffs
         run: |

@@ -113,4 +113,24 @@ func TestBuildGeneratesValidHTMLRSSAndJSONFeed(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(outDir, "about.html")); err != nil {
 		t.Fatalf("expected about.html: %v", err)
 	}
+
+	// Verify elevated alerts-only feeds (alerts.xml & alerts.json)
+	alertRSS, err := os.ReadFile(filepath.Join(outDir, "alerts.xml"))
+	if err != nil {
+		t.Fatalf("expected alerts.xml: %v", err)
+	}
+	if err := xml.Unmarshal(alertRSS, &parsedXML); err != nil {
+		t.Fatalf("alerts.xml invalid XML: %v", err)
+	}
+	if !strings.Contains(string(alertRSS), "[CRITICAL] Claude Desktop") {
+		t.Fatalf("alerts.xml missing critical alert")
+	}
+	alertJSON, err := os.ReadFile(filepath.Join(outDir, "alerts.json"))
+	if err != nil {
+		t.Fatalf("expected alerts.json: %v", err)
+	}
+	var ajf map[string]any
+	if err := json.Unmarshal(alertJSON, &ajf); err != nil {
+		t.Fatalf("alerts.json invalid JSON: %v", err)
+	}
 }

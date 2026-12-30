@@ -2,7 +2,7 @@
   "target": "OpenCode Desktop",
   "from_version": "2.3.2",
   "to_version": "2.7.0",
-  "generated_at": "2026-12-29T22:14:18.25044Z",
+  "generated_at": "2026-12-30T03:03:42.722963Z",
   "risk_level": "critical",
   "summary": {
     "critical": 5,
@@ -2626,6 +2626,24 @@
   "removed_recon": [
     {
       "category": "hardware_fingerprint",
+      "signal": "manage-bde (BitLocker)",
+      "files": [
+        "Contents/Resources/app.asar::out/renderer/assets/bat-qdxAdBWQ.js"
+      ]
+    },
+    {
+      "category": "hardware_fingerprint",
+      "signal": "/etc/machine-id",
+      "files": [
+        "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esm/detectors/platform/node/machine-id/getMachineId-linux.js",
+        "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esm/semconv.js",
+        "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esnext/detectors/platform/node/machine-id/getMachineId-linux.js",
+        "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esnext/semconv.js",
+        "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/src/detectors/platform/node/machine-id/getMachineId-linux.js"
+      ]
+    },
+    {
+      "category": "hardware_fingerprint",
       "signal": "IOPlatformUUID",
       "files": [
         "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esm/detectors/platform/node/machine-id/getMachineId-darwin.js",
@@ -2642,24 +2660,6 @@
         "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esnext/detectors/platform/node/machine-id/getMachineId-darwin.js",
         "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/src/detectors/platform/node/machine-id/getMachineId-darwin.js",
         "Contents/Resources/opencode-cli"
-      ]
-    },
-    {
-      "category": "hardware_fingerprint",
-      "signal": "manage-bde (BitLocker)",
-      "files": [
-        "Contents/Resources/app.asar::out/renderer/assets/bat-qdxAdBWQ.js"
-      ]
-    },
-    {
-      "category": "hardware_fingerprint",
-      "signal": "/etc/machine-id",
-      "files": [
-        "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esm/detectors/platform/node/machine-id/getMachineId-linux.js",
-        "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esm/semconv.js",
-        "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esnext/detectors/platform/node/machine-id/getMachineId-linux.js",
-        "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esnext/semconv.js",
-        "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/src/detectors/platform/node/machine-id/getMachineId-linux.js"
       ]
     }
   ]

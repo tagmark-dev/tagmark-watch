@@ -215,6 +215,7 @@ func runSync(args []string) {
 	onlyTarget := fs.String("target", "", "Sync only a single target ID")
 	dataDir := fs.String("data", "data", "Snapshot/diff data directory")
 	siteDir := fs.String("site", "site", "Output directory for generated static site (empty to skip)")
+	alertsOut := fs.String("alerts-json", "", "Write elevated (HIGH/CRITICAL) diff alerts to a JSON file for CI issue/webhook automation")
 	dryRun := fs.Bool("dry-run", false, "Resolve upstream versions without downloading or writing files")
 	force := fs.Bool("force", false, "Re-download and re-scan even if version already exists in store")
 	fs.Parse(reorderFlags(args))
@@ -229,8 +230,20 @@ func runSync(args []string) {
 	st := store.New(*dataDir)
 	ctx := context.Background()
 
+	type alertRecord struct {
+		TargetID    string `json:"target_id"`
+		TargetName  string `json:"target_name"`
+		FromVersion string `json:"from_version"`
+		ToVersion   string `json:"to_version"`
+		RiskLevel   string `json:"risk_level"`
+		Slug        string `json:"slug"`
+		ReportURL   string `json:"report_url"`
+		Markdown    string `json:"markdown"`
+	}
+
 	var summaryLines []string
 	var elevated []*model.DiffReport
+	var alertRecords []alertRecord
 	failures := 0
 
 	for _, t := range cfg.Targets {
@@ -316,6 +329,16 @@ func runSync(args []string) {
 			summaryLines = append(summaryLines, line)
 			if rep.RiskLevel == model.SeverityCritical || rep.RiskLevel == model.SeverityHigh {
 				elevated = append(elevated, rep)
+				alertRecords = append(alertRecords, alertRecord{
+					TargetID:    t.ID,
+					TargetName:  t.Name,
+					FromVersion: prev.Version,
+					ToVersion:   snap.Version,
+					RiskLevel:   strings.ToUpper(string(rep.RiskLevel)),
+					Slug:        slug,
+					ReportURL:   fmt.Sprintf("%s/reports/%s/%s.html", strings.TrimRight(cfg.SiteURL, "/"), t.ID, slug),
+					Markdown:    md,
+				})
 			}
 		} else {
 			line := fmt.Sprintf("- **%s** `%s`: baseline snapshot saved (%d ms)", t.Name, snap.Version, snap.DurationMS)
@@ -330,6 +353,12 @@ func runSync(args []string) {
 			os.Exit(1)
 		}
 		fmt.Printf("rebuilt static site in %s\n", *siteDir)
+	}
+
+	if *alertsOut != "" && len(alertRecords) > 0 {
+		if b, err := json.MarshalIndent(alertRecords, "", "  "); err == nil {
+			_ = os.WriteFile(*alertsOut, append(b, '\n'), 0644)
+		}
 	}
 
 	// Write GitHub Actions Job Summary when running in CI

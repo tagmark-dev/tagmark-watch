@@ -2,7 +2,7 @@
   "target": "Claude Code",
   "from_version": "2.1.356",
   "to_version": "2.1.357",
-  "generated_at": "2026-12-29T22:14:18.244694Z",
+  "generated_at": "2026-12-30T03:03:42.718333Z",
   "risk_level": "info",
   "summary": {
     "critical": 0,

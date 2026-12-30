@@ -161,13 +161,25 @@ func Build(cfg *fetch.Config, st *store.Store, outDir string) error {
 		}
 	}
 
-	// 4. Write RSS 2.0 feed.xml
-	if err := writeRSS(cfg, diffViews, filepath.Join(outDir, "feed.xml")); err != nil {
+	// 4. Write RSS 2.0 feeds (all releases + elevated HIGH/CRITICAL alerts only)
+	if err := writeRSS(cfg, cfg.SiteTitle, cfg.SiteDescription, diffViews, filepath.Join(outDir, "feed.xml")); err != nil {
+		return err
+	}
+	var alertDiffs []DiffView
+	for _, dv := range diffViews {
+		if dv.Report.RiskLevel == model.SeverityCritical || dv.Report.RiskLevel == model.SeverityHigh {
+			alertDiffs = append(alertDiffs, dv)
+		}
+	}
+	if err := writeRSS(cfg, cfg.SiteTitle+" — High & Critical Alerts", "Only HIGH and CRITICAL AI client release diffs from "+cfg.SiteTitle+".", alertDiffs, filepath.Join(outDir, "alerts.xml")); err != nil {
 		return err
 	}
 
-	// 5. Write JSON Feed 1.1 feed.json
-	if err := writeJSONFeed(cfg, diffViews, filepath.Join(outDir, "feed.json")); err != nil {
+	// 5. Write JSON Feed 1.1 (all releases + elevated alerts only)
+	if err := writeJSONFeed(cfg, cfg.SiteTitle, "feed.json", cfg.SiteDescription, diffViews, filepath.Join(outDir, "feed.json")); err != nil {
+		return err
+	}
+	if err := writeJSONFeed(cfg, cfg.SiteTitle+" — High & Critical Alerts", "alerts.json", "Only HIGH and CRITICAL AI client release diffs from "+cfg.SiteTitle+".", alertDiffs, filepath.Join(outDir, "alerts.json")); err != nil {
 		return err
 	}
 
@@ -210,12 +222,12 @@ type rssItem struct {
 	Description string `xml:"description"`
 }
 
-func writeRSS(cfg *fetch.Config, diffs []DiffView, outPath string) error {
+func writeRSS(cfg *fetch.Config, title, description string, diffs []DiffView, outPath string) error {
 	base := strings.TrimRight(cfg.SiteURL, "/")
 	items := make([]rssItem, 0, len(diffs))
 	for _, d := range diffs {
 		link := base + "/" + d.ReportURL
-		title := fmt.Sprintf("[%s] %s %s → %s", strings.ToUpper(string(d.Report.RiskLevel)), d.TargetName, d.Report.FromVersion, d.Report.ToVersion)
+		itemTitle := fmt.Sprintf("[%s] %s %s → %s", strings.ToUpper(string(d.Report.RiskLevel)), d.TargetName, d.Report.FromVersion, d.Report.ToVersion)
 		var desc strings.Builder
 		fmt.Fprintf(&desc, "Risk: %s (Critical: %d, High: %d, Medium: %d).", strings.ToUpper(string(d.Report.RiskLevel)), d.Report.Summary.Critical, d.Report.Summary.High, d.Report.Summary.Medium)
 		for i, f := range d.Report.Findings {
@@ -226,7 +238,7 @@ func writeRSS(cfg *fetch.Config, diffs []DiffView, outPath string) error {
 			fmt.Fprintf(&desc, " [%s] %s.", strings.ToUpper(string(f.Severity)), f.Title)
 		}
 		items = append(items, rssItem{
-			Title:       title,
+			Title:       itemTitle,
 			Link:        link,
 			GUID:        link,
 			PubDate:     d.GeneratedAt.UTC().Format(time.RFC1123Z),
@@ -236,9 +248,9 @@ func writeRSS(cfg *fetch.Config, diffs []DiffView, outPath string) error {
 	feed := rssFeed{
 		Version: "2.0",
 		Channel: rssChannel{
-			Title:         cfg.SiteTitle,
+			Title:         title,
 			Link:          cfg.SiteURL,
-			Description:   cfg.SiteDescription,
+			Description:   description,
 			LastBuildDate: time.Now().UTC().Format(time.RFC1123Z),
 			Items:         items,
 		},
@@ -255,18 +267,18 @@ func writeRSS(cfg *fetch.Config, diffs []DiffView, outPath string) error {
 
 // --- JSON Feed 1.1 ---
 
-func writeJSONFeed(cfg *fetch.Config, diffs []DiffView, outPath string) error {
+func writeJSONFeed(cfg *fetch.Config, title, feedFilename, description string, diffs []DiffView, outPath string) error {
 	base := strings.TrimRight(cfg.SiteURL, "/")
 	items := make([]map[string]any, 0, len(diffs))
 	for _, d := range diffs {
 		link := base + "/" + d.ReportURL
 		items = append(items, map[string]any{
-			"id":            fmt.Sprintf("%s:%s", d.TargetID, d.Slug),
-			"url":           link,
-			"title":         fmt.Sprintf("[%s] %s %s → %s", strings.ToUpper(string(d.Report.RiskLevel)), d.TargetName, d.Report.FromVersion, d.Report.ToVersion),
+			"id":             fmt.Sprintf("%s:%s", d.TargetID, d.Slug),
+			"url":            link,
+			"title":          fmt.Sprintf("[%s] %s %s → %s", strings.ToUpper(string(d.Report.RiskLevel)), d.TargetName, d.Report.FromVersion, d.Report.ToVersion),
 			"date_published": d.GeneratedAt.UTC().Format(time.RFC3339),
-			"tags":          []string{d.TargetID, string(d.Report.RiskLevel), d.Category},
-			"summary":       fmt.Sprintf("Critical: %d, High: %d, Medium: %d, Low: %d", d.Report.Summary.Critical, d.Report.Summary.High, d.Report.Summary.Medium, d.Report.Summary.Low),
+			"tags":           []string{d.TargetID, string(d.Report.RiskLevel), d.Category},
+			"summary":        fmt.Sprintf("Critical: %d, High: %d, Medium: %d, Low: %d", d.Report.Summary.Critical, d.Report.Summary.High, d.Report.Summary.Medium, d.Report.Summary.Low),
 			"_tagmark_watch": map[string]any{
 				"target_id":    d.TargetID,
 				"from_version": d.Report.FromVersion,
@@ -279,10 +291,10 @@ func writeJSONFeed(cfg *fetch.Config, diffs []DiffView, outPath string) error {
 	}
 	payload := map[string]any{
 		"version":       "https://jsonfeed.org/version/1.1",
-		"title":         cfg.SiteTitle,
+		"title":         title,
 		"home_page_url": cfg.SiteURL,
-		"feed_url":      base + "/feed.json",
-		"description":   cfg.SiteDescription,
+		"feed_url":      base + "/" + feedFilename,
+		"description":   description,
 		"items":         items,
 	}
 	b, _ := json.MarshalIndent(payload, "", "  ")
@@ -381,6 +393,18 @@ var funcMap = template.FuncMap{
 			}
 		}
 		return n
+	},
+	"capAddedFiles": func(files []model.FileEntry, max int) []model.FileEntry {
+		if len(files) <= max {
+			return files
+		}
+		return files[:max]
+	},
+	"overflowAddedFiles": func(files []model.FileEntry, max int) int {
+		if len(files) <= max {
+			return 0
+		}
+		return len(files) - max
 	},
 }
 
@@ -529,6 +553,27 @@ const sharedCSS = `{{define "styles"}}
   }
   .terminal .c { color: #64748b; }
   .terminal .p { color: var(--accent); user-select: none; }
+  .alert-box {
+    background: linear-gradient(135deg, rgba(110,231,183,.06), rgba(18,22,31,.92) 60%);
+    border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-top: 28px;
+  }
+  .alert-box-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .alert-box-title { font-weight: 650; font-size: 1rem; color: var(--text); }
+  .alert-box-sub { font-size: 0.84rem; color: var(--muted); }
+  .alert-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+  .sub-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .sub-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sub-card-name { font-weight: 600; font-size: 0.88rem; color: var(--text); }
+  .sub-card-desc { font-size: 0.79rem; color: var(--muted); line-height: 1.4; }
+  .sub-actions { display: flex; gap: 8px; align-items: center; margin-top: auto; }
+  .btn-copy {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    font-family: var(--mono); font-size: 0.74rem; padding: 4px 9px; border-radius: 6px; cursor: pointer;
+  }
+  .btn-copy:hover { border-color: var(--accent); color: var(--accent); }
   @media (max-width: 640px) {
     .sev-card { grid-template-columns: 1fr; gap: 8px; }
   }
@@ -542,7 +587,8 @@ const indexTmpl = `{{define "page"}}<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{.Site.SiteTitle}} — AI Client Binary & Telemetry Diffs</title>
-  <link rel="alternate" type="application/rss+xml" title="{{.Site.SiteTitle}} RSS" href="feed.xml">
+  <link rel="alternate" type="application/rss+xml" title="{{.Site.SiteTitle}} — High &amp; Critical Alerts" href="alerts.xml">
+  <link rel="alternate" type="application/rss+xml" title="{{.Site.SiteTitle}} — All Releases" href="feed.xml">
   <link rel="alternate" type="application/feed+json" title="{{.Site.SiteTitle}} JSON Feed" href="feed.json">
   {{template "styles"}}
 </head>
@@ -555,9 +601,8 @@ const indexTmpl = `{{define "page"}}<!doctype html>
     </div>
     <nav class="links">
       <a href="about.html">How It Works</a>
-      <a href="feed.xml">RSS</a>
-      <a href="feed.json">JSON Feed</a>
-      <a href="api/latest.json">API</a>
+      <a href="#subscribe">Get Alerts</a>
+      <a href="https://github.com/tagmark-dev/tagmark-watch">GitHub</a>
       <a href="https://tagmark.dev">tagmark.dev</a>
     </nav>
   </header>
@@ -625,9 +670,52 @@ const indexTmpl = `{{define "page"}}<!doctype html>
   <p class="lead">No multi-version diffs yet—once a second release lands for any tracked client, diffs appear here automatically.</p>
   {{end}}
 
+  <section class="alert-box" id="subscribe">
+    <div class="alert-box-head">
+      <span class="alert-box-title">Subscribe to Alerts</span>
+      <span class="alert-box-sub">No signup required — plug straight into RSS, Slack, webhooks, or GitHub email alerts.</span>
+    </div>
+    <div class="alert-grid">
+      <div class="sub-card">
+        <div class="sub-card-top">
+          <span class="sub-card-name">High &amp; Critical RSS</span>
+          <span class="badge badge-critical">ALERTS ONLY</span>
+        </div>
+        <div class="sub-card-desc">Only fires on elevated diffs (new encrypted blobs, Wasm, permissions, telemetry).</div>
+        <div class="sub-actions">
+          <button class="btn-copy" data-copy="{{.Site.SiteURL}}/alerts.xml">Copy URL</button>
+          <button class="btn-copy" data-copy="/feed subscribe {{.Site.SiteURL}}/alerts.xml">Copy Slack cmd</button>
+          <a href="alerts.xml" style="font-family:var(--mono);font-size:.76rem">open</a>
+        </div>
+      </div>
+      <div class="sub-card">
+        <div class="sub-card-top">
+          <span class="sub-card-name">Email via GitHub</span>
+          <span class="badge badge-high">ZERO NOISE</span>
+        </div>
+        <div class="sub-card-desc">CI opens a GitHub Issue on every <code>HIGH</code>/<code>CRITICAL</code> diff. Click <strong>Watch → Custom → Issues</strong>.</div>
+        <div class="sub-actions">
+          <a class="btn-copy" href="https://github.com/tagmark-dev/tagmark-watch/issues?q=is%3Aissue+label%3Aalert">Watch Alerts on GitHub →</a>
+        </div>
+      </div>
+      <div class="sub-card">
+        <div class="sub-card-top">
+          <span class="sub-card-name">JSON Feed &amp; All RSS</span>
+          <span class="badge badge-info">AUTOMATION</span>
+        </div>
+        <div class="sub-card-desc">Structured JSON Feed 1.1 for bots/webhooks, plus the full all-releases RSS feed.</div>
+        <div class="sub-actions">
+          <button class="btn-copy" data-copy="{{.Site.SiteURL}}/alerts.json">Copy alerts.json</button>
+          <a href="feed.xml" style="font-family:var(--mono);font-size:.76rem">feed.xml</a>
+          <a href="api/latest.json" style="font-family:var(--mono);font-size:.76rem">api</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <footer>
     <span>Generated {{fmtTime .GeneratedAt}} by tagmark-watch</span>
-    <span>Metadata indicators only — no proprietary source redistributed</span>
+    <span><a href="https://github.com/tagmark-dev/tagmark-watch">Open source (PR a new client)</a> · Metadata indicators only</span>
   </footer>
 </div>
 <script>
@@ -643,6 +731,19 @@ document.querySelectorAll('.pill').forEach(btn => {
       else if (mode === 'desktop' || mode === 'cli') show = (cat === mode);
       row.style.display = show ? '' : 'none';
     });
+  });
+});
+document.querySelectorAll('button.btn-copy[data-copy]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.dataset.copy;
+    const orig = btn.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = orig; }, 1600);
+    } catch {
+      window.prompt('Copy to clipboard:', text);
+    }
   });
 });
 </script>
@@ -777,7 +878,8 @@ const diffTmpl = `{{define "page"}}<!doctype html>
   <table>
     <thead><tr><th>Change</th><th>Path</th><th>Kind</th><th>Size Delta</th><th>Entropy</th></tr></thead>
     <tbody>
-      {{range $r.AddedFiles}}<tr><td><span class="badge badge-critical">+ ADD</span></td><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td>{{humanBytes .Size}}</td><td>{{printf "%.3f" .Entropy}}</td></tr>{{end}}
+      {{range capAddedFiles $r.AddedFiles 25}}<tr><td><span class="badge badge-critical">+ ADD</span></td><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td>{{humanBytes .Size}}</td><td>{{printf "%.3f" .Entropy}}</td></tr>{{end}}
+      {{$moreAdd := overflowAddedFiles $r.AddedFiles 25}}{{if gt $moreAdd 0}}<tr><td><span class="badge badge-info">+ MORE</span></td><td colspan="4" style="color:var(--muted)"><em>…and {{$moreAdd}} additional files (see <a href="{{.Diff.Slug}}.json">Raw JSON</a> for the complete list)</em></td></tr>{{end}}
       {{range $r.RemovedFiles}}<tr><td><span class="badge badge-info">- REM</span></td><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td>{{humanBytes .Size}}</td><td>{{printf "%.3f" .Entropy}}</td></tr>{{end}}
       {{range $r.ModifiedFiles}}{{if not (isResignedDylib .)}}<tr><td><span class="badge badge-medium">~ MOD</span></td><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td>{{deltaBytes .OldSize .NewSize}}</td><td>{{printf "%.3f → %.3f" .OldEntropy .NewEntropy}}</td></tr>{{end}}{{end}}
       {{$resigned := countResignedDylibs $r.ModifiedFiles}}{{if gt $resigned 0}}<tr><td><span class="badge badge-info">~ SIGN</span></td><td colspan="4" style="color:var(--muted)"><em>{{$resigned}} same-size <code>.dylib</code> libraries re-signed/rebuilt with unchanged entropy</em></td></tr>{{end}}
@@ -834,8 +936,8 @@ const aboutTmpl = `{{define "page"}}<!doctype html>
     </div>
     <nav class="links">
       <a href="index.html">← Dashboard</a>
-      <a href="feed.xml">RSS</a>
-      <a href="feed.json">JSON Feed</a>
+      <a href="alerts.xml">Alerts RSS</a>
+      <a href="https://github.com/tagmark-dev/tagmark-watch">GitHub</a>
       <a href="https://tagmark.dev">tagmark.dev</a>
     </nav>
   </header>
@@ -951,26 +1053,33 @@ const aboutTmpl = `{{define "page"}}<!doctype html>
     <div>
       <h2>Subscribe &amp; Automate</h2>
       <div class="list">
+        <a class="feed-card" href="alerts.xml">
+          <div>
+            <div class="feed-card-title">High &amp; Critical Alerts RSS</div>
+            <div class="feed-card-sub">Only elevated diffs — ideal for Slack <code>/feed</code> or Discord</div>
+          </div>
+          <code>alerts.xml</code>
+        </a>
+        <a class="feed-card" href="alerts.json">
+          <div>
+            <div class="feed-card-title">High &amp; Critical JSON Feed</div>
+            <div class="feed-card-sub">Structured alerts for webhooks &amp; automation</div>
+          </div>
+          <code>alerts.json</code>
+        </a>
+        <a class="feed-card" href="https://github.com/tagmark-dev/tagmark-watch/issues?q=is%3Aissue+label%3Aalert">
+          <div>
+            <div class="feed-card-title">Email Alerts via GitHub</div>
+            <div class="feed-card-sub">Watch repo → Custom → Issues for zero-signup email alerts</div>
+          </div>
+          <code>github</code>
+        </a>
         <a class="feed-card" href="feed.xml">
           <div>
-            <div class="feed-card-title">RSS 2.0 Feed</div>
-            <div class="feed-card-sub">For RSS readers, Slack <code>/feed</code>, or Discord bots</div>
+            <div class="feed-card-title">All Releases RSS &amp; API</div>
+            <div class="feed-card-sub">Every tracked update (including routine <code>INFO</code> releases)</div>
           </div>
           <code>feed.xml</code>
-        </a>
-        <a class="feed-card" href="feed.json">
-          <div>
-            <div class="feed-card-title">JSON Feed 1.1</div>
-            <div class="feed-card-sub">Structured risk levels, counts &amp; findings per release</div>
-          </div>
-          <code>feed.json</code>
-        </a>
-        <a class="feed-card" href="api/latest.json">
-          <div>
-            <div class="feed-card-title">Latest Status API</div>
-            <div class="feed-card-sub">Current version, stats &amp; latest risk badge per client</div>
-          </div>
-          <code>api/latest.json</code>
         </a>
       </div>
     </div>

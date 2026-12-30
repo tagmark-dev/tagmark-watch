@@ -132,11 +132,13 @@ The included workflow [`.github/workflows/watch.yml`](.github/workflows/watch.ym
 
 ---
 
-## Feeds & Machine-Readable API
+## Feeds, Alerts & Machine-Readable API
 
 Once deployed (or served locally), consumers can subscribe or automate against:
-- **RSS 2.0:** `/feed.xml` (works with RSS readers, Slack `/feed`, Discord webhooks)
-- **JSON Feed 1.1:** `/feed.json` (includes structured `_tagmark_watch` risk level, summary counts, and findings)
+- **High & Critical Alerts RSS:** `/alerts.xml` (only `HIGH`/`CRITICAL` diffs — works with RSS readers, Slack `/feed subscribe https://watch.tagmark.dev/alerts.xml`, Discord)
+- **High & Critical Alerts JSON Feed:** `/alerts.json` (structured JSON Feed 1.1 for webhooks/bots)
+- **Email Alerts via GitHub:** CI automatically opens a GitHub Issue labeled `alert` on every `HIGH`/`CRITICAL` diff—watchers of the repo (**Watch → Custom → Issues**) get instant email alerts with zero signup
+- **All Releases RSS & JSON Feed:** `/feed.xml` and `/feed.json`
 - **Latest status API:** `/api/latest.json` (latest snapshot stats and risk badge per tracked client)
 - **Per-release JSON:** `/reports/<target-id>/<from>__to__<to>.json`
 
