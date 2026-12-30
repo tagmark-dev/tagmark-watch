@@ -231,8 +231,8 @@ func ShouldScanStrings(relPath string, size int64) bool {
 		return false
 	}
 	lower := strings.ToLower(relPath)
-	// Skip obvious media, fonts, localization dictionaries, and maps
-	if strings.Contains(lower, ".lproj/") || strings.HasSuffix(lower, ".map") {
+	// Skip obvious media, fonts, localization dictionaries, i18n bundles, and maps
+	if strings.Contains(lower, ".lproj/") || strings.Contains(lower, "/i18n/") || strings.HasPrefix(lower, "i18n/") || strings.Contains(lower, "/locales/") || strings.HasSuffix(lower, ".map") {
 		return false
 	}
 	ext := strings.ToLower(filepath.Ext(lower))

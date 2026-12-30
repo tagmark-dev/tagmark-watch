@@ -1,0 +1,504 @@
+package site
+
+import (
+	"fmt"
+	"path"
+	"sort"
+	"strings"
+
+	"github.com/tagmark-dev/tagmark-watch/internal/model"
+)
+
+type Capability struct {
+	Name        string
+	Level       string // "sensitive" or "standard"
+	Explanation string
+	VendorNote  string
+	Keys        []string
+}
+
+type ReconView struct {
+	Category    string
+	Signal      string
+	Label       string
+	Explanation string
+	LikelyNoise bool
+	NoiseReason string
+	Files       []string
+}
+
+type Verdict struct {
+	Tone     string // "clean", "medium", "high", "critical"
+	Badge    string // human-readable badge e.g. "ROUTINE UPDATE", "WORTH REVIEWING"
+	Headline string
+	Body     string
+}
+
+type EndpointGroup struct {
+	Name  string
+	Items []string
+}
+
+// BuildCapabilities merges macOS entitlements and Info.plist privacy usage descriptions
+// into deduplicated, plain-English capabilities sorted with most sensitive first.
+func BuildCapabilities(snap *model.Snapshot) []Capability {
+	if snap == nil {
+		return nil
+	}
+	type capDef struct {
+		name        string
+		level       string
+		explanation string
+		entKeys     []string
+		plistKeys   []string
+	}
+	defs := []capDef{
+		{
+			name:        "Control Other Apps (Apple Events)",
+			level:       "sensitive",
+			explanation: "Allows the app to send AppleScript / automation commands to control other macOS apps (Finder, Terminal, browsers, Mail).",
+			entKeys:     []string{"com.apple.security.automation.apple-events"},
+			plistKeys:   []string{"NSAppleEventsUsageDescription"},
+		},
+		{
+			name:        "Screen Recording",
+			level:       "sensitive",
+			explanation: "Can capture screenshots or live screen contents of other windows when granted in macOS Privacy settings.",
+			entKeys:     []string{"com.apple.security.device.screen-capture"},
+			plistKeys:   []string{"NSScreenCaptureUsageDescription"},
+		},
+		{
+			name:        "Location",
+			level:       "sensitive",
+			explanation: "Can request your device's geographic location via macOS Location Services.",
+			entKeys:     []string{"com.apple.security.personal-information.location"},
+			plistKeys:   []string{"NSLocationUsageDescription", "NSLocationWhenInUseUsageDescription"},
+		},
+		{
+			name:        "Camera",
+			level:       "sensitive",
+			explanation: "Can access your Mac's camera when granted in macOS Privacy settings.",
+			entKeys:     []string{"com.apple.security.device.camera"},
+			plistKeys:   []string{"NSCameraUsageDescription"},
+		},
+		{
+			name:        "Microphone & Audio Capture",
+			level:       "sensitive",
+			explanation: "Can record audio from your microphone or system audio capture when granted.",
+			entKeys:     []string{"com.apple.security.device.audio-input"},
+			plistKeys:   []string{"NSMicrophoneUsageDescription", "NSAudioCaptureUsageDescription"},
+		},
+		{
+			name:        "Photos Library",
+			level:       "sensitive",
+			explanation: "Can request read/write access to your Apple Photos library.",
+			entKeys:     []string{"com.apple.security.personal-information.photos-library"},
+			plistKeys:   []string{"NSPhotoLibraryUsageDescription"},
+		},
+		{
+			name:        "Calendars & Reminders",
+			level:       "sensitive",
+			explanation: "Can request access to read or modify Apple Calendar events and Reminders.",
+			plistKeys:   []string{"NSCalendarsFullAccessUsageDescription", "NSCalendarsUsageDescription", "NSCalendarsWriteOnlyAccessUsageDescription", "NSRemindersFullAccessUsageDescription", "NSRemindersUsageDescription"},
+		},
+		{
+			name:        "Disabled Library Validation",
+			level:       "sensitive",
+			explanation: "Relaxes macOS Hardened Runtime so the app can load third-party or differently-signed native plugins/dylibs into its process.",
+			entKeys:     []string{"com.apple.security.cs.disable-library-validation"},
+		},
+		{
+			name:        "Local Network Access",
+			level:       "standard",
+			explanation: "Can discover and connect to devices or development servers on your local LAN.",
+			plistKeys:   []string{"NSLocalNetworkUsageDescription"},
+		},
+		{
+			name:        "User Folders (Desktop / Documents / Downloads)",
+			level:       "standard",
+			explanation: "Can request macOS TCC permission to read/write files in your Desktop, Documents, or Downloads folders.",
+			plistKeys:   []string{"NSDesktopFolderUsageDescription", "NSDocumentsFolderUsageDescription", "NSDownloadsFolderUsageDescription"},
+		},
+		{
+			name:        "Bluetooth",
+			level:       "standard",
+			explanation: "Can scan for or connect to nearby Bluetooth peripherals.",
+			entKeys:     []string{"com.apple.security.device.bluetooth"},
+			plistKeys:   []string{"NSBluetoothAlwaysUsageDescription", "NSBluetoothPeripheralUsageDescription"},
+		},
+		{
+			name:        "USB & Hardware Devices",
+			level:       "standard",
+			explanation: "Can communicate with connected USB peripherals (such as security keys or hardware controllers).",
+			entKeys:     []string{"com.apple.security.device.usb"},
+		},
+		{
+			name:        "Network & Removable Volumes",
+			level:       "standard",
+			explanation: "Can request access to external USB drives and mounted network file shares.",
+			plistKeys:   []string{"NSNetworkVolumesUsageDescription", "NSRemovableVolumesUsageDescription"},
+		},
+		{
+			name:        "Speech Recognition",
+			level:       "standard",
+			explanation: "Can use macOS on-device/Apple Speech recognition for voice dictation.",
+			plistKeys:   []string{"NSSpeechRecognitionUsageDescription"},
+		},
+		{
+			name:        "Local Virtualization (VMs)",
+			level:       "standard",
+			explanation: "Can spin up lightweight Apple Virtualization Framework Linux VMs locally (commonly used for sandboxed tool execution).",
+			entKeys:     []string{"com.apple.security.virtualization"},
+		},
+		{
+			name:        "Unsigned Executable Memory / JIT",
+			level:       "standard",
+			explanation: "Allows JIT compilation or writable-executable memory pages (standard for Electron/V8/Wasm runtimes).",
+			entKeys:     []string{"com.apple.security.cs.allow-unsigned-executable-memory"},
+		},
+	}
+
+	var out []Capability
+	for _, d := range defs {
+		var matchedKeys []string
+		var vendorNote string
+		for _, ek := range d.entKeys {
+			if _, ok := snap.Entitlements[ek]; ok {
+				matchedKeys = append(matchedKeys, ek)
+			}
+		}
+		for _, pk := range d.plistKeys {
+			if val, ok := snap.PrivacyKeys[pk]; ok {
+				matchedKeys = append(matchedKeys, pk)
+				if vendorNote == "" && val != "" {
+					vendorNote = val
+				}
+			}
+		}
+		if len(matchedKeys) > 0 {
+			out = append(out, Capability{
+				Name:        d.name,
+				Level:       d.level,
+				Explanation: d.explanation,
+				VendorNote:  vendorNote,
+				Keys:        matchedKeys,
+			})
+		}
+	}
+	return out
+}
+
+func CountSensitiveCapabilities(caps []Capability) int {
+	n := 0
+	for _, c := range caps {
+		if c.Level == "sensitive" {
+			n++
+		}
+	}
+	return n
+}
+
+// ExplainRecon translates raw signal names into human-readable context + benign vs. suspicious guidance.
+func ExplainRecon(signals []model.ReconSignal) []ReconView {
+	out := make([]ReconView, 0, len(signals))
+	for _, r := range signals {
+		label, expl := reconDescription(r.Signal, r.Category)
+		likelyNoise, reason := classifyReconNoise(r.Files)
+		out = append(out, ReconView{
+			Category:    r.Category,
+			Signal:      r.Signal,
+			Label:       label,
+			Explanation: expl,
+			LikelyNoise: likelyNoise,
+			NoiseReason: reason,
+			Files:       r.Files,
+		})
+	}
+	// Put real code hits before likely i18n/grammar string hits
+	sort.SliceStable(out, func(i, j int) bool {
+		if out[i].LikelyNoise != out[j].LikelyNoise {
+			return !out[i].LikelyNoise
+		}
+		return false
+	})
+	return out
+}
+
+func reconDescription(signal, category string) (string, string) {
+	switch signal {
+	case "CGEventTapCreate":
+		return "Global Input Tap (macOS)", "Can monitor keyboard and mouse events across apps (requires macOS Input Monitoring / Accessibility permission). Expected for Computer Use or global hotkeys; suspicious if added silently."
+	case "addGlobalMonitorForEvents":
+		return "Global Keyboard/Mouse Monitor (macOS)", "AppKit API for observing global input events outside the app window. Common for global push-to-talk or shortcut listeners; worth verifying why it's bundled."
+	case "IOHIDManagerCreate":
+		return "Direct HID Hardware Access (macOS)", "Direct access to USB/HID input devices (security keys, custom macro pads, or raw input hardware)."
+	case "GetAsyncKeyState", "SetWindowsHookEx":
+		return "Global Key State Hook (Windows)", "Windows API for polling or hooking keystrokes (often bundled in cross-platform Electron shortcut helpers)."
+	case "IOPlatformUUID":
+		return "macOS Hardware UUID", "Reads the Mac's persistent hardware UUID. Commonly used by OpenTelemetry/MSAL/licensing SDKs for device identity, or by anti-fraud fingerprinting."
+	case "IOPlatformSerialNumber":
+		return "macOS Hardware Serial Number", "Reads the Mac's hardware serial number (sometimes referenced by enterprise auth libraries like MSAL or device-check routines)."
+	case "ioreg":
+		return "IOKit Registry Query (ioreg)", "Shell command for querying macOS hardware details and serial/UUID properties."
+	case "system_profiler":
+		return "macOS Hardware/OS Profiler", "Queries macOS system hardware, GPU, or OS configuration details."
+	case "fdesetup":
+		return "FileVault Disk Encryption Check", "Checks macOS FileVault disk encryption status—unusual for a chat app unless performing enterprise compliance or anti-fraud device checks."
+	case "BitLocker", "manage-bde (BitLocker)":
+		return "BitLocker Disk Encryption Reference", "References Windows BitLocker disk encryption status—unusual in app logic unless running device-posture or anti-fraud checks."
+	case "/etc/machine-id":
+		return "Linux Machine ID", "Reads persistent Linux machine ID (standard in cross-platform libraries like GLib or OpenTelemetry)."
+	case "lsof -i":
+		return "Local Listening Port Inspection", "Inspects open network sockets/ports on your machine—can be used to find local dev servers or probe for local proxies."
+	case "127.0.0.1:7890 (proxy probe)", "localhost:7890 (proxy probe)":
+		return "Local Proxy Port Probe (:7890)", "Specifically references port 7890 (default local proxy port for Clash/tunneling tools)—a classic anti-fraud/proxy-detection fingerprint."
+	case "Windows Defender check":
+		return "Antivirus / Defender Check", "References Windows Defender status—often associated with endpoint security posture or anti-fraud scanning."
+	case "WebAssembly.instantiate":
+		return "Dynamic WebAssembly Loader", "Loads WebAssembly modules at runtime. Very common for document/PDF/syntax workers, though also how encrypted modules like Umber Finch execute once decrypted."
+	case "device_check_token", "umber-finch":
+		return "Remote Device-Attestation Loader", "Matches the challenge-response grant pattern used to remotely unlock and run hidden device-fingerprinting modules."
+	default:
+		return signal, fmt.Sprintf("Detected %s indicator (%s) in bundled code.", category, signal)
+	}
+}
+
+func classifyReconNoise(files []string) (bool, string) {
+	if len(files) == 0 {
+		return false, ""
+	}
+	allNoise := true
+	reason := ""
+	for _, f := range files {
+		lower := strings.ToLower(f)
+		base := path.Base(lower)
+		switch {
+		case strings.Contains(lower, "/i18n/") || strings.HasPrefix(lower, "i18n/") || strings.Contains(lower, "/locales/"):
+			reason = "localized UI text (i18n)"
+		case strings.HasPrefix(base, "bat-") && strings.HasSuffix(base, ".js"):
+			reason = "syntax highlighter grammar (bat)"
+		default:
+			allNoise = false
+		}
+	}
+	return allNoise, reason
+}
+
+// ExplainFinding adds a 1-sentence "why this matters" note for diff report findings.
+func ExplainFinding(f model.Finding) string {
+	switch f.Category {
+	case "opaque_payload":
+		return "High-entropy unknown binaries (entropy >= 7.5) can indicate encrypted or packed payloads that cannot be inspected statically—always verify what this file is."
+	case "wasm_module":
+		if strings.Contains(f.Title, "new WebAssembly modules added in") {
+			return "Bulk WebAssembly additions inside an assets folder are often syntax-highlighting or document workers, but represent new executable bytecode shipped to your machine."
+		}
+		return "A brand-new standalone WebAssembly module can execute bundled logic inside the app—confirm it aligns with an announced feature."
+	case "native_binary":
+		return "New native binaries (Mach-O / .dylib / .node) run outside the JS sandbox with full user-level OS access."
+	case "entitlements":
+		return "macOS code-signing entitlements control which OS hardware, sandboxes, and sensitive user data APIs the binary is permitted to use."
+	case "privacy_permissions":
+		return "New Info.plist usage descriptions mean the app now declares intent to request this macOS privacy permission from you."
+	case "host_recon":
+		return "New system-fingerprinting, input-monitoring, or proxy-probing code was introduced—check whether it matches a documented feature like Computer Use or global shortcuts."
+	case "network_domain":
+		return "The app binary or bundle now references a domain that was not present in the previous release."
+	case "api_endpoint":
+		return "A new API or telemetry path appeared in the bundle—watch closely for undocumented device-check, attestation, or event-logging routes."
+	case "binary_asset":
+		return "A new structured binary data file (low entropy, not encrypted) was added to the app resources."
+	case "url_schemes":
+		return "Registers a new custom deep-link URL protocol handler on your OS."
+	default:
+		return ""
+	}
+}
+
+// TargetVerdict generates an at-a-glance, non-alarmist summary banner for a client's surface page.
+func TargetVerdict(ts TargetSummary) Verdict {
+	if ts.Snapshot == nil {
+		return Verdict{
+			Tone:     "clean",
+			Badge:    "PENDING",
+			Headline: "Awaiting first upstream scan",
+			Body:     "No release snapshot has been captured for this client yet.",
+		}
+	}
+	if len(ts.Diffs) == 0 {
+		if ts.Snapshot.Stats.OpaqueHighEnt > 0 {
+			return Verdict{
+				Tone:     "medium",
+				Badge:    "BASELINE",
+				Headline: fmt.Sprintf("Baseline captured for v%s (%d high-entropy opaque file)", ts.Snapshot.Version, ts.Snapshot.Stats.OpaqueHighEnt),
+				Body:     "This is the first recorded snapshot, so there is no previous version to diff yet. Future updates will automatically compare against this baseline.",
+			}
+		}
+		return Verdict{
+			Tone:     "clean",
+			Badge:    "BASELINE",
+			Headline: fmt.Sprintf("Baseline captured for v%s — no encrypted opaque payloads detected", ts.Snapshot.Version),
+			Body:     "This is the first recorded snapshot for this client. Once the next update ships, Tagmark Watch will automatically diff any new permissions, binaries, domains, or telemetry paths.",
+		}
+	}
+
+	latest := ts.Diffs[0].Report
+	switch latest.RiskLevel {
+	case model.SeverityCritical:
+		return Verdict{
+			Tone:     "critical",
+			Badge:    "CRITICAL — REVIEW BEFORE UPDATING",
+			Headline: fmt.Sprintf("Latest release (%s → %s) introduced %d high-impact change(s)", latest.FromVersion, latest.ToVersion, latest.Summary.Critical),
+			Body:     "A CRITICAL badge does not mean confirmed malware—it means a high-impact capability changed (such as a new encrypted binary, new OS privacy permission, standalone Wasm module, or global input hook). Review the diff below to confirm it matches the official changelog.",
+		}
+	case model.SeverityHigh:
+		return Verdict{
+			Tone:     "high",
+			Badge:    "HIGH — NOTABLE SURFACE CHANGE",
+			Headline: fmt.Sprintf("Latest release (%s → %s) added %d notable change(s)", latest.FromVersion, latest.ToVersion, latest.Summary.High),
+			Body:     "A HIGH badge means new native binaries, bulk Wasm modules, telemetry endpoints, or host-recon signals were introduced—not necessarily malicious, just worth a quick look before updating.",
+		}
+	case model.SeverityMedium:
+		return Verdict{
+			Tone:     "medium",
+			Badge:    "MEDIUM — MINOR SURFACE CHANGE",
+			Headline: fmt.Sprintf("Latest release (%s → %s) added %d minor change(s)", latest.FromVersion, latest.ToVersion, latest.Summary.Medium),
+			Body:     "No new encrypted binaries, sensitive OS permissions, or host-recon hooks were added—only new external domains, general API paths, or non-encrypted data files.",
+		}
+	default:
+		return Verdict{
+			Tone:     "clean",
+			Badge:    "INFO — ROUTINE UPDATE",
+			Headline: fmt.Sprintf("Latest release (%s → %s) looks routine", latest.FromVersion, latest.ToVersion),
+			Body:     "No new permissions, opaque/encrypted binaries, external domains, telemetry endpoints, or host-recon indicators were added in this update.",
+		}
+	}
+}
+
+// DiffVerdict generates a plain-English "What this means for you" callout on a diff report page.
+func DiffVerdict(r *model.DiffReport) Verdict {
+	switch r.RiskLevel {
+	case model.SeverityCritical:
+		return Verdict{
+			Tone:     "critical",
+			Badge:    "REVIEW BEFORE UPDATING",
+			Headline: fmt.Sprintf("%d critical surface change(s) detected in %s → %s", r.Summary.Critical, r.FromVersion, r.ToVersion),
+			Body:     "CRITICAL flags high-impact changes (new encrypted/high-entropy payloads, new sensitive OS permissions, standalone Wasm, or input-monitoring hooks)—not a confirmed malware verdict. Check the findings below against the vendor's changelog.",
+		}
+	case model.SeverityHigh:
+		return Verdict{
+			Tone:     "high",
+			Badge:    "NOTABLE SURFACE CHANGE",
+			Headline: fmt.Sprintf("%d notable change(s) detected in %s → %s", r.Summary.High, r.FromVersion, r.ToVersion),
+			Body:     "HIGH indicates new native binaries, bulk WebAssembly additions, telemetry hosts/endpoints, or host-recon signals. Usually benign feature additions, but worth verifying.",
+		}
+	case model.SeverityMedium:
+		return Verdict{
+			Tone:     "medium",
+			Badge:    "MINOR SURFACE CHANGE",
+			Headline: fmt.Sprintf("%d minor change(s) detected in %s → %s", r.Summary.Medium, r.FromVersion, r.ToVersion),
+			Body:     "No new sensitive permissions, encrypted binaries, or recon hooks. Only new external domains, general API paths, or structured data files.",
+		}
+	default:
+		return Verdict{
+			Tone:     "clean",
+			Badge:    "ROUTINE UPDATE",
+			Headline: fmt.Sprintf("No new security or telemetry surface in %s → %s", r.FromVersion, r.ToVersion),
+			Body:     "This looks like a routine code/bugfix update—zero new permissions, opaque payloads, domains, telemetry endpoints, or host-recon hooks.",
+		}
+	}
+}
+
+// SummarizeDiffOneLiner creates a concise plain-English summary for Release Diff list rows.
+func SummarizeDiffOneLiner(r *model.DiffReport) string {
+	if len(r.Findings) == 0 {
+		return "Routine update — no new permissions, opaque payloads, domains, or telemetry endpoints."
+	}
+	parts := make([]string, 0, 3)
+	for i, f := range r.Findings {
+		if i >= 2 {
+			break
+		}
+		parts = append(parts, shortenFindingTitle(f.Title))
+	}
+	res := strings.Join(parts, " · ")
+	if len(r.Findings) > 2 {
+		res += fmt.Sprintf(" (+%d more)", len(r.Findings)-2)
+	}
+	return res
+}
+
+func shortenFindingTitle(t string) string {
+	replacements := []struct{ old, new string }{
+		{"New high-entropy/encrypted binary added: ", "Encrypted/high-entropy file: "},
+		{"New native binary/module added: ", "New native binary: "},
+		{"New binary data file added: ", "New data file: "},
+		{"New external domain referenced: ", "New domain: "},
+		{"Added macOS privacy permission request: ", "New privacy permission: "},
+		{"Added/changed macOS entitlement: ", "New entitlement: "},
+		{"New input_monitoring indicator: ", "Input hook: "},
+		{"New dynamic_loader indicator: ", "Dynamic loader: "},
+		{"New hardware_fingerprint indicator: ", "Hardware ID: "},
+	}
+	for _, r := range replacements {
+		if strings.HasPrefix(t, r.old) {
+			rest := strings.TrimPrefix(t, r.old)
+			// Shorten deep macOS bundle paths to basename for row summaries
+			if strings.Contains(rest, "/") && !strings.HasPrefix(rest, "/") {
+				rest = path.Base(rest)
+			}
+			return r.new + rest
+		}
+	}
+	return t
+}
+
+// GroupEndpoints organizes raw API paths into human-readable categories.
+func GroupEndpoints(endpoints []string) []EndpointGroup {
+	var telemetry, analytics, core []string
+	for _, ep := range endpoints {
+		lower := strings.ToLower(ep)
+		switch {
+		case strings.Contains(lower, "event_logging") || strings.Contains(lower, "telemetry") || strings.Contains(lower, "device_check") || strings.Contains(lower, "attest") || strings.Contains(lower, "fingerprint") || strings.Contains(lower, "metrics") || strings.Contains(lower, "tengu"):
+			telemetry = append(telemetry, ep)
+		case strings.Contains(lower, "analytics") || strings.Contains(lower, "insights") || strings.Contains(lower, "value") || strings.Contains(lower, "calibration"):
+			analytics = append(analytics, ep)
+		default:
+			core = append(core, ep)
+		}
+	}
+	var groups []EndpointGroup
+	if len(telemetry) > 0 {
+		groups = append(groups, EndpointGroup{Name: "Telemetry, Metrics & Event Logging", Items: telemetry})
+	}
+	if len(analytics) > 0 {
+		groups = append(groups, EndpointGroup{Name: "Usage Analytics & Insights", Items: analytics})
+	}
+	if len(core) > 0 {
+		groups = append(groups, EndpointGroup{Name: "Product & Model APIs", Items: core})
+	}
+	return groups
+}
+
+// IsUnchangedResigned returns true if a modified file kept the exact same byte size
+// and virtually identical entropy (indicating a routine Apple code-sign/timestamp rebuild).
+func IsUnchangedResigned(f model.FileDiff) bool {
+	if f.NewSize != f.OldSize {
+		return false
+	}
+	d := f.NewEntropy - f.OldEntropy
+	if d < 0 {
+		d = -d
+	}
+	return d < 0.015
+}
+
+func CountUnchangedResigned(files []model.FileDiff) int {
+	n := 0
+	for _, f := range files {
+		if IsUnchangedResigned(f) {
+			n++
+		}
+	}
+	return n
+}

@@ -133,10 +133,22 @@ func Build(cfg *fetch.Config, st *store.Store, outDir string) error {
 
 	// 2. Write per-target snapshot pages
 	for _, ts := range summaries {
+		caps := BuildCapabilities(ts.Snapshot)
+		var reconViews []ReconView
+		var epGroups []EndpointGroup
+		if ts.Snapshot != nil {
+			reconViews = ExplainRecon(ts.Snapshot.ReconSignals)
+			epGroups = GroupEndpoints(ts.Snapshot.Endpoints)
+		}
 		if err := renderTemplate(filepath.Join(outDir, "targets", ts.Config.ID+".html"), targetTmpl, map[string]any{
-			"Site":        cfg,
-			"Target":      ts,
-			"GeneratedAt": time.Now().UTC(),
+			"Site":           cfg,
+			"Target":         ts,
+			"Verdict":        TargetVerdict(ts),
+			"Capabilities":   caps,
+			"SensitiveCount": CountSensitiveCapabilities(caps),
+			"ReconViews":     reconViews,
+			"EndpointGroups": epGroups,
+			"GeneratedAt":    time.Now().UTC(),
 		}); err != nil {
 			return fmt.Errorf("render target %s: %w", ts.Config.ID, err)
 		}
@@ -151,6 +163,7 @@ func Build(cfg *fetch.Config, st *store.Store, outDir string) error {
 		if err := renderTemplate(filepath.Join(repDir, dv.Slug+".html"), diffTmpl, map[string]any{
 			"Site":        cfg,
 			"Diff":        dv,
+			"Verdict":     DiffVerdict(dv.Report),
 			"GeneratedAt": time.Now().UTC(),
 		}); err != nil {
 			return fmt.Errorf("render diff %s/%s: %w", dv.TargetID, dv.Slug, err)
@@ -406,6 +419,34 @@ var funcMap = template.FuncMap{
 		}
 		return len(files) - max
 	},
+	"explainFinding":        ExplainFinding,
+	"summarizeDiff":         SummarizeDiffOneLiner,
+	"isUnchangedResigned":   IsUnchangedResigned,
+	"countUnchangedResigned": CountUnchangedResigned,
+	"verdictClass": func(tone string) string {
+		switch tone {
+		case "critical":
+			return "verdict-critical"
+		case "high":
+			return "verdict-high"
+		case "medium":
+			return "verdict-medium"
+		default:
+			return "verdict-clean"
+		}
+	},
+	"verdictBadgeClass": func(tone string) string {
+		switch tone {
+		case "critical":
+			return "badge-critical"
+		case "high":
+			return "badge-high"
+		case "medium":
+			return "badge-medium"
+		default:
+			return "badge-clean"
+		}
+	},
 }
 
 func renderTemplate(outPath, tmplSrc string, data any) error {
@@ -484,6 +525,79 @@ const sharedCSS = `{{define "styles"}}
   .badge-high { color: var(--high); background: var(--high-bg); border: 1px solid rgba(251,146,60,.35); }
   .badge-medium { color: var(--medium); background: var(--medium-bg); border: 1px solid rgba(250,204,21,.3); }
   .badge-info { color: var(--info); background: var(--info-bg); border: 1px solid rgba(148,163,184,.25); }
+  .badge-clean { color: var(--accent); background: rgba(110,231,183,.12); border: 1px solid rgba(110,231,183,.3); }
+  .verdict {
+    background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+    border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .verdict-critical { border-left-color: var(--critical); background: linear-gradient(90deg, rgba(248,113,113,.09), var(--surface) 45%); }
+  .verdict-high { border-left-color: var(--high); background: linear-gradient(90deg, rgba(251,146,60,.09), var(--surface) 45%); }
+  .verdict-medium { border-left-color: var(--medium); background: linear-gradient(90deg, rgba(250,204,21,.08), var(--surface) 45%); }
+  .verdict-clean { border-left-color: var(--accent); background: linear-gradient(90deg, rgba(110,231,183,.08), var(--surface) 45%); }
+  .verdict-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .verdict-title { font-weight: 650; font-size: 1.02rem; color: var(--text); }
+  .verdict-body { margin: 0; font-size: 0.89rem; color: var(--muted); max-width: 78ch; line-height: 1.5; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .kpi-label { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .kpi-val { font-size: 1.25rem; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
+  .kpi-val.ok { color: var(--accent); }
+  .kpi-val.warn { color: var(--critical); }
+  .kpi-sub { font-size: 0.78rem; color: var(--muted); }
+  .meta-line { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); margin: 0 0 24px; }
+  .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; margin: 32px 0 14px; }
+  .section-head h2 { margin: 0; }
+  .section-note { font-size: 0.82rem; color: var(--muted); margin: -6px 0 14px; max-width: 76ch; }
+  details.disclosure {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 16px; margin-top: 12px;
+  }
+  details.disclosure summary {
+    cursor: pointer; font-family: var(--mono); font-size: 0.82rem; color: var(--muted);
+    list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  details.disclosure summary::-webkit-details-marker { display: none; }
+  details.disclosure summary::after { content: "▸"; font-size: 0.9rem; color: var(--accent); }
+  details.disclosure[open] summary::after { content: "▾"; }
+  details.disclosure[open] summary { color: var(--text); margin-bottom: 12px; }
+  .legend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; font-size: 0.82rem; color: var(--muted); }
+  .legend-item { display: flex; flex-direction: column; gap: 4px; background: var(--surface-2); padding: 10px 12px; border-radius: 8px; }
+  .cap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
+  .cap-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .cap-card.cap-sensitive { border-left: 3px solid var(--high); }
+  .cap-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .cap-name { font-weight: 650; font-size: 0.93rem; color: var(--text); }
+  .cap-desc { font-size: 0.83rem; color: var(--muted); margin: 0; line-height: 1.45; }
+  .cap-vendor { font-size: 0.8rem; color: #cbd5e1; background: var(--surface-2); padding: 6px 9px; border-radius: 6px; border-left: 2px solid var(--border); }
+  .cap-keys { font-family: var(--mono); font-size: 0.72rem; color: #64748b; word-break: break-all; }
+  .recon-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 13px 16px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .recon-card.recon-noise { opacity: 0.72; }
+  .recon-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .recon-title { font-weight: 650; font-size: 0.93rem; color: var(--text); }
+  .recon-desc { font-size: 0.84rem; color: var(--muted); margin: 0; line-height: 1.45; }
+  .ep-group { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; }
+  .ep-group-title { font-weight: 650; font-size: 0.88rem; color: var(--text); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .ep-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ep-chip { font-family: var(--mono); font-size: 0.78rem; color: #cbd5e1; background: var(--surface-2); border: 1px solid var(--border); padding: 3px 8px; border-radius: 6px; }
+  .finding-card {
+    background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--info);
+    border-radius: 10px; padding: 13px 16px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .finding-card.f-critical { border-left-color: var(--critical); }
+  .finding-card.f-high { border-left-color: var(--high); }
+  .finding-card.f-medium { border-left-color: var(--medium); }
+  .finding-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .finding-why { font-size: 0.83rem; color: var(--muted); line-height: 1.45; }
+  .diff-summary { font-size: 0.84rem; color: #cbd5e1; }
   .list { display: flex; flex-direction: column; gap: 10px; }
   .diff-row {
     background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
@@ -658,8 +772,9 @@ const indexTmpl = `{{define "page"}}<!doctype html>
     <div class="diff-row" data-risk="{{.Report.RiskLevel}}" data-cat="{{.Category}}">
       <div class="diff-main">
         <a class="diff-title" href="{{.ReportURL}}">{{.TargetName}}: <code>{{.Report.FromVersion}}</code> → <code>{{.Report.ToVersion}}</code></a>
+        <div class="diff-summary">{{summarizeDiff .Report}}</div>
         <div class="diff-meta">
-          {{fmtTime .GeneratedAt}} · Critical {{.Report.Summary.Critical}} · High {{.Report.Summary.High}} · Medium {{.Report.Summary.Medium}} · +{{len .Report.AddedDomains}} domains · +{{len .Report.AddedEndpoints}} endpoints
+          {{fmtTime .GeneratedAt}} · Critical {{.Report.Summary.Critical}} · High {{.Report.Summary.High}} · Medium {{.Report.Summary.Medium}}
         </div>
       </div>
       <span class="badge {{riskClass .Report.RiskLevel}}">{{upper (printf "%s" .Report.RiskLevel)}}</span>
@@ -766,59 +881,154 @@ const targetTmpl = `{{define "page"}}<!doctype html>
     </div>
     <nav class="links">
       <a href="../index.html">← All Clients</a>
-      <a href="{{.Target.Config.Homepage}}">Homepage</a>
+      <a href="../about.html">How It Works</a>
+      <a href="https://github.com/tagmark-dev/tagmark-watch">GitHub</a>
+      <a href="{{.Target.Config.Homepage}}">Vendor Site</a>
     </nav>
   </header>
 
   {{if .Target.Snapshot}}
   {{$s := .Target.Snapshot}}
-  <p class="lead">
-    Version <code>{{$s.Version}}</code> · Kind <code>{{$s.Kind}}</code>{{if $s.BundleID}} · Bundle <code>{{$s.BundleID}}</code>{{end}} · Scanned {{fmtTime $s.ScannedAt}} ({{$s.DurationMS}} ms) · {{$s.Stats.TotalFiles}} files ({{humanBytes $s.Stats.TotalBytes}}), {{$s.Stats.AsarArchives}} ASAR archives ({{$s.Stats.AsarEntries}} entries), {{$s.Stats.NativeBinaries}} native binaries, {{$s.Stats.WasmModules}} Wasm modules, <strong>{{$s.Stats.OpaqueHighEnt}} high-entropy opaque files</strong>.
-  </p>
+
+  <section class="verdict {{verdictClass .Verdict.Tone}}">
+    <div class="verdict-head">
+      <span class="badge {{verdictBadgeClass .Verdict.Tone}}">{{.Verdict.Badge}}</span>
+      <span class="verdict-title">{{.Verdict.Headline}}</span>
+    </div>
+    <p class="verdict-body">{{.Verdict.Body}}</p>
+  </section>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <span class="kpi-label">Encrypted / Opaque Blobs</span>
+      {{if eq $s.Stats.OpaqueHighEnt 0}}
+        <span class="kpi-val ok">0 detected</span>
+        <span class="kpi-sub">No unexplained high-entropy files</span>
+      {{else}}
+        <span class="kpi-val warn">{{$s.Stats.OpaqueHighEnt}} flagged</span>
+        <span class="kpi-sub">High-entropy binary payload(s)</span>
+      {{end}}
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">OS Capabilities</span>
+      <span class="kpi-val">{{len .Capabilities}} declared</span>
+      <span class="kpi-sub">{{.SensitiveCount}} sensitive (camera, mic, location, etc.)</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Executable Footprint</span>
+      <span class="kpi-val">{{$s.Stats.NativeBinaries}} native · {{$s.Stats.WasmModules}} Wasm</span>
+      <span class="kpi-sub">{{humanBytes $s.Stats.TotalBytes}} across {{$s.Stats.TotalFiles}} files</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">API / Telemetry Paths</span>
+      <span class="kpi-val">{{len $s.Endpoints}}</span>
+      <span class="kpi-sub">{{len $s.Domains}} external domains referenced</span>
+    </div>
+  </div>
+  <p class="meta-line">Version <code>{{$s.Version}}</code> · Kind <code>{{$s.Kind}}</code>{{if $s.BundleID}} · Bundle <code>{{$s.BundleID}}</code>{{end}} · {{$s.Stats.AsarArchives}} ASAR archives ({{$s.Stats.AsarEntries}} entries) · Last scanned {{fmtTime $s.ScannedAt}}</p>
 
   {{if .Target.Diffs}}
-  <h2>Release Diffs</h2>
+  <div class="section-head">
+    <h2>Release History &amp; Diffs ({{len .Target.Diffs}})</h2>
+  </div>
   <div class="list">
     {{range .Target.Diffs}}
     <div class="diff-row">
       <div class="diff-main">
         <a class="diff-title" href="../{{.ReportURL}}"><code>{{.Report.FromVersion}}</code> → <code>{{.Report.ToVersion}}</code></a>
+        <div class="diff-summary">{{summarizeDiff .Report}}</div>
         <div class="diff-meta">{{fmtTime .GeneratedAt}} · Critical {{.Report.Summary.Critical}} · High {{.Report.Summary.High}} · Medium {{.Report.Summary.Medium}}</div>
       </div>
       <span class="badge {{riskClass .Report.RiskLevel}}">{{upper (printf "%s" .Report.RiskLevel)}}</span>
     </div>
     {{end}}
   </div>
+  <details class="disclosure">
+    <summary>What do CRITICAL / HIGH / MEDIUM / INFO badges mean?</summary>
+    <div class="legend-grid">
+      <div class="legend-item"><div><span class="badge badge-critical">CRITICAL</span></div><div><strong>Review before updating.</strong> New encrypted/high-entropy binary, standalone Wasm, new sensitive OS permission, or global input hook. Not a malware verdict—just highest priority to verify.</div></div>
+      <div class="legend-item"><div><span class="badge badge-high">HIGH</span></div><div><strong>Notable surface change.</strong> New native binary, bulk Wasm bundle, telemetry host/endpoint, or hardware/network recon signal.</div></div>
+      <div class="legend-item"><div><span class="badge badge-medium">MEDIUM</span></div><div><strong>Minor surface change.</strong> New external domain, general API path, low-entropy data file, or custom URL scheme.</div></div>
+      <div class="legend-item"><div><span class="badge badge-info">INFO</span></div><div><strong>Routine update.</strong> Code/bugfix changes with zero new permissions, encrypted blobs, domains, endpoints, or recon hooks.</div></div>
+    </div>
+  </details>
   {{end}}
 
-  {{if $s.Entitlements}}
-  <h2>macOS Entitlements ({{len $s.Entitlements}})</h2>
-  <ul class="clean">
-    {{range sortedKeys $s.Entitlements}}<li><code>{{.}}</code>: <code>{{index $s.Entitlements .}}</code></li>{{end}}
-  </ul>
-  {{end}}
-
-  {{if $s.PrivacyKeys}}
-  <h2>macOS Privacy Permissions ({{len $s.PrivacyKeys}})</h2>
-  <ul class="clean">
-    {{range sortedKeys $s.PrivacyKeys}}<li><code>{{.}}</code> — {{index $s.PrivacyKeys .}}</li>{{end}}
-  </ul>
-  {{end}}
-
-  {{if $s.ReconSignals}}
-  <h2>Host-Recon &amp; Fingerprinting Indicators ({{len $s.ReconSignals}})</h2>
-  <ul class="clean">
-    {{range $s.ReconSignals}}
-    <li><span class="badge badge-medium">{{.Category}}</span> <code>{{.Signal}}</code><div class="diff-meta" style="margin-top:4px">{{join .Files ", "}}</div></li>
+  {{if .Capabilities}}
+  <h2>What This App Can Access ({{len .Capabilities}})</h2>
+  <p class="section-note">Declared macOS entitlements and privacy prompts bundled in v{{$s.Version}}. On macOS, sensitive permissions still require you to click "Allow" unless already granted—watch the diffs above for newly added capabilities.</p>
+  <div class="cap-grid">
+    {{range .Capabilities}}
+    <div class="cap-card {{if eq .Level "sensitive"}}cap-sensitive{{end}}">
+      <div class="cap-head">
+        <span class="cap-name">{{.Name}}</span>
+        {{if eq .Level "sensitive"}}<span class="badge badge-high">SENSITIVE</span>{{else}}<span class="badge badge-info">STANDARD</span>{{end}}
+      </div>
+      <p class="cap-desc">{{.Explanation}}</p>
+      {{if .VendorNote}}<div class="cap-vendor"><strong>App's prompt:</strong> “{{.VendorNote}}”</div>{{end}}
+      <div class="cap-keys">{{join .Keys ", "}}</div>
+    </div>
     {{end}}
-  </ul>
+  </div>
   {{end}}
 
-  {{if $s.Endpoints}}
-  <h2>High-Signal API / Telemetry Paths ({{len $s.Endpoints}})</h2>
-  <ul class="clean">
-    {{range capSlice $s.Endpoints 40}}<li><code>{{.}}</code></li>{{end}}
-  </ul>
+  {{if or $s.Entitlements $s.PrivacyKeys}}
+  <details class="disclosure">
+    <summary>Inspect raw macOS entitlements ({{len $s.Entitlements}}) &amp; Info.plist keys ({{len $s.PrivacyKeys}})</summary>
+    {{if $s.Entitlements}}
+    <ul class="clean" style="margin-bottom:10px">
+      {{range sortedKeys $s.Entitlements}}<li><code>{{.}}</code>: <code>{{index $s.Entitlements .}}</code></li>{{end}}
+    </ul>
+    {{end}}
+    {{if $s.PrivacyKeys}}
+    <ul class="clean">
+      {{range sortedKeys $s.PrivacyKeys}}<li><code>{{.}}</code> — {{index $s.PrivacyKeys .}}</li>{{end}}
+    </ul>
+    {{end}}
+  </details>
+  {{end}}
+
+  {{if .ReconViews}}
+  <h2>System &amp; Hardware Signals in This Build ({{len .ReconViews}})</h2>
+  <p class="section-note">Static string and API references found in the current bundle. Presence alone is often normal (for Computer Use, shortcuts, or telemetry SDKs)—pay attention when a release <em>newly adds</em> one in a diff above.</p>
+  <div class="list">
+    {{range .ReconViews}}
+    <div class="recon-card {{if .LikelyNoise}}recon-noise{{end}}">
+      <div class="recon-top">
+        <span class="recon-title">{{.Label}}</span>
+        <code>{{.Signal}}</code>
+        {{if .LikelyNoise}}
+          <span class="badge badge-info">LIKELY STRING REF ({{.NoiseReason}})</span>
+        {{else}}
+          <span class="badge badge-medium">{{.Category}}</span>
+        {{end}}
+      </div>
+      <p class="recon-desc">{{.Explanation}}</p>
+      <div class="cap-keys">Found in: {{join .Files ", "}}</div>
+    </div>
+    {{end}}
+  </div>
+  {{end}}
+
+  {{if .EndpointGroups}}
+  <h2>API &amp; Telemetry Paths ({{len $s.Endpoints}})</h2>
+  <p class="section-note">High-signal backend and telemetry paths referenced inside v{{$s.Version}}, grouped by purpose.</p>
+  {{range .EndpointGroups}}
+  <div class="ep-group">
+    <div class="ep-group-title"><span>{{.Name}}</span><span class="vendor">{{len .Items}} paths</span></div>
+    <div class="ep-chips">
+      {{range capSlice .Items 14}}<span class="ep-chip">{{.}}</span>{{end}}
+    </div>
+    {{if gt (len .Items) 14}}
+    <details class="disclosure" style="margin-top:10px">
+      <summary>Show all {{len .Items}} paths in {{.Name}}</summary>
+      <div class="ep-chips">
+        {{range .Items}}<span class="ep-chip">{{.}}</span>{{end}}
+      </div>
+    </details>
+    {{end}}
+  </div>
+  {{end}}
   {{end}}
 
   {{else}}
@@ -852,23 +1062,34 @@ const diffTmpl = `{{define "page"}}<!doctype html>
     <nav class="links">
       <a href="../../index.html">← Dashboard</a>
       <a href="../../targets/{{.Diff.TargetID}}.html">Client Surface</a>
+      <a href="../../about.html">How It Works</a>
       <a href="{{.Diff.Slug}}.json">Raw JSON</a>
     </nav>
   </header>
 
-  <p class="lead">Generated {{fmtTime $r.GeneratedAt}} · Critical: <strong>{{$r.Summary.Critical}}</strong> · High: <strong>{{$r.Summary.High}}</strong> · Medium: <strong>{{$r.Summary.Medium}}</strong> · Low: <strong>{{$r.Summary.Low}}</strong></p>
+  <section class="verdict {{verdictClass .Verdict.Tone}}">
+    <div class="verdict-head">
+      <span class="badge {{verdictBadgeClass .Verdict.Tone}}">{{.Verdict.Badge}}</span>
+      <span class="verdict-title">{{.Verdict.Headline}}</span>
+    </div>
+    <p class="verdict-body">{{.Verdict.Body}}</p>
+  </section>
+  <p class="meta-line">Generated {{fmtTime $r.GeneratedAt}} · Critical: <strong>{{$r.Summary.Critical}}</strong> · High: <strong>{{$r.Summary.High}}</strong> · Medium: <strong>{{$r.Summary.Medium}}</strong> · Low: <strong>{{$r.Summary.Low}}</strong></p>
 
   <h2>Findings ({{len $r.Findings}})</h2>
   {{if $r.Findings}}
-  <ul class="clean">
+  <div class="list">
     {{range $r.Findings}}
-    <li>
-      <span class="badge {{riskClass .Severity}}">{{upper (printf "%s" .Severity)}}</span>
-      <strong>{{.Title}}</strong>
-      {{if .Detail}}<div class="diff-meta" style="margin-top:4px">{{.Detail}}</div>{{end}}
-    </li>
+    <div class="finding-card f-{{.Severity}}">
+      <div class="finding-top">
+        <span class="badge {{riskClass .Severity}}">{{upper (printf "%s" .Severity)}}</span>
+        <strong>{{.Title}}</strong>
+      </div>
+      {{if .Detail}}<div class="diff-meta">{{.Detail}}</div>{{end}}
+      {{$why := explainFinding .}}{{if $why}}<div class="finding-why">{{$why}}</div>{{end}}
+    </div>
     {{end}}
-  </ul>
+  </div>
   {{else}}
   <p class="lead">No new permissions, opaque binaries, domains, telemetry endpoints, or host-recon indicators detected in this release.</p>
   {{end}}
@@ -881,8 +1102,8 @@ const diffTmpl = `{{define "page"}}<!doctype html>
       {{range capAddedFiles $r.AddedFiles 25}}<tr><td><span class="badge badge-critical">+ ADD</span></td><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td>{{humanBytes .Size}}</td><td>{{printf "%.3f" .Entropy}}</td></tr>{{end}}
       {{$moreAdd := overflowAddedFiles $r.AddedFiles 25}}{{if gt $moreAdd 0}}<tr><td><span class="badge badge-info">+ MORE</span></td><td colspan="4" style="color:var(--muted)"><em>…and {{$moreAdd}} additional files (see <a href="{{.Diff.Slug}}.json">Raw JSON</a> for the complete list)</em></td></tr>{{end}}
       {{range $r.RemovedFiles}}<tr><td><span class="badge badge-info">- REM</span></td><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td>{{humanBytes .Size}}</td><td>{{printf "%.3f" .Entropy}}</td></tr>{{end}}
-      {{range $r.ModifiedFiles}}{{if not (isResignedDylib .)}}<tr><td><span class="badge badge-medium">~ MOD</span></td><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td>{{deltaBytes .OldSize .NewSize}}</td><td>{{printf "%.3f → %.3f" .OldEntropy .NewEntropy}}</td></tr>{{end}}{{end}}
-      {{$resigned := countResignedDylibs $r.ModifiedFiles}}{{if gt $resigned 0}}<tr><td><span class="badge badge-info">~ SIGN</span></td><td colspan="4" style="color:var(--muted)"><em>{{$resigned}} same-size <code>.dylib</code> libraries re-signed/rebuilt with unchanged entropy</em></td></tr>{{end}}
+      {{range $r.ModifiedFiles}}{{if not (isUnchangedResigned .)}}<tr><td><span class="badge badge-medium">~ MOD</span></td><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td>{{deltaBytes .OldSize .NewSize}}</td><td>{{printf "%.3f → %.3f" .OldEntropy .NewEntropy}}</td></tr>{{end}}{{end}}
+      {{$resigned := countUnchangedResigned $r.ModifiedFiles}}{{if gt $resigned 0}}<tr><td><span class="badge badge-info">~ SIGN</span></td><td colspan="4" style="color:var(--muted)"><em>{{$resigned}} same-size binaries/plists re-signed with unchanged entropy (routine build signature refresh)</em></td></tr>{{end}}
     </tbody>
   </table>
   {{end}}
