@@ -2,6 +2,7 @@ package site
 
 import (
 	"bytes"
+	_ "embed"
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
@@ -17,6 +18,9 @@ import (
 	"github.com/tagmark-dev/tagmark-watch/internal/model"
 	"github.com/tagmark-dev/tagmark-watch/internal/store"
 )
+
+//go:embed og-image.png
+var ogImagePNG []byte
 
 type TargetSummary struct {
 	Config        fetch.TargetConfig `json:"config"`
@@ -241,6 +245,11 @@ func Build(cfg *fetch.Config, st *store.Store, outDir string) error {
 	}
 	ab, _ := json.MarshalIndent(apiPayload, "", "  ")
 	if err := os.WriteFile(filepath.Join(outDir, "api", "latest.json"), append(ab, '\n'), 0644); err != nil {
+		return err
+	}
+
+	// 7. Write social preview OG card image
+	if err := os.WriteFile(filepath.Join(outDir, "og-image.png"), ogImagePNG, 0644); err != nil {
 		return err
 	}
 
@@ -889,7 +898,20 @@ const indexTmpl = `{{define "page"}}<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{.Site.SiteTitle}} — AI Client Binary & Telemetry Diffs</title>
+  <title>{{.Site.SiteTitle}} — Independent Security &amp; Binary Changelog for AI Clients</title>
+  <meta name="description" content="{{.Site.SiteDescription}}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{.Site.SiteTitle}}">
+  <meta property="og:title" content="{{.Site.SiteTitle}} — Independent Security &amp; Binary Changelog for AI Clients">
+  <meta property="og:description" content="{{.Site.SiteDescription}}">
+  <meta property="og:url" content="{{.Site.SiteURL}}/">
+  <meta property="og:image" content="{{.Site.SiteURL}}/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{.Site.SiteTitle}} — AI Client Binary &amp; Telemetry Diffs">
+  <meta name="twitter:description" content="{{.Site.SiteDescription}}">
+  <meta name="twitter:image" content="{{.Site.SiteURL}}/og-image.png">
   <link rel="alternate" type="application/rss+xml" title="{{.Site.SiteTitle}} — High &amp; Critical Alerts" href="alerts.xml">
   <link rel="alternate" type="application/rss+xml" title="{{.Site.SiteTitle}} — All Releases" href="feed.xml">
   <link rel="alternate" type="application/feed+json" title="{{.Site.SiteTitle}} JSON Feed" href="feed.json">
@@ -1093,6 +1115,15 @@ const targetTmpl = `{{define "page"}}<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{.Target.Config.Name}} — {{.Site.SiteTitle}}</title>
+  <meta name="description" content="{{.Verdict.Headline}} — Inspect declared macOS entitlements, code signing, endpoints, and release diffs for {{.Target.Config.Name}}.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{.Site.SiteTitle}}">
+  <meta property="og:title" content="{{.Target.Config.Name}} — Security &amp; Permission Surface | {{.Site.SiteTitle}}">
+  <meta property="og:description" content="{{.Verdict.Headline}} — Declared macOS entitlements, code signing, and release diffs for {{.Target.Config.Name}}.">
+  <meta property="og:url" content="{{.Site.SiteURL}}/targets/{{.Target.Config.ID}}.html">
+  <meta property="og:image" content="{{.Site.SiteURL}}/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{.Site.SiteURL}}/og-image.png">
   {{template "styles"}}
 </head>
 <body>
@@ -1359,6 +1390,15 @@ const diffTmpl = `{{define "page"}}<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{.Diff.TargetName}} {{.Diff.Report.FromVersion}} → {{.Diff.Report.ToVersion}} — {{.Site.SiteTitle}}</title>
+  <meta name="description" content="[{{diffBadgeLabel .Diff.Report}}] {{summarizeDiff .Diff.Report}}">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="{{.Site.SiteTitle}}">
+  <meta property="og:title" content="[{{diffBadgeLabel .Diff.Report}}] {{.Diff.TargetName}} {{.Diff.Report.FromVersion}} → {{.Diff.Report.ToVersion}} | {{.Site.SiteTitle}}">
+  <meta property="og:description" content="{{if .Diff.Report.Retrospective}}Retrospective analysis: {{end}}{{summarizeDiff .Diff.Report}}">
+  <meta property="og:url" content="{{.Site.SiteURL}}/{{.Diff.ReportURL}}">
+  <meta property="og:image" content="{{.Site.SiteURL}}/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{.Site.SiteURL}}/og-image.png">
   {{template "styles"}}
 </head>
 <body>
@@ -1503,6 +1543,15 @@ const aboutTmpl = `{{define "page"}}<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How It Works — {{.Site.SiteTitle}}</title>
+  <meta name="description" content="How Tagmark Watch statically inspects AI desktop apps and CLIs for macOS entitlements, code signing, encrypted blobs, and telemetry paths.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{.Site.SiteTitle}}">
+  <meta property="og:title" content="How It Works — {{.Site.SiteTitle}}">
+  <meta property="og:description" content="Methodology, severity &amp; confidence rubric, artifact provenance, and what static analysis can and cannot prove.">
+  <meta property="og:url" content="{{.Site.SiteURL}}/about.html">
+  <meta property="og:image" content="{{.Site.SiteURL}}/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{.Site.SiteURL}}/og-image.png">
   {{template "styles"}}
 </head>
 <body>
@@ -1689,6 +1738,15 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Compare AI Clients — {{.Site.SiteTitle}}</title>
+  <meta name="description" content="Side-by-side macOS entitlements, camera/mic/input permissions, Team IDs, and high-entropy file counts across tracked AI desktop apps and CLIs.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{.Site.SiteTitle}}">
+  <meta property="og:title" content="Compare AI Client Permissions &amp; Signing | {{.Site.SiteTitle}}">
+  <meta property="og:description" content="Side-by-side macOS entitlements, camera/mic/input permissions, Team IDs, and high-entropy file counts across tracked AI desktop apps and CLIs.">
+  <meta property="og:url" content="{{.Site.SiteURL}}/matrix.html">
+  <meta property="og:image" content="{{.Site.SiteURL}}/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{.Site.SiteURL}}/og-image.png">
   {{template "styles"}}
 </head>
 <body>

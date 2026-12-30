@@ -1,31 +1,65 @@
-# Tagmark Watch (`watch.tagmark.dev`)
+# Tagmark Watch
 
-Automated static security, permission, binary, and telemetry diff tracker for AI desktop apps & CLIs.
+**Live dashboard:** [watch.tagmark.dev](https://watch.tagmark.dev) · **Compare all clients:** [watch.tagmark.dev/matrix.html](https://watch.tagmark.dev/matrix.html) · **Alerts RSS:** [`alerts.xml`](https://watch.tagmark.dev/alerts.xml)
 
-Companion to **[Tagmark](https://tagmark.dev)** (which audits local agent transcripts/configs for secret leaks and plants post-egress canaries). **Tagmark Watch** covers the **client wrapper layer**—catching silent modules, opaque/encrypted payloads, new macOS entitlements, privacy permission requests, telemetry endpoints, and host-recon indicators introduced across app updates.
+An independent, verifiable security and binary changelog for AI desktop apps and CLIs.
 
-Built in pure Go (**stdlib only, zero third-party dependencies**) so the same analyzer runs both:
-- **In CI** (powering `watch.tagmark.dev` with public diffs, RSS, JSON Feed, and JSON API), and
-- **Locally** on your machine (or embedded straight into `tagmark`).
+Companion to **[Tagmark](https://tagmark.dev)** (which audits local agent transcripts/configs for secret leaks and plants post-egress canaries). **Tagmark Watch** monitors the **client distribution layer**—tracking macOS entitlements, TCC privacy prompts, code-signing identities, SHA-256 artifact provenance, Electron ASAR internals, high-entropy/encrypted payloads, API/telemetry paths, and static host-recon references across upstream updates.
+
+Built in pure Go (**stdlib only, zero third-party dependencies**) so the same binary runs both in CI (powering `watch.tagmark.dev`) and locally on your machine.
 
 ---
 
-## Quickstart
+## Currently Tracked Clients
 
-Requires **Go 1.24+**. On macOS, `.dmg` mounting uses built-in `hdiutil` and `.app` `Info.plist` parsing uses built-in `plutil`.
+All 7 tracked clients are verified against official upstream distribution feeds with SHA-256 artifact provenance and strict macOS `codesign` inspection:
+
+| Client | Vendor | Channel | Live Surface |
+| :--- | :--- | :--- | :--- |
+| **Claude Desktop** | Anthropic (`Q6L2SF6YDW`) | Squirrel (`downloads.claude.ai`) | [Inspect →](https://watch.tagmark.dev/targets/claude-desktop.html) |
+| **Claude Code** | Anthropic (`Q6L2SF6YDW`) | npm (`darwin-arm64` native binary + wrapper) | [Inspect →](https://watch.tagmark.dev/targets/claude-code.html) |
+| **ChatGPT / Codex Desktop** | OpenAI (`2DC432GLL2`) | Sparkle Appcast | [Inspect →](https://watch.tagmark.dev/targets/chatgpt-desktop.html) |
+| **Codex CLI** | OpenAI (`2DC432GLL2`) | GitHub Releases (`aarch64-apple-darwin`) | [Inspect →](https://watch.tagmark.dev/targets/codex-cli.html) |
+| **Cursor** | Anysphere (`VDXQ22DGB9`) | Direct JSON API | [Inspect →](https://watch.tagmark.dev/targets/cursor.html) |
+| **OpenCode Desktop** | Anomaly (`5NZ4Q7NXJ4`) | GitHub Releases | [Inspect →](https://watch.tagmark.dev/targets/opencode-desktop.html) |
+| **T3 Code** | T3 Tools (`ARK85ZXQ4Z`) | GitHub Releases | [Inspect →](https://watch.tagmark.dev/targets/t3-code.html) |
+
+See all declared permissions, Team IDs, and high-entropy counts side-by-side at **[watch.tagmark.dev/matrix.html](https://watch.tagmark.dev/matrix.html)**.
+
+---
+
+## Retrospective Validation (December 2026 Claude Desktop Builds)
+
+To test whether generic static diffing—without hardcoded incident names—would have surfaced the December 2026 encrypted `umber-finch.bin` module in Claude Desktop, we backfilled 6 official macOS universal archives from `downloads.claude.ai` (each `codesign`-verified as `Q6L2SF6YDW`) and ran the analyzer blind:
+
+| Release Transition | Vendor Released | Verdict | Generic Detection |
+| :--- | :--- | :--- | :--- |
+| `19.9903.1` → `19.28495.1` | 2026-12-15 | `CRITICAL` (`RETROSPECTIVE`) | New high-entropy binary inside `app.asar` (`51.5 KB`, entropy `7.996`) — [Report](https://watch.tagmark.dev/reports/claude-desktop/19.9903.1__to__19.28495.1.html) |
+| `19.28495.1` → `19.39161.1` | 2026-12-17 | `HIGH` (`RETROSPECTIVE`) | Modified high-entropy binary (`51.5 KB → 186.9 KB`, entropy `7.999`) — [Report](https://watch.tagmark.dev/reports/claude-desktop/19.28495.1__to__19.39161.1.html) |
+| `19.39161.1` → `19.56994.1` | 2026-12-22 | `HIGH` (`RETROSPECTIVE`) | Modified high-entropy binary (`186.9 KB → 248.8 KB`, entropy `7.999`) — [Report](https://watch.tagmark.dev/reports/claude-desktop/19.39161.1__to__19.56994.1.html) |
+| `19.56994.1` → `20.3155.1` | 2026-12-24 | `HIGH` (`RETROSPECTIVE`) | Modified high-entropy binary (`248.8 KB → 249.6 KB`, entropy `7.999`) — [Report](https://watch.tagmark.dev/reports/claude-desktop/19.56994.1__to__20.3155.1.html) |
+| `20.3155.1` → `20.10192.0` | 2026-12-29 | `MEDIUM` + Notable Removal | Previously flagged high-entropy binary removed — [Report](https://watch.tagmark.dev/reports/claude-desktop/20.3155.1__to__20.10192.0.html) |
+
+> **Honesty & scope note:** All backfilled snapshots and diffs are explicitly marked `RETROSPECTIVE` with separate **Released** and **Scanned/Analyzed** timestamps (and excluded from live alert feeds). Static binary indicators establish structural changes in shipping artifacts; they do not establish runtime behavior.
+
+---
+
+## Quickstart (Run Locally)
+
+Requires **Go 1.24+**. On macOS, `.dmg` mounting uses built-in `hdiutil`, `Info.plist` parsing uses `plutil`, and signing verification uses `codesign`.
 
 ```bash
 go build -o tagmark-watch ./cmd/tagmark-watch
 
-# 1. See which AI apps & cached CLI versions are installed locally
+# 1. Discover installed AI apps & cached CLI releases on this Mac
 ./tagmark-watch discover
 
-# 2. Scan an installed app bundle, directory, binary, or .tgz tarball
+# 2. Scan an app bundle, directory, binary, or .tgz tarball
 ./tagmark-watch scan /Applications/Claude.app
 ./tagmark-watch scan /Applications/Claude.app --format json --save-snapshot claude.json
 
-# 3. Compare two releases (or two saved snapshot JSON files)
-./tagmark-watch diff /path/to/old-release /path/to/new-release --name "Codex CLI" --from-version 0.179.0 --to-version 0.180.0
+# 3. Compare two builds or two saved snapshot JSON files
+./tagmark-watch diff old.json new.json
 ```
 
 ---
@@ -34,118 +68,57 @@ go build -o tagmark-watch ./cmd/tagmark-watch
 
 | Command | Description |
 | :--- | :--- |
-| `tagmark-watch discover` | Lists installed AI desktop apps (`/Applications/*.app`) and cached multi-version local CLI releases (Claude Code, Codex). |
+| `tagmark-watch discover` | Lists installed AI desktop apps (`/Applications/*.app`) and cached multi-version local CLI releases. |
 | `tagmark-watch scan <path>` | Inspects a `.app` bundle, directory, standalone binary, or `.tgz`/`.tar.gz` archive. Flags: `--name`, `--version`, `--format md\|json`, `--out FILE`, `--save-snapshot FILE`. |
 | `tagmark-watch diff <old> <new>` | Diffs two release paths or two `.json` snapshots. Flags: `--name`, `--from-version`, `--to-version`, `--format md\|json`, `--out FILE`. |
-| `tagmark-watch ingest <target-id> <path>` | Scans a local build into `data/snapshots/<target-id>/` and automatically computes & saves a diff if a previous version exists. Flags: `--version`, `--targets`, `--data`. |
-| `tagmark-watch sync` | Polls upstream feeds in `targets.json`, downloads/unpacks new versions, updates `data/`, writes CI job summaries for `HIGH`/`CRITICAL` diffs, and rebuilds `site/`. Flags: `--targets`, `--target ID`, `--data`, `--site`, `--dry-run`, `--force`. |
-| `tagmark-watch build-site` | Rebuilds `site/` (`index.html`, `about.html`, `targets/*.html`, `reports/*/*.html`, `feed.xml`, `feed.json`, `api/latest.json`, `CNAME`) from `data/` and `targets.json`. Flags: `--targets`, `--data`, `--out`. |
-
-### Example: Seeding from local installs & previewing the site
-
-```bash
-./tagmark-watch ingest claude-desktop /Applications/Claude.app
-./tagmark-watch ingest chatgpt-desktop /Applications/ChatGPT.app
-./tagmark-watch build-site
-
-# Preview locally
-python3 -m http.server 8765 --bind 127.0.0.1 --directory site
-# Open http://127.0.0.1:8765/
-```
-
-### Example: Checking upstream feeds before downloading
-
-```bash
-# Dry-run checks latest upstream versions without downloading anything
-./tagmark-watch sync --dry-run
-
-# Sync a single target end-to-end
-./tagmark-watch sync --target claude-desktop
-
-# Sync all configured targets
-./tagmark-watch sync
-```
+| `tagmark-watch ingest <target-id> <path>` | Scans a local build into `data/snapshots/<target-id>/` and computes a diff against the previous snapshot. |
+| `tagmark-watch sync` | Polls upstream feeds in `targets.json`, detects new or silently replaced releases, verifies provenance & signing, updates `data/health.json`, and rebuilds `site/`. Flags: `--targets`, `--target ID`, `--data`, `--site`, `--dry-run`, `--write-health`, `--force`. |
+| `tagmark-watch rediff` | Recomputes all stored release diffs under `data/diffs/` using the current analyzer rules and rebuilds `site/`. |
+| `tagmark-watch build-site` | Rebuilds `site/` (`index.html`, `matrix.html`, `about.html`, `targets/*.html`, `reports/*/*.html`, `alerts.xml`, `alerts.json`, `feed.xml`, `feed.json`, `api/latest.json`, `og-image.png`, `CNAME`). |
 
 ---
 
-## Severity Rubric
+## Severity & Confidence Model
+
+Each finding separates **Impact** (`CRITICAL` / `HIGH` / `MEDIUM` / `INFO`) from **Evidence Confidence** (`high` / `medium` / `low`):
 
 | Risk Level | What Triggers It |
 | :--- | :--- |
-| **`CRITICAL`** | New opaque/high-entropy binary (entropy >= 7.5, non-standard archive/media), existing file suddenly becoming high-entropy/encrypted, new WebAssembly (`.wasm`) module (excluding Vite/Webpack content-hash rebuilds), new sensitive macOS entitlement or `Info.plist` privacy permission, or new `input_monitoring` / `dynamic_loader` recon indicator. |
-| **`HIGH`** | New native binary (`.node`, `.dylib`, Mach-O, ELF, PE), new telemetry/analytics domain, new sensitive API/telemetry path (`/device_check*`, `/api/event_logging*`, `/v1/telemetry*`, `/attest*`, `/fingerprint*`), or new hardware/network/security-posture recon indicator. |
-| **`MEDIUM`** | New external domain, new general API path, new non-sensitive entitlement, or new custom URL scheme. |
-| **`INFO`** | Routine code/binary updates with no new permissions, opaque payloads, domains, endpoints, or recon indicators. |
-
----
-
-## Adding or Editing Targets (`targets.json`)
-
-Each entry in `targets.json` uses one of 6 built-in upstream fetchers:
-
-```jsonc
-// 1. npm package
-{ "type": "npm", "package": "@anthropic-ai/claude-code" }
-
-// 2. GitHub Releases (regex matches asset name; optional npm fallback)
-{ "type": "github_release", "repo": "anomalyco/opencode", "asset_pattern": "opencode-desktop-mac-arm64\\.(dmg|zip)$" }
-
-// 3. Squirrel RELEASES.json (Electron macOS updater)
-{ "type": "squirrel_json", "url": "https://downloads.claude.ai/releases/darwin/universal/RELEASES.json" }
-
-// 4. Sparkle Appcast XML (macOS native/hybrid apps)
-{ "type": "sparkle_appcast", "url": "https://persistent.oaistatic.com/codex-app-prod/appcast.xml" }
-
-// 5. Generic JSON update API (expects version|name + downloadUrl|url)
-{ "type": "json_api", "url": "https://www.cursor.com/api/download?platform=darwin-arm64&releaseTrack=stable" }
-
-// 6. Homebrew Cask JSON API (automatically prefers arm64 variation)
-{ "type": "homebrew_cask", "cask": "some-cask-token" }
-```
-
-Currently tracked in `targets.json`:
-- `claude-code` (Anthropic, `npm`)
-- `codex-cli` (OpenAI, `github_release` + `npm` fallback)
-- `claude-desktop` (Anthropic, `squirrel_json`)
-- `chatgpt-desktop` (OpenAI, `sparkle_appcast`)
-- `opencode-desktop` (Anomaly, `github_release`)
-- `t3-code` (T3 Tools, `github_release`)
-- `cursor` (Anysphere, `json_api`)
-
----
-
-## Deploying `watch.tagmark.dev` (GitHub Actions + GitHub Pages)
-
-The included workflow [`.github/workflows/watch.yml`](.github/workflows/watch.yml) runs every 6 hours: a fast `ubuntu-latest` check job polls upstream feeds first and only spins up `macos-latest` when a new release is detected (so unchanged runs deploy in seconds), then commits updated metadata snapshots/diffs under `data/` and deploys `site/` to GitHub Pages.
-
-1. **Create a GitHub repository** (e.g. `tagmark-dev/tagmark-watch`) and push this directory.
-2. **Enable GitHub Pages:**
-   - Go to **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
-3. **Configure custom domain DNS (`watch.tagmark.dev`):**
-   - Add a `CNAME` record at your DNS provider: `watch` → `<org-or-user>.github.io`.
-   - `tagmark-watch build-site` automatically writes `site/CNAME` from `site_url` in `targets.json`.
-   - Once DNS propagates, enable **Enforce HTTPS** in GitHub Pages settings.
-4. **Run the first sync manually:**
-   - Go to **Actions → Tagmark Watch Sync → Run workflow** (optionally pass a single `target` ID to test first).
-
-> **Note on `data/` hygiene:** Snapshots store only hashes, sizes, entropy scores, entitlements, domain/endpoint sets, and indicator names—never proprietary source code or binaries—so committing `data/` keeps the git repo lightweight and legally clean.
+| **`CRITICAL`** | Correlated multi-signal changes, new unexplained high-entropy/encrypted binary (entropy ≥ 7.5, non-standard archive/media), existing file becoming encrypted, silent same-version artifact replacement, invalid macOS code signature / Team ID change, new sensitive macOS entitlement or TCC privacy prompt, or new executable `input_monitoring` hook. |
+| **`HIGH`** | Modified high-entropy/encrypted binary, unknown high-entropy resource pack, new native binary (`.node`, `.dylib`, Mach-O, ELF, PE), new Wasm bundle, new telemetry domain/endpoint, or executable hardware/network recon reference. |
+| **`MEDIUM`** | New external domain, general API path, low-entropy binary data file, non-sensitive entitlement, or custom URL scheme. |
+| **`INFO` / `REMOVALS`** | Routine updates with no new capability/telemetry/payload signals, or permission/telemetry removals surfaced under Notable Removals. |
+| **`INCOMPLETE`** | One or more archives (e.g., corrupted ASAR) or per-target expectations (`min_native_binaries`) failed—never shown as a clean verdict. |
 
 ---
 
 ## Feeds, Alerts & Machine-Readable API
 
-Once deployed (or served locally), consumers can subscribe or automate against:
-- **High & Critical Alerts RSS:** `/alerts.xml` (only `HIGH`/`CRITICAL` diffs — works with RSS readers, Slack `/feed subscribe https://watch.tagmark.dev/alerts.xml`, Discord)
-- **High & Critical Alerts JSON Feed:** `/alerts.json` (structured JSON Feed 1.1 for webhooks/bots)
-- **Email Alerts via GitHub:** CI automatically opens a GitHub Issue labeled `alert` on every `HIGH`/`CRITICAL` diff—watchers of the repo (**Watch → Custom → Issues**) get instant email alerts with zero signup
-- **All Releases RSS & JSON Feed:** `/feed.xml` and `/feed.json`
-- **Latest status API:** `/api/latest.json` (latest snapshot stats and risk badge per tracked client)
-- **Per-release JSON:** `/reports/<target-id>/<from>__to__<to>.json`
+No signup required:
+- **High & Critical Alerts RSS:** `https://watch.tagmark.dev/alerts.xml` (works in RSS readers and Slack via `/feed subscribe https://watch.tagmark.dev/alerts.xml`)
+- **High & Critical Alerts JSON Feed 1.1:** `https://watch.tagmark.dev/alerts.json`
+- **Email Alerts via GitHub Issues:** CI opens a GitHub Issue labeled `alert` on every live `HIGH`/`CRITICAL` diff—click **Watch → Custom → Issues** on this repo
+- **All Releases RSS & JSON Feed:** `https://watch.tagmark.dev/feed.xml` and `https://watch.tagmark.dev/feed.json`
+- **Latest Status JSON API:** `https://watch.tagmark.dev/api/latest.json`
+- **Per-Release Diff JSON:** `https://watch.tagmark.dev/reports/<target-id>/<from>__to__<to>.json`
+
+---
+
+## Adding a New AI Client (PRs Welcome)
+
+Add an entry to [`targets.json`](targets.json) using one of the 6 built-in upstream fetchers (`npm` with optional `platform_package`, `github_release`, `squirrel_json`, `sparkle_appcast`, `json_api`, or `homebrew_cask`) plus `"expectations": { "min_native_binaries": 1 }`, then test locally:
+
+```bash
+./tagmark-watch sync --target your-new-client --dry-run
+```
+
+> **Note on `data/` hygiene:** Stored snapshots record only structural metadata (hashes, sizes, entropy, entitlements, signing identity, domain/endpoint sets, and indicator names)—never proprietary source code or redistributed binaries.
 
 ---
 
 ## Running Tests
 
 ```bash
-go test -v ./...
+go vet ./...
+go test -v -cover ./...
 ```
