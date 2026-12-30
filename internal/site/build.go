@@ -22,6 +22,9 @@ import (
 //go:embed og-image.png
 var ogImagePNG []byte
 
+//go:embed favicon.svg
+var faviconSVG []byte
+
 type TargetSummary struct {
 	Config        fetch.TargetConfig `json:"config"`
 	Snapshot      *model.Snapshot    `json:"snapshot,omitempty"`
@@ -255,8 +258,11 @@ func Build(cfg *fetch.Config, st *store.Store, outDir string) error {
 		return err
 	}
 
-	// 7. Write social preview OG card image
+	// 7. Write social preview OG card image & favicon
 	if err := os.WriteFile(filepath.Join(outDir, "og-image.png"), ogImagePNG, 0644); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(outDir, "favicon.svg"), faviconSVG, 0644); err != nil {
 		return err
 	}
 
@@ -681,6 +687,7 @@ func renderTemplate(outPath, tmplSrc string, data any) error {
 }
 
 const sharedCSS = `{{define "styles"}}
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta name="color-scheme" content="light dark">
 <script>try{var t=localStorage.getItem("color-scheme");if(t==="light"||t==="dark")document.querySelector('meta[name="color-scheme"]').content=t;}catch(e){}</script>
 <style>
@@ -763,13 +770,15 @@ const sharedCSS = `{{define "styles"}}
 
   /* Header & Navigation */
   header.top {
-    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
     gap: 10px 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
   }
   .brand-name {
+    display: inline-flex; align-items: center; gap: 9px;
     font-size: 1.06rem; font-weight: 650; letter-spacing: -0.02em; color: var(--text);
     text-decoration: none; white-space: nowrap;
   }
+  .brand-mark { display: block; flex-shrink: 0; }
   .brand-name:hover { color: var(--text); text-decoration: none; }
   nav.links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; font-size: 0.87rem; }
   nav.links a { color: var(--muted); white-space: nowrap; padding-bottom: 3px; border-bottom: 1.5px solid transparent; }
@@ -1159,7 +1168,7 @@ const sharedCSS = `{{define "styles"}}
   .theme-toggle { font-size: 0.8rem; color: var(--muted); }
   .theme-toggle:hover { color: var(--text); }
 </style>
-{{end}}{{define "themeScript"}}
+{{end}}{{define "brandMark"}}<svg class="brand-mark" width="22" height="22" viewBox="11 11 42 42" fill="none" aria-hidden="true"><path d="M 47.91 33.67 A 16 16 0 1 1 30.33 16.09" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><rect x="35.31" y="16.69" width="16" height="8" rx="3" transform="rotate(45 43.31 20.69)" fill="#ef5b3a"/></svg>{{end}}{{define "themeScript"}}
 <script>
 (() => {
   const meta = document.querySelector('meta[name="color-scheme"]');
@@ -1217,7 +1226,7 @@ const indexTmpl = `{{define "page"}}<!doctype html>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="wrap">
   <header class="top">
-    <a class="brand-name" href="index.html">{{.Site.SiteTitle}}</a>
+    <a class="brand-name" href="index.html">{{template "brandMark"}}<span>{{.Site.SiteTitle}}</span></a>
     <nav class="links" aria-label="Primary">
       <a href="matrix.html">Compare</a>
       <a href="about.html">How it works</a>
@@ -1461,7 +1470,7 @@ const targetTmpl = `{{define "page"}}<!doctype html>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="wrap">
   <header class="top">
-    <a class="brand-name" href="../index.html">{{.Site.SiteTitle}}</a>
+    <a class="brand-name" href="../index.html">{{template "brandMark"}}<span>{{.Site.SiteTitle}}</span></a>
     <nav class="links" aria-label="Primary">
       <a href="../matrix.html">Compare</a>
       <a href="../about.html">How it works</a>
@@ -1774,7 +1783,7 @@ const diffTmpl = `{{define "page"}}<!doctype html>
 <div class="wrap">
   {{$r := .Diff.Report}}
   <header class="top">
-    <a class="brand-name" href="../../index.html">{{.Site.SiteTitle}}</a>
+    <a class="brand-name" href="../../index.html">{{template "brandMark"}}<span>{{.Site.SiteTitle}}</span></a>
     <nav class="links" aria-label="Primary">
       <a href="../../matrix.html">Compare</a>
       <a href="../../about.html">How it works</a>
@@ -2027,7 +2036,7 @@ const aboutTmpl = `{{define "page"}}<!doctype html>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="wrap">
   <header class="top">
-    <a class="brand-name" href="index.html">{{.Site.SiteTitle}}</a>
+    <a class="brand-name" href="index.html">{{template "brandMark"}}<span>{{.Site.SiteTitle}}</span></a>
     <nav class="links" aria-label="Primary">
       <a href="matrix.html">Compare</a>
       <a href="about.html" aria-current="page">How it works</a>
@@ -2197,7 +2206,7 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="wrap">
   <header class="top">
-    <a class="brand-name" href="index.html">{{.Site.SiteTitle}}</a>
+    <a class="brand-name" href="index.html">{{template "brandMark"}}<span>{{.Site.SiteTitle}}</span></a>
     <nav class="links" aria-label="Primary">
       <a href="matrix.html" aria-current="page">Compare</a>
       <a href="about.html">How it works</a>
