@@ -84,8 +84,8 @@ Each finding separates **Impact** (`CRITICAL` / `HIGH` / `MEDIUM` / `INFO`) from
 
 | Risk Level | What Triggers It |
 | :--- | :--- |
-| **`CRITICAL`** | Correlated multi-signal changes, new unexplained high-entropy/encrypted binary (entropy ≥ 7.5, non-standard archive/media), existing file becoming encrypted, silent same-version artifact replacement, invalid macOS code signature / Team ID change, new sensitive macOS entitlement or TCC privacy prompt, or new executable `input_monitoring` hook. |
-| **`HIGH`** | Modified high-entropy/encrypted binary, unknown high-entropy resource pack, new native binary (`.node`, `.dylib`, Mach-O, ELF, PE), new Wasm bundle, new telemetry domain/endpoint, or executable hardware/network recon reference. |
+| **`CRITICAL`** | Correlated multi-signal changes, new unexplained high-entropy/encrypted binary (entropy ≥ 7.5, non-standard archive/media), existing file becoming encrypted, silent same-version artifact replacement, invalid macOS code signature / Team ID change, or new sensitive macOS entitlement or TCC privacy prompt. |
+| **`HIGH`** | Modified high-entropy/encrypted binary, unknown high-entropy resource pack, new native binary (`.node`, `.dylib`, Mach-O, ELF, PE), new Wasm module/bundle, new telemetry domain/endpoint, or static input-monitoring / hardware / network recon reference. |
 | **`MEDIUM`** | New external domain, general API path, low-entropy binary data file, non-sensitive entitlement, or custom URL scheme. |
 | **`INFO` / `REMOVALS`** | Routine updates with no new capability/telemetry/payload signals, or permission/telemetry removals surfaced under Notable Removals. |
 | **`INCOMPLETE`** | One or more archives (e.g., corrupted ASAR) or per-target expectations (`min_native_binaries`) failed—never shown as a clean verdict. |
@@ -122,3 +122,9 @@ Add an entry to [`targets.json`](targets.json) using one of the 6 built-in upstr
 go vet ./...
 go test -v -cover ./...
 ```
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE).

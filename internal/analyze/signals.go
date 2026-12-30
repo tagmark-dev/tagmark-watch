@@ -118,7 +118,8 @@ var nonEndpointFileExts = []string{
 
 // Noisy spec/license/boilerplate domains filtered from domain inventory.
 var ignoredDomainSuffixes = []string{
-	"w3.org", "example.com", "example.org", "example.net", "localhost",
+	"w3.org", "example.com", "example.org", "example.net", "example.dev", "foo.com", "bar.com", "localhost",
+	"csswg.org", "acme.slack.com",
 	"apache.org", "gnu.org", "ietf.org", "unicode.org", "spdx.org",
 	"creativecommons.org", "opensource.org", "ecma-international.org",
 	"purl.org", "openxmlformats.org", "xml.org", "oasis-open.org",
@@ -415,6 +416,17 @@ var knownTLDs = map[string]bool{
 	"bot": true, "pro": true, "live": true, "work": true, "team": true,
 	"space": true, "zone": true, "world": true, "health": true, "internal": true,
 	"local": true, "corp": true, "lan": true, "cc": true, "ac": true,
+}
+
+// IsIgnoredDomain reports whether host is a known spec/license/placeholder domain.
+func IsIgnoredDomain(host string) bool {
+	lower := strings.ToLower(strings.TrimSpace(host))
+	for _, bad := range ignoredDomainSuffixes {
+		if lower == bad || strings.HasSuffix(lower, "."+bad) {
+			return true
+		}
+	}
+	return false
 }
 
 func isValidInterestingDomain(host string) bool {

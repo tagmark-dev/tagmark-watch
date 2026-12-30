@@ -3,21 +3,21 @@
   "from_version": "2.5.1",
   "to_version": "2.6.0",
   "published_at": "2026-12-17T08:44:52Z",
-  "generated_at": "2026-12-30T04:45:01.614151Z",
+  "generated_at": "2026-12-30T04:54:51.40775Z",
   "retrospective": true,
-  "risk_level": "critical",
+  "risk_level": "high",
   "scan_status": "COMPLETE",
   "framework_migration": "Electron/ASAR runtime removed (migrated to native binary architecture)",
   "summary": {
-    "critical": 2,
-    "high": 0,
-    "medium": 10,
+    "critical": 0,
+    "high": 2,
+    "medium": 7,
     "low": 0,
     "info": 2
   },
   "findings": [
     {
-      "severity": "critical",
+      "severity": "high",
       "confidence": "medium",
       "category": "host_recon",
       "title": "New input_monitoring indicator: CGEventTapCreate",
@@ -29,7 +29,7 @@
       }
     },
     {
-      "severity": "critical",
+      "severity": "high",
       "confidence": "medium",
       "category": "host_recon",
       "title": "New input_monitoring indicator: addGlobalMonitorForEvents",
@@ -50,16 +50,6 @@
         "location": "Contents/Info.plist",
         "evidence_type": "Info.plist TCC usage description",
         "runtime_status": "Requires user prompt on macOS"
-      }
-    },
-    {
-      "severity": "medium",
-      "confidence": "medium",
-      "category": "network_domain",
-      "title": "New external domain referenced: acme.slack.com",
-      "evidence": {
-        "evidence_type": "Static URL string extraction",
-        "runtime_status": "Unverified (static analysis)"
       }
     },
     {
@@ -87,26 +77,6 @@
       "confidence": "medium",
       "category": "network_domain",
       "title": "New external domain referenced: api.portkey.ai",
-      "evidence": {
-        "evidence_type": "Static URL string extraction",
-        "runtime_status": "Unverified (static analysis)"
-      }
-    },
-    {
-      "severity": "medium",
-      "confidence": "medium",
-      "category": "network_domain",
-      "title": "New external domain referenced: blog.example.dev",
-      "evidence": {
-        "evidence_type": "Static URL string extraction",
-        "runtime_status": "Unverified (static analysis)"
-      }
-    },
-    {
-      "severity": "medium",
-      "confidence": "medium",
-      "category": "network_domain",
-      "title": "New external domain referenced: docs.example.dev",
       "evidence": {
         "evidence_type": "Static URL string extraction",
         "runtime_status": "Unverified (static analysis)"
@@ -178,6 +148,12 @@
       "severity": "info",
       "confidence": "high",
       "category": "notable_removal",
+      "title": "macOS privacy permission prompt removed: NSCameraUsageDescription"
+    },
+    {
+      "severity": "info",
+      "confidence": "high",
+      "category": "notable_removal",
       "title": "macOS privacy permission prompt removed: NSAudioCaptureUsageDescription"
     },
     {
@@ -185,12 +161,6 @@
       "confidence": "high",
       "category": "notable_removal",
       "title": "macOS privacy permission prompt removed: NSBluetoothAlwaysUsageDescription"
-    },
-    {
-      "severity": "info",
-      "confidence": "high",
-      "category": "notable_removal",
-      "title": "macOS privacy permission prompt removed: NSCameraUsageDescription"
     },
     {
       "severity": "info",
@@ -377,12 +347,9 @@
     }
   ],
   "added_domains": [
-    "acme.slack.com",
     "anoma-ly.slack.com",
     "api.perplexity.ai",
     "api.portkey.ai",
-    "blog.example.dev",
-    "docs.example.dev",
     "ghostty.org",
     "opncd.ai",
     "terraria.wiki.gg"
@@ -795,7 +762,6 @@
     "downloads.mailchimp.com",
     "dpm.demdex.net",
     "drafts.css-houdini.org",
-    "drafts.csswg.org",
     "ds-4047.kxcdn.com",
     "ds.uncn.jp",
     "dsp.adfarm1.adition.com",

@@ -316,10 +316,13 @@ func TestOpenCodeFrameworkMigrationDoesNotFalseCorrelate(t *testing.T) {
 	if rep.CorrelatedAlert {
 		t.Fatalf("compressed .pack assets + input hooks across a framework rewrite must NOT trigger CorrelatedAlert: %+v", rep.Findings)
 	}
-	// Only the 2 input_monitoring hooks should be CRITICAL; NSLocalNetworkUsageDescription is MEDIUM,
-	// and locales.pack / sounds.pack are HIGH (resource packs).
-	if rep.Summary.Critical != 2 {
-		t.Fatalf("expected exactly 2 underlying critical findings (no double counting, local network non-critical), got %d: %+v", rep.Summary.Critical, rep.Findings)
+	// Input monitoring hooks are calibrated to HIGH (medium confidence), locales/sounds .pack to HIGH,
+	// and NSLocalNetworkUsageDescription to MEDIUM — so zero CRITICAL alerts fire on this rewrite.
+	if rep.Summary.Critical != 0 {
+		t.Fatalf("expected 0 critical findings for framework migration with input hooks + .pack + local network, got %d: %+v", rep.Summary.Critical, rep.Findings)
+	}
+	if rep.Summary.High != 4 {
+		t.Fatalf("expected 4 high findings (2 input hooks + 2 resource packs), got %d: %+v", rep.Summary.High, rep.Findings)
 	}
 
 	// Even WITHOUT a framework migration, resource packs + input_monitoring alone must NOT correlate.

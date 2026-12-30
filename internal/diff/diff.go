@@ -284,6 +284,7 @@ func Compare(from, to *model.Snapshot) *model.DiffReport {
 	}
 	pairedOld := make(map[string]bool)
 	addedWasmByDir := make(map[string][]model.FileEntry)
+	addedDataByDir := make(map[string][]model.FileEntry)
 
 	for _, nf := range to.Files {
 		of, exists := oldFiles[nf.Path]
@@ -353,19 +354,8 @@ func Compare(from, to *model.Snapshot) *model.DiffReport {
 					})
 				}
 			case nf.Kind == "opaque_bin":
-				rep.Findings = append(rep.Findings, model.Finding{
-					Severity:   model.SeverityMedium,
-					Confidence: model.ConfidenceHigh,
-					Category:   "binary_asset",
-					Title:      fmt.Sprintf("New binary data file added: %s", nf.Path),
-					Detail:     fmt.Sprintf("kind=%s size=%s entropy=%.3f", nf.Kind, humanBytes(nf.Size), nf.Entropy),
-					Path:       nf.Path,
-					Evidence: &model.FindingEvidence{
-						Location:      nf.Path,
-						EvidenceType:  "File manifest inventory",
-						RuntimeStatus: "Unverified (static analysis)",
-					},
-				})
+				dir := path.Dir(nf.Path)
+				addedDataByDir[dir] = append(addedDataByDir[dir], nf)
 			case nf.Kind == "wasm":
 				dir := path.Dir(nf.Path)
 				addedWasmByDir[dir] = append(addedWasmByDir[dir], nf)
@@ -427,6 +417,50 @@ func Compare(from, to *model.Snapshot) *model.DiffReport {
 		}
 	}
 
+	// Group bulk low-entropy binary data additions in the same directory so plugin/catalog
+	// packs don't flood the findings list.
+	for dir, entries := range addedDataByDir {
+		if len(entries) <= 3 {
+			for _, nf := range entries {
+				rep.Findings = append(rep.Findings, model.Finding{
+					Severity:   model.SeverityMedium,
+					Confidence: model.ConfidenceHigh,
+					Category:   "binary_asset",
+					Title:      fmt.Sprintf("New binary data file added: %s", nf.Path),
+					Detail:     fmt.Sprintf("kind=%s size=%s entropy=%.3f", nf.Kind, humanBytes(nf.Size), nf.Entropy),
+					Path:       nf.Path,
+					Evidence: &model.FindingEvidence{
+						Location:      nf.Path,
+						EvidenceType:  "File manifest inventory",
+						RuntimeStatus: "Unverified (static analysis)",
+					},
+				})
+			}
+		} else {
+			var totalSz int64
+			samples := make([]string, 0, 3)
+			for i, nf := range entries {
+				totalSz += nf.Size
+				if i < 3 {
+					samples = append(samples, path.Base(nf.Path))
+				}
+			}
+			rep.Findings = append(rep.Findings, model.Finding{
+				Severity:   model.SeverityMedium,
+				Confidence: model.ConfidenceHigh,
+				Category:   "binary_asset",
+				Title:      fmt.Sprintf("%d new binary data files added in %s/", len(entries), dir),
+				Detail:     fmt.Sprintf("total=%s; e.g. %s", humanBytes(totalSz), strings.Join(samples, ", ")),
+				Path:       dir,
+				Evidence: &model.FindingEvidence{
+					Location:      dir + "/",
+					EvidenceType:  "File manifest inventory",
+					RuntimeStatus: "Unverified (static analysis)",
+				},
+			})
+		}
+	}
+
 	// Score new Wasm modules consistently as HIGH (high confidence), grouped cleanly when bulk-added
 	// in the same directory so syntax/document bundles don't flood the report.
 	for dir, entries := range addedWasmByDir {
@@ -477,7 +511,7 @@ func Compare(from, to *model.Snapshot) *model.DiffReport {
 	}
 
 	// 5. Network surface diff (domains + cleaned API endpoints)
-	rep.AddedDomains, rep.RemovedDomains = diffStringSets(from.Domains, to.Domains)
+	rep.AddedDomains, rep.RemovedDomains = diffStringSets(filterInterestingDomains(from.Domains), filterInterestingDomains(to.Domains))
 	for _, d := range rep.AddedDomains {
 		sev := model.SeverityMedium
 		if isTelemetryDomain(d) {
@@ -550,8 +584,12 @@ func Compare(from, to *model.Snapshot) *model.DiffReport {
 			switch {
 			case r.Signal == "WebAssembly.compile" || r.Signal == "WebAssembly.instantiate":
 				sev = model.SeverityMedium
-			case r.Category == "input_monitoring" || r.Category == "dynamic_loader":
+			case r.Category == "dynamic_loader":
 				sev = model.SeverityCritical
+			case r.Category == "input_monitoring":
+				// Static input-monitoring API references (e.g. hotkeys, popup dismissal) are notable
+				// and worth monitoring, but unverified statically—keep HIGH rather than CRITICAL.
+				sev = model.SeverityHigh
 			}
 			rep.Findings = append(rep.Findings, model.Finding{
 				Severity:   sev,
@@ -654,6 +692,16 @@ func isLikelyResourcePack(p string) bool {
 	lower := strings.ToLower(p)
 	base := path.Base(lower)
 	return strings.HasSuffix(base, ".pack") || strings.Contains(lower, "/i18n/") || strings.Contains(base, "sounds.") || strings.Contains(base, "locales.")
+}
+
+func filterInterestingDomains(doms []string) []string {
+	out := make([]string, 0, len(doms))
+	for _, d := range doms {
+		if !analyze.IsIgnoredDomain(d) {
+			out = append(out, d)
+		}
+	}
+	return out
 }
 
 func filterCleanEndpoints(eps []string) []string {

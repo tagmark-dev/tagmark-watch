@@ -1728,15 +1728,15 @@ const aboutTmpl = `{{define "page"}}<!doctype html>
     <div class="sev-card sev-critical">
       <div><span class="badge badge-critical">CRITICAL</span></div>
       <div class="sev-body">
-        <div class="sev-title">Silent payloads, new Wasm, or sensitive OS permissions</div>
-        <div class="sev-desc">New high-entropy/encrypted binary, new WebAssembly module, new sensitive macOS entitlement or privacy prompt, or new input-monitoring / dynamic-loader hook.</div>
+        <div class="sev-title">Encrypted payloads, silent replacements, signing changes, or sensitive OS permissions</div>
+        <div class="sev-desc">Correlated multi-signal changes, new unexplained high-entropy/encrypted binary, silent same-version artifact replacement, macOS code-signing tampering or Team ID change, or new sensitive macOS entitlement / TCC privacy prompt.</div>
       </div>
     </div>
     <div class="sev-card sev-high">
       <div><span class="badge badge-high">HIGH</span></div>
       <div class="sev-body">
-        <div class="sev-title">New native code, telemetry endpoints, or host recon</div>
-        <div class="sev-desc">New native binary (<code>.node</code>, <code>.dylib</code>, Mach-O), new analytics/telemetry domain, sensitive telemetry/device-check endpoint, or hardware/network recon signature.</div>
+        <div class="sev-title">New native code, Wasm, resource packs, telemetry endpoints, or host recon</div>
+        <div class="sev-desc">Modified high-entropy binary, unknown high-entropy resource pack, new native binary (<code>.node</code>, <code>.dylib</code>, Mach-O) or Wasm module, telemetry domain/endpoint, or static input-monitoring / hardware / network recon reference.</div>
       </div>
     </div>
     <div class="sev-card sev-medium">
