@@ -567,15 +567,23 @@ func SummarizeDiffOneLiner(r *model.DiffReport) string {
 	if len(parts) > 0 {
 		limit = 1
 	}
-	for i, f := range r.Findings {
-		if i >= limit {
+	seen := make(map[string]bool, limit)
+	shown := 0
+	for _, f := range r.Findings {
+		if shown >= limit {
 			break
 		}
-		parts = append(parts, shortenFindingTitle(f.Title))
+		short := shortenFindingTitle(f.Title)
+		if seen[short] {
+			continue
+		}
+		seen[short] = true
+		parts = append(parts, short)
+		shown++
 	}
 	res := strings.Join(parts, " · ")
-	if len(r.Findings) > limit {
-		res += fmt.Sprintf(" (+%d more)", len(r.Findings)-limit)
+	if len(r.Findings) > shown {
+		res += fmt.Sprintf(" (+%d more)", len(r.Findings)-shown)
 	}
 	if r.FrameworkMigration != "" {
 		res = "Framework migration: " + res

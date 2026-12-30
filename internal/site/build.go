@@ -1190,7 +1190,7 @@ const indexTmpl = `{{define "page"}}<!doctype html>
           <th class="col-hide-sm" style="text-align:right">Entitlements</th>
           <th class="col-hide-sm" style="text-align:right">High-entropy</th>
           <th>Latest diff</th>
-          <th style="text-align:right">Report</th>
+          <th class="col-hide-sm" style="text-align:right">Report</th>
         </tr>
       </thead>
       <tbody>
@@ -1230,7 +1230,7 @@ const indexTmpl = `{{define "page"}}<!doctype html>
               <span class="risk-text r-muted">Pending</span>
             {{end}}
           </td>
-          <td class="row-actions">
+          <td class="row-actions col-hide-sm">
             <a href="{{.TargetPageURL}}">View report</a>
             {{if .LatestDiffURL}}<a class="muted-link" href="{{.LatestDiffURL}}">Diff</a>{{end}}
           </td>
