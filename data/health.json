@@ -33,14 +33,6 @@
       "last_checked_at": "2026-12-30T03:50:31.043889Z",
       "last_success_at": "2026-12-30T03:50:31.043889Z"
     },
-    "cursor": {
-      "target_id": "cursor",
-      "status": "OK",
-      "latest_version": "3.36.19",
-      "source_type": "json_api",
-      "last_checked_at": "2026-12-30T03:50:31.043889Z",
-      "last_success_at": "2026-12-30T03:50:31.043889Z"
-    },
     "opencode-desktop": {
       "target_id": "opencode-desktop",
       "status": "OK",

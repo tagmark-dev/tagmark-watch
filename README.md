@@ -12,7 +12,7 @@ Built in pure Go (**stdlib only, zero third-party dependencies**) so the same bi
 
 ## Currently Tracked Clients
 
-All 7 tracked clients are verified against official upstream distribution feeds with SHA-256 artifact provenance and strict macOS `codesign` inspection:
+All 6 tracked clients are verified against official upstream distribution feeds with SHA-256 artifact provenance and strict macOS `codesign` inspection:
 
 | Client | Vendor | Channel | Live Surface |
 | :--- | :--- | :--- | :--- |
@@ -20,7 +20,6 @@ All 7 tracked clients are verified against official upstream distribution feeds 
 | **Claude Code** | Anthropic (`Q6L2SF6YDW`) | npm (`darwin-arm64` native binary + wrapper) | [Inspect →](https://watch.tagmark.dev/targets/claude-code.html) |
 | **ChatGPT / Codex Desktop** | OpenAI (`2DC432GLL2`) | Sparkle Appcast | [Inspect →](https://watch.tagmark.dev/targets/chatgpt-desktop.html) |
 | **Codex CLI** | OpenAI (`2DC432GLL2`) | GitHub Releases (`aarch64-apple-darwin`) | [Inspect →](https://watch.tagmark.dev/targets/codex-cli.html) |
-| **Cursor** | Anysphere (`VDXQ22DGB9`) | Direct JSON API | [Inspect →](https://watch.tagmark.dev/targets/cursor.html) |
 | **OpenCode Desktop** | Anomaly (`5NZ4Q7NXJ4`) | GitHub Releases | [Inspect →](https://watch.tagmark.dev/targets/opencode-desktop.html) |
 | **T3 Code** | T3 Tools (`ARK85ZXQ4Z`) | GitHub Releases | [Inspect →](https://watch.tagmark.dev/targets/t3-code.html) |
 
@@ -160,6 +159,14 @@ Add an entry to [`targets.json`](targets.json) using one of the 6 built-in upstr
 go vet ./...
 go test -v -cover ./...
 ```
+
+---
+
+## Independence, Boundaries & Vendor Contact
+
+Tagmark Watch is an independent public-interest project and is not affiliated with, endorsed by, or sponsored by Anthropic, OpenAI, Anomaly, T3 Tools, or any other software vendor. Automated scans fetch only publicly distributed, unauthenticated release artifacts; they do not execute applications, decrypt protected payloads, bypass authentication or DRM, or redistribute proprietary binaries or source code. Published reports contain factual static metadata indicators only and make no claims regarding runtime execution or vendor intent.
+
+For factual corrections, release context, or inquiries regarding automated tracking, email **security@tagmark.dev** or open an issue on GitHub.
 
 ---
 

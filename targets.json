@@ -91,20 +91,6 @@
       "expectations": {
         "min_native_binaries": 1
       }
-    },
-    {
-      "id": "cursor",
-      "name": "Cursor",
-      "vendor": "Anysphere",
-      "category": "desktop",
-      "homepage": "https://cursor.com",
-      "source": {
-        "type": "json_api",
-        "url": "https://www.cursor.com/api/download?platform=darwin-arm64&releaseTrack=stable"
-      },
-      "expectations": {
-        "min_native_binaries": 1
-      }
     }
   ]
 }

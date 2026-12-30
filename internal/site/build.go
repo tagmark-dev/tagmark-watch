@@ -742,6 +742,7 @@ const sharedCSS = `{{define "styles"}}
   :root:has(> head > meta[name="color-scheme"][content="dark"]) .show-when-dark { display: inline; }
   :root:has(> head > meta[name="color-scheme"][content="dark"]) .show-when-light { display: none; }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   ::selection { background: var(--selection-bg); color: var(--text); }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
   body {
@@ -917,31 +918,31 @@ const sharedCSS = `{{define "styles"}}
   .flat-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
   .flat-title { font-weight: 600; color: var(--text); font-size: 0.93rem; }
   .flat-title code { background: transparent; padding: 0; color: var(--muted); font-weight: 500; font-size: 0.86rem; }
-  .flat-summary { font-size: 0.86rem; color: var(--text-2); }
-  .flat-meta { font-size: 0.78rem; color: var(--muted); }
+  .flat-summary { font-size: 0.86rem; color: var(--text-2); overflow-wrap: anywhere; }
+  .flat-meta { font-size: 0.78rem; color: var(--muted); overflow-wrap: anywhere; }
   .flat-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
   .empty-note { padding: 18px 0; font-size: 0.88rem; color: var(--muted); border-bottom: 1px solid var(--border-subtle); }
 
   /* Findings, Capabilities & Disclosures */
   .finding-list { border-top: 1px solid var(--border); }
-  .finding-row { padding: 13px 0; border-bottom: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 5px; }
-  .finding-row-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
-  .finding-row-title { font-weight: 600; color: var(--text); font-size: 0.92rem; }
-  .finding-row-meta { font-family: var(--mono); font-size: 0.77rem; color: var(--muted); }
-  .finding-row-why { font-size: 0.85rem; color: var(--muted); max-width: 78ch; }
-  details.ev-details { margin-top: 2px; font-size: 0.8rem; }
+  .finding-row { padding: 13px 0; border-bottom: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .finding-row-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; min-width: 0; }
+  .finding-row-title { font-weight: 600; color: var(--text); font-size: 0.92rem; overflow-wrap: anywhere; }
+  .finding-row-meta { font-family: var(--mono); font-size: 0.77rem; color: var(--muted); overflow-wrap: anywhere; }
+  .finding-row-why { font-size: 0.85rem; color: var(--muted); max-width: 78ch; overflow-wrap: break-word; }
+  details.ev-details { margin-top: 2px; font-size: 0.8rem; min-width: 0; }
   details.ev-details summary { cursor: pointer; color: var(--accent); font-family: var(--mono); font-size: 0.76rem; list-style: none; display: inline-block; }
   details.ev-details summary::-webkit-details-marker { display: none; }
   details.ev-details summary:hover { text-decoration: underline; }
   .ev-grid {
     margin-top: 6px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--border-subtle);
     border-radius: 5px; font-family: var(--mono); font-size: 0.76rem; color: var(--muted);
-    display: flex; flex-direction: column; gap: 3px;
+    display: flex; flex-direction: column; gap: 3px; overflow-wrap: anywhere;
   }
   .ev-grid strong { color: var(--text); font-weight: 500; }
 
   .flat-section { border-top: 1px solid var(--border); }
-  .cap-row { padding: 12px 0; border-bottom: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 4px; }
+  .cap-row { padding: 12px 0; border-bottom: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .cap-row-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
   .cap-row-name { font-weight: 600; color: var(--text); font-size: 0.92rem; }
   .cap-row-prompt { font-size: 0.82rem; color: var(--text-2); border-left: 1px solid var(--border-strong); padding-left: 10px; margin: 2px 0; }
@@ -1125,9 +1126,12 @@ const sharedCSS = `{{define "styles"}}
     }
     table.data-table tbody tr:last-child { border-bottom: none; }
     table.data-table tbody td {
-      display: inline-flex; align-items: baseline; gap: 6px;
+      display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px;
       padding: 0 !important; border: none; text-align: left !important; font-size: 0.82rem;
+      max-width: 100%; overflow-wrap: anywhere;
     }
+    table.data-table tbody td.cell-nowrap,
+    table.data-table tbody td.cell-nowrap code { white-space: normal; overflow-wrap: anywhere; }
     table.data-table tbody td.cell-path { flex: 1 0 100%; order: -1; margin-bottom: 2px; font-size: 0.84rem; }
     table.data-table tbody td.cell-span { flex: 1 0 100%; }
     table.data-table tbody td[data-label]::before {
@@ -1159,6 +1163,13 @@ const sharedCSS = `{{define "styles"}}
     .kv-table th { padding: 0 0 3px !important; border: none; font-size: 0.78rem; color: var(--muted); }
     .kv-table td { padding: 0 !important; border: none; }
     .terminal { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.79rem; }
+  }
+  @media (max-width: 420px) {
+    .wrap { padding: 20px 14px 56px; }
+    .tag-quiet { white-space: normal; overflow-wrap: anywhere; }
+    .clients-table th, .clients-table td { padding-left: 6px; padding-right: 6px; }
+    .clients-table th:first-child, .clients-table td:first-child { padding-left: 0; }
+    .clients-table th:last-child, .clients-table td:last-child { padding-right: 0; }
   }
   footer {
     margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--border);
@@ -1409,7 +1420,7 @@ const indexTmpl = `{{define "page"}}<!doctype html>
 
   <footer>
     <span>Generated {{fmtTime .GeneratedAt}} by <span class="nowrap">tagmark-watch</span></span>
-    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · <button type="button" class="btn-link theme-toggle" data-theme-toggle><span class="show-when-dark">Light mode</span><span class="show-when-light">Dark mode</span></button></span>
+    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="about.html#legal">Legal &amp; contact</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">MIT</a> · <button type="button" class="btn-link theme-toggle" data-theme-toggle><span class="show-when-dark">Light mode</span><span class="show-when-light">Dark mode</span></button></span>
   </footer>
   {{template "themeScript"}}
 </div>
@@ -1754,7 +1765,7 @@ const targetTmpl = `{{define "page"}}<!doctype html>
 
   <footer>
     <span>Generated {{fmtTime .GeneratedAt}} by <span class="nowrap">tagmark-watch</span></span>
-    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · <button type="button" class="btn-link theme-toggle" data-theme-toggle><span class="show-when-dark">Light mode</span><span class="show-when-light">Dark mode</span></button></span>
+    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="../about.html#legal">Legal &amp; contact</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">MIT</a> · <button type="button" class="btn-link theme-toggle" data-theme-toggle><span class="show-when-dark">Light mode</span><span class="show-when-light">Dark mode</span></button></span>
   </footer>
   {{template "themeScript"}}
 </div>
@@ -2008,7 +2019,7 @@ const diffTmpl = `{{define "page"}}<!doctype html>
 
   <footer>
     <span>Generated {{fmtTime .GeneratedAt}} by <span class="nowrap">tagmark-watch</span></span>
-    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · <button type="button" class="btn-link theme-toggle" data-theme-toggle><span class="show-when-dark">Light mode</span><span class="show-when-light">Dark mode</span></button></span>
+    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="../../about.html#legal">Legal &amp; contact</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">MIT</a> · <button type="button" class="btn-link theme-toggle" data-theme-toggle><span class="show-when-dark">Light mode</span><span class="show-when-light">Dark mode</span></button></span>
   </footer>
   {{template "themeScript"}}
 </div>
@@ -2174,11 +2185,29 @@ const aboutTmpl = `{{define "page"}}<!doctype html>
 
 <span class="c"># Diff two releases or saved snapshots</span>
 <span class="p">$ </span>tagmark-watch diff old-release.json new-release.json</pre>
+
+  <h2 id="legal">Legal, independence &amp; vendor contact</h2>
+  <table class="kv-table">
+    <tbody>
+      <tr>
+        <th>Independent project</th>
+        <td>{{.Site.SiteTitle}} is an independent public-interest transparency project. It is not affiliated with, endorsed by, or sponsored by Anthropic, OpenAI, Anomaly, T3 Tools, or any other software vendor. Product names and trademarks belong to their respective owners.</td>
+      </tr>
+      <tr>
+        <th>Technical boundaries</th>
+        <td>Automated scans fetch only publicly distributed, unauthenticated release artifacts from official update feeds. Tagmark Watch does not execute downloaded applications, decrypt protected payloads, bypass authentication or DRM, or redistribute proprietary binaries or source code. Published reports contain factual static metadata indicators only and make no claims regarding runtime execution or vendor intent.</td>
+      </tr>
+      <tr>
+        <th>Corrections &amp; vendor inquiries</th>
+        <td>Vendors, maintainers, and researchers can request factual corrections, add release context, or inquire about automated tracking by emailing <a href="mailto:security@tagmark.dev">security@tagmark.dev</a> or opening an issue on <a href="https://github.com/tagmark-dev/tagmark-watch/issues">GitHub</a>.</td>
+      </tr>
+    </tbody>
+  </table>
   </main>
 
   <footer>
     <span>Generated {{fmtTime .GeneratedAt}} by <span class="nowrap">tagmark-watch</span></span>
-    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · <button type="button" class="btn-link theme-toggle" data-theme-toggle><span class="show-when-dark">Light mode</span><span class="show-when-light">Dark mode</span></button></span>
+    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="#legal">Legal &amp; contact</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">MIT</a> · <button type="button" class="btn-link theme-toggle" data-theme-toggle><span class="show-when-dark">Light mode</span><span class="show-when-light">Dark mode</span></button></span>
   </footer>
   {{template "themeScript"}}
 </div>
@@ -2351,7 +2380,7 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
 
   <footer>
     <span>Generated {{fmtTime .GeneratedAt}} by <span class="nowrap">tagmark-watch</span></span>
-    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · <button type="button" class="btn-link theme-toggle" data-theme-toggle><span class="show-when-dark">Light mode</span><span class="show-when-light">Dark mode</span></button></span>
+    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="about.html#legal">Legal &amp; contact</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">MIT</a> · <button type="button" class="btn-link theme-toggle" data-theme-toggle><span class="show-when-dark">Light mode</span><span class="show-when-light">Dark mode</span></button></span>
   </footer>
   {{template "themeScript"}}
 </div>
