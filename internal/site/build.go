@@ -811,14 +811,15 @@ const sharedCSS = `{{define "styles"}}
   }
   .matrix-legend-note { font-size: 0.82rem; color: var(--muted); margin: 0; line-height: 1.45; }
   .matrix-wrap {
-    overflow: auto; max-inline-size: 100%; max-block-size: min(760px, 82vh);
+    overflow: auto; max-inline-size: 100%; max-block-size: min(920px, 85vh);
     border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
   }
   .matrix-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .matrix-wrap table { border: none; border-radius: 0; border-collapse: separate; border-spacing: 0; overflow: visible; }
-  .matrix-wrap thead { position: sticky; inset-block-start: 0; z-index: 3; }
-  .matrix-wrap th, .matrix-wrap td { border-bottom: 1px solid var(--border); }
-  .matrix-wrap thead th.corner { position: sticky; inset-inline-start: 0; z-index: 4; background: var(--surface-2); border-right: 1px solid var(--border); min-width: 220px; }
+  .matrix-wrap thead { position: sticky; inset-block-start: 0; z-index: 5; }
+  .matrix-wrap thead th { background: var(--surface-2); }
+  .matrix-wrap th, .matrix-wrap td { border-bottom: 1px solid var(--border); padding: 7px 10px; }
+  .matrix-wrap thead th.corner { position: sticky; inset-inline-start: 0; z-index: 6; background: var(--surface-2); border-right: 1px solid var(--border); min-width: 220px; }
   .matrix-wrap tbody th[scope="row"] {
     position: sticky; inset-inline-start: 0; z-index: 2; background: var(--surface);
     border-right: 1px solid var(--border); font-family: var(--sans); text-transform: none;
