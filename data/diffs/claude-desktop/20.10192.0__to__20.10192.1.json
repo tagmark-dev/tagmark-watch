@@ -2,7 +2,7 @@
   "target": "Claude Desktop",
   "from_version": "20.10192.0",
   "to_version": "20.10192.1",
-  "generated_at": "2026-12-30T03:52:59.222863Z",
+  "generated_at": "2026-12-30T03:50:58Z",
   "risk_level": "info",
   "scan_status": "COMPLETE",
   "summary": {
@@ -13,6 +13,14 @@
     "info": 0
   },
   "findings": null,
+  "notable_removals": [
+    {
+      "severity": "info",
+      "confidence": "medium",
+      "category": "notable_removal",
+      "title": "Host-recon signal removed (dynamic_loader): WebAssembly.compile"
+    }
+  ],
   "modified_files": [
     {
       "path": "Contents/Frameworks/Claude Helper (GPU).app/Contents/Info.plist",
@@ -423,6 +431,19 @@
       "new_entropy": 5.533,
       "old_sha256": "f22cd0d9d913ad2040e8b4ef15dd0430699dc1a643886b8c5868fd47bb8c2598",
       "new_sha256": "b59f333a26548ee39bacb7e8fd7ed5010a75fca593282e4ebc74c507a73dbb29"
+    }
+  ],
+  "removed_recon": [
+    {
+      "category": "dynamic_loader",
+      "signal": "WebAssembly.compile",
+      "files": [
+        "Contents/Frameworks/libScriptText.dylib",
+        "Contents/Resources/app.asar::.vite/build/index.chunk-ff2j44fz.js",
+        "Contents/Resources/app.asar::.vite/build/index.chunk-l5t0pxec.js",
+        "Contents/Resources/ion-dist.asar::assets/v1/ca18442af-CaR_bpWa.js",
+        "Contents/Resources/ion-dist.asar::assets/v1/ccb048cf2-BP6YITd4.js"
+      ]
     }
   ]
 }

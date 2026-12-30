@@ -2,7 +2,7 @@
   "target": "OpenCode Desktop",
   "from_version": "2.3.2",
   "to_version": "2.7.0",
-  "generated_at": "2026-12-30T03:52:59.224007Z",
+  "generated_at": "2026-12-30T04:20:22.885944Z",
   "risk_level": "critical",
   "scan_status": "COMPLETE",
   "correlated_alert": true,
@@ -424,13 +424,7 @@
       "severity": "info",
       "confidence": "high",
       "category": "notable_removal",
-      "title": "macOS privacy permission prompt removed: NSBluetoothPeripheralUsageDescription"
-    },
-    {
-      "severity": "info",
-      "confidence": "high",
-      "category": "notable_removal",
-      "title": "macOS privacy permission prompt removed: NSCameraUsageDescription"
+      "title": "macOS privacy permission prompt removed: NSBluetoothAlwaysUsageDescription"
     },
     {
       "severity": "info",
@@ -442,7 +436,13 @@
       "severity": "info",
       "confidence": "high",
       "category": "notable_removal",
-      "title": "macOS privacy permission prompt removed: NSBluetoothAlwaysUsageDescription"
+      "title": "macOS privacy permission prompt removed: NSBluetoothPeripheralUsageDescription"
+    },
+    {
+      "severity": "info",
+      "confidence": "high",
+      "category": "notable_removal",
+      "title": "macOS privacy permission prompt removed: NSCameraUsageDescription"
     },
     {
       "severity": "info",
@@ -2877,13 +2877,6 @@
   "removed_recon": [
     {
       "category": "hardware_fingerprint",
-      "signal": "manage-bde (BitLocker)",
-      "files": [
-        "Contents/Resources/app.asar::out/renderer/assets/bat-qdxAdBWQ.js"
-      ]
-    },
-    {
-      "category": "hardware_fingerprint",
       "signal": "/etc/machine-id",
       "files": [
         "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esm/detectors/platform/node/machine-id/getMachineId-linux.js",
@@ -2911,6 +2904,13 @@
         "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esnext/detectors/platform/node/machine-id/getMachineId-darwin.js",
         "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/src/detectors/platform/node/machine-id/getMachineId-darwin.js",
         "Contents/Resources/opencode-cli"
+      ]
+    },
+    {
+      "category": "hardware_fingerprint",
+      "signal": "manage-bde (BitLocker)",
+      "files": [
+        "Contents/Resources/app.asar::out/renderer/assets/bat-qdxAdBWQ.js"
       ]
     }
   ]
