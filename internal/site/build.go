@@ -805,32 +805,6 @@ const indexTmpl = `{{define "page"}}<!doctype html>
   </div>
   {{end}}{{end}}
 
-  <h2>Recent Release Diffs ({{len .Diffs}})</h2>
-  {{if .Diffs}}
-  <div class="pill-bar" role="group" aria-label="Filter diffs">
-    <button class="pill active" data-filter="all">All</button>
-    <button class="pill" data-filter="elevated">Critical &amp; High</button>
-    <button class="pill" data-filter="desktop">Desktop</button>
-    <button class="pill" data-filter="cli">CLI</button>
-  </div>
-  <div class="list" id="diff-list">
-    {{range .Diffs}}
-    <div class="diff-row" data-risk="{{.Report.RiskLevel}}" data-cat="{{.Category}}">
-      <div class="diff-main">
-        <a class="diff-title" href="{{.ReportURL}}">{{.TargetName}}: <code>{{.Report.FromVersion}}</code> → <code>{{.Report.ToVersion}}</code></a>
-        <div class="diff-summary">{{summarizeDiff .Report}}</div>
-        <div class="diff-meta">
-          {{fmtTime .GeneratedAt}} · Critical {{.Report.Summary.Critical}} · High {{.Report.Summary.High}} · Medium {{.Report.Summary.Medium}}
-        </div>
-      </div>
-      <span class="badge {{riskClass .Report.RiskLevel}}">{{upper (printf "%s" .Report.RiskLevel)}}</span>
-    </div>
-    {{end}}
-  </div>
-  {{else}}
-  <p class="lead">No multi-version diffs yet—once a second release lands for any tracked client, diffs appear here automatically.</p>
-  {{end}}
-
   <div class="section-head">
     <h2>Tracked AI Clients ({{len .Targets}})</h2>
     <a href="matrix.html" style="font-family:var(--mono);font-size:.82rem">Compare permissions matrix →</a>
@@ -870,6 +844,32 @@ const indexTmpl = `{{define "page"}}<!doctype html>
     </div>
     {{end}}
   </div>
+
+  <h2>Recent Release Diffs ({{len .Diffs}})</h2>
+  {{if .Diffs}}
+  <div class="pill-bar" role="group" aria-label="Filter diffs">
+    <button class="pill active" data-filter="all">All</button>
+    <button class="pill" data-filter="elevated">Critical &amp; High</button>
+    <button class="pill" data-filter="desktop">Desktop</button>
+    <button class="pill" data-filter="cli">CLI</button>
+  </div>
+  <div class="list" id="diff-list">
+    {{range .Diffs}}
+    <div class="diff-row" data-risk="{{.Report.RiskLevel}}" data-cat="{{.Category}}">
+      <div class="diff-main">
+        <a class="diff-title" href="{{.ReportURL}}">{{.TargetName}}: <code>{{.Report.FromVersion}}</code> → <code>{{.Report.ToVersion}}</code></a>
+        <div class="diff-summary">{{summarizeDiff .Report}}</div>
+        <div class="diff-meta">
+          {{fmtTime .GeneratedAt}} · Critical {{.Report.Summary.Critical}} · High {{.Report.Summary.High}} · Medium {{.Report.Summary.Medium}}
+        </div>
+      </div>
+      <span class="badge {{riskClass .Report.RiskLevel}}">{{upper (printf "%s" .Report.RiskLevel)}}</span>
+    </div>
+    {{end}}
+  </div>
+  {{else}}
+  <p class="lead">No multi-version diffs yet—once a second release lands for any tracked client, diffs appear here automatically.</p>
+  {{end}}
 
   <section class="alert-box" id="subscribe">
     <div class="alert-box-head">
