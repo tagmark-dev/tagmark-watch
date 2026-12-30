@@ -227,39 +227,39 @@ func ExplainRecon(signals []model.ReconSignal) (realHits []ReconView, filteredHi
 func reconDescription(signal, category string) (string, string) {
 	switch signal {
 	case "CGEventTapCreate":
-		return "Global Input Tap (macOS)", "Can monitor keyboard and mouse events across apps (requires macOS Input Monitoring / Accessibility permission). Expected for Computer Use or global hotkeys; suspicious if added silently."
+		return "Global Input Tap Reference (macOS)", "Contains a static reference to macOS global input-event monitoring APIs (requires Input Monitoring / Accessibility permission if invoked). Used for global shortcuts or Computer Use; runtime behavior is unverified."
 	case "addGlobalMonitorForEvents":
-		return "Global Keyboard/Mouse Monitor (macOS)", "AppKit API for observing global input events outside the app window. Common for global push-to-talk or shortcut listeners; worth verifying why it's bundled."
+		return "Global Keyboard/Mouse Monitor Reference (macOS)", "Contains a static reference to the AppKit API for observing global input events outside the app window (commonly used for global shortcuts or popup dismissal). Runtime behavior is unverified."
 	case "IOHIDManagerCreate":
-		return "Direct HID Hardware Access (macOS)", "Direct access to USB/HID input devices (security keys, custom macro pads, or raw input hardware)."
+		return "HID Hardware API Reference (macOS)", "Contains a static reference to macOS USB/HID hardware APIs (used for security keys, macro pads, or input devices). Runtime access is unverified."
 	case "GetAsyncKeyState", "SetWindowsHookEx":
-		return "Global Key State Hook (Windows)", "Windows API for polling or hooking keystrokes (often bundled in cross-platform Electron shortcut helpers)."
+		return "Global Key State API Reference (Windows)", "Contains a static reference to Windows global key-state APIs (often bundled in cross-platform Electron shortcut libraries). Runtime execution is unverified."
 	case "IOPlatformUUID":
-		return "macOS Hardware UUID", "Reads the Mac's persistent hardware UUID. Commonly used by OpenTelemetry/MSAL/licensing SDKs for device identity, or by anti-fraud fingerprinting."
+		return "macOS Hardware UUID Reference", "Contains a static reference to the macOS hardware UUID identifier (commonly referenced by OpenTelemetry, MSAL, licensing SDKs, or device-check routines). Runtime access is unverified."
 	case "IOPlatformSerialNumber":
-		return "macOS Hardware Serial Number", "Reads the Mac's hardware serial number (sometimes referenced by enterprise auth libraries like MSAL or device-check routines)."
+		return "macOS Hardware Serial Number Reference", "Contains a static reference to the macOS hardware serial number identifier (sometimes referenced by enterprise auth libraries like MSAL or device-check routines). Runtime access is unverified."
 	case "ioreg":
-		return "IOKit Registry Query (ioreg)", "Shell command for querying macOS hardware details and serial/UUID properties."
+		return "IOKit Registry Reference (ioreg)", "Contains a static reference to the macOS ioreg command (used to query IOKit hardware properties if executed). Runtime execution is unverified."
 	case "system_profiler":
-		return "macOS Hardware/OS Profiler", "Queries macOS system hardware, GPU, or OS configuration details."
+		return "macOS Hardware/OS Profiler Reference", "Contains a static reference to the macOS system_profiler utility (used to query hardware, GPU, or OS details if executed). Runtime execution is unverified."
 	case "fdesetup":
-		return "FileVault Disk Encryption Check", "Checks macOS FileVault disk encryption status—unusual for an AI client unless performing enterprise compliance or anti-fraud device checks."
+		return "FileVault Reference (fdesetup)", "Contains a static reference to the macOS FileVault command (fdesetup). Runtime execution is unverified."
 	case "BitLocker", "manage-bde (BitLocker)":
-		return "BitLocker Disk Encryption Reference", "References Windows BitLocker disk encryption status—unusual in app logic unless running device-posture or anti-fraud checks."
+		return "BitLocker Disk Encryption Reference", "Contains a static reference to Windows BitLocker disk encryption identifiers. Runtime execution is unverified."
 	case "/etc/machine-id":
-		return "Linux Machine ID", "Reads persistent Linux machine ID (standard in cross-platform libraries like GLib or OpenTelemetry)."
+		return "Linux Machine ID Reference", "Contains a static reference to the Linux machine-id path (commonly present in cross-platform libraries such as GLib or OpenTelemetry). Runtime access is unverified."
 	case "lsof -i":
-		return "Local Listening Port Inspection", "Inspects open network sockets/ports on your machine—can be used to find local dev servers or probe for local proxies."
+		return "Local Listening Port Reference (lsof)", "Contains a static reference to the lsof -i socket inspection command. Runtime execution is unverified."
 	case "127.0.0.1:7890 (proxy probe)", "localhost:7890 (proxy probe)":
-		return "Local Proxy Port Probe (:7890)", "Specifically references port 7890 (default local proxy port for Clash/tunneling tools)—a classic anti-fraud/proxy-detection fingerprint."
+		return "Local Port Reference (:7890)", "Contains a static reference to local port 7890 (commonly associated with local proxy or tunneling tools). Runtime network activity is unverified."
 	case "Windows Defender check":
-		return "Antivirus / Defender Check", "References Windows Defender status—often associated with endpoint security posture or anti-fraud scanning."
+		return "Windows Defender Reference", "Contains a static reference to Windows Defender identifiers. Runtime execution is unverified."
 	case "WebAssembly.instantiate", "WebAssembly.compile":
-		return "Dynamic WebAssembly Loader", "Compiles or loads WebAssembly modules at runtime. Common for document/PDF/syntax workers, though also how encrypted modules execute once decrypted."
+		return "Dynamic WebAssembly Loader Reference", "Contains a static reference to WebAssembly loading APIs (commonly used for syntax, PDF, or document workers). Runtime behavior is unverified."
 	case "device_check_token", "umber-finch":
-		return "Remote Device-Attestation Loader", "Matches the challenge-response grant pattern used to remotely unlock and run hidden device-fingerprinting modules."
+		return "Device-Attestation Token Reference", "Contains a static reference matching device-attestation or grant-token naming patterns. Runtime behavior is unverified."
 	default:
-		return signal, fmt.Sprintf("Detected %s indicator (%s) in bundled code.", category, signal)
+		return signal, fmt.Sprintf("Contains a static %s reference (%s) in bundled files. Runtime behavior is unverified.", category, signal)
 	}
 }
 
@@ -321,11 +321,11 @@ func ExplainFinding(f model.Finding) string {
 		return "High-entropy unknown binaries (entropy >= 7.5) can indicate encrypted or packed payloads that cannot be inspected statically—always verify what this file is."
 	case "wasm_module":
 		if strings.Contains(f.Title, "new WebAssembly modules added in") {
-			return "Bulk WebAssembly additions inside an assets folder are often syntax-highlighting or document workers, but represent new executable bytecode shipped to your machine."
+			return "Bulk WebAssembly additions inside an assets folder are often syntax-highlighting or document workers, representing new executable bytecode in the bundle."
 		}
-		return "A brand-new standalone WebAssembly module can execute bundled logic inside the app—confirm it aligns with an announced feature."
+		return "A new standalone WebAssembly module was added to the bundle—confirm it aligns with a documented feature. Runtime execution is unverified."
 	case "native_binary":
-		return "New native binaries (Mach-O / .dylib / .node) run outside the JS sandbox with full user-level OS access."
+		return "New native binaries (Mach-O / .dylib / .node) can run outside the JS sandbox with user-level OS privileges when invoked."
 	case "entitlements_reduced":
 		return "A previously declared macOS entitlement was disabled or removed—this reduces the app's OS capability surface."
 	case "host_recon_noise":
@@ -335,7 +335,7 @@ func ExplainFinding(f model.Finding) string {
 	case "privacy_permissions":
 		return "New Info.plist usage descriptions mean the app now declares intent to request this macOS privacy permission from you."
 	case "host_recon":
-		return "New system-fingerprinting, input-monitoring, or proxy-probing code was introduced—check whether it matches a documented feature like Computer Use or global shortcuts."
+		return "A new static reference to system-info, input-monitoring, or local-network APIs appeared in this release—verify whether it matches a documented feature. Runtime behavior is unverified."
 	case "network_domain":
 		return "The app binary or bundle now references a domain that was not present in the previous release."
 	case "api_endpoint":
