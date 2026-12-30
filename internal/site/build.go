@@ -609,6 +609,15 @@ var funcMap = template.FuncMap{
 		return len(CleanEndpoints(eps))
 	},
 	"plural": Plural,
+	"opaqueClientCount": func(clients []MatrixClient) int {
+		n := 0
+		for _, c := range clients {
+			if c.OpaqueHighEnt > 0 {
+				n++
+			}
+		}
+		return n
+	},
 	"verdictClass": func(tone string) string {
 		switch tone {
 		case "critical":
@@ -1025,7 +1034,12 @@ const sharedCSS = `{{define "styles"}}
   }
   .dot-btn.sens .dot-mark { background: var(--high); }
   .dot-btn.std .dot-mark { background: var(--accent); }
-  .dot-action { display: none; font-family: var(--mono); font-size: 0.73rem; color: var(--muted); }
+  .dot-client { display: none; }
+  .row-meta { display: inline-flex; align-items: baseline; gap: 8px; flex-shrink: 0; }
+  .row-count { display: none; font-family: var(--mono); font-size: 0.74rem; color: var(--muted); }
+  .chip-name { display: none; }
+  .count-chip { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
+  .count-chip:hover { text-decoration: none; }
   .dot-btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
 
   /* Matrix Dialog */
@@ -1059,38 +1073,38 @@ const sharedCSS = `{{define "styles"}}
     .matrix-wrap table, .matrix-wrap tbody { display: block; width: 100%; background: transparent; }
     .matrix-wrap thead { display: none; }
     .matrix-wrap tbody tr {
-      display: block; padding: 14px 0 8px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 7px 8px;
+      padding: 13px 0 15px; border-bottom: 1px solid var(--border);
     }
     .matrix-wrap tbody tr:first-child { border-top: 1px solid var(--border); }
     .matrix-wrap tbody tr:hover th[scope="row"],
     .matrix-wrap tbody tr:hover td { background: transparent; }
     .matrix-wrap tbody th[scope="row"] {
-      display: block; position: static; min-width: 0; background: transparent;
-      border: none; padding: 0 0 8px; font-size: 0.95rem; font-weight: 600;
+      flex: 1 0 100%; display: block; position: static; min-width: 0; background: transparent;
+      border: none; padding: 0 0 3px; font-size: 0.94rem; font-weight: 600;
     }
-    .matrix-wrap tbody td {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 4px 0; border: none; border-bottom: 1px solid var(--border-subtle);
-      text-align: right; min-height: 34px;
-    }
-    .matrix-wrap tbody td:last-child { border-bottom: none; }
-    .matrix-wrap tbody td.group-sep { border-left: none; margin-top: 2px; }
-    .matrix-wrap tbody td::before {
-      content: attr(data-label); text-align: left; font-size: 0.84rem;
-      color: var(--quiet); line-height: 1.3;
-    }
-    .matrix-wrap tbody td.cell-yes::before,
-    .matrix-wrap tbody td.cell-yes-std::before,
-    .matrix-wrap tbody td.cell-has-count::before {
-      color: var(--text); font-weight: 500;
-    }
+    .row-count { display: inline; }
+    .matrix-wrap tbody td.cell-no { display: none; }
     .matrix-wrap tbody td.cell-yes,
-    .matrix-wrap tbody td.cell-yes-std { min-height: 40px; }
-    .matrix-wrap tbody td.cell-no { color: var(--quiet); font-size: 0.84rem; }
-    .dot-btn {
-      width: auto; height: 36px; padding: 0 4px 0 12px; gap: 7px; border-radius: 6px;
+    .matrix-wrap tbody td.cell-yes-std,
+    .matrix-wrap tbody td.cell-has-count {
+      display: inline-flex; align-items: center; padding: 0; border: none; text-align: left;
     }
-    .dot-action { display: inline; }
+    .matrix-wrap tbody td.group-sep { border-left: none; }
+    .dot-btn {
+      width: auto; height: auto; min-height: 36px; padding: 6px 11px; gap: 7px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+      font-family: var(--sans); font-size: 0.82rem; font-weight: 500; color: var(--text);
+    }
+    .dot-btn:hover { background: var(--surface-2); border-color: var(--accent); }
+    .dot-client { display: inline; }
+    .count-chip {
+      min-height: 36px; padding: 5px 10px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+      font-family: var(--sans); font-size: 0.82rem; font-weight: 500; color: var(--text);
+    }
+    .count-chip:hover { background: var(--surface-2); border-color: var(--accent); }
+    .chip-name { display: inline; }
   }
   @container table (width < 580px) {
     .clients-wrap { overflow: visible; }
@@ -1117,7 +1131,8 @@ const sharedCSS = `{{define "styles"}}
     .cap-dialog-close { min-block-size: 40px; min-inline-size: 44px; }
     details.disclosure summary { min-block-size: 40px; }
     .matrix-wrap tbody td.cell-yes .dot-btn,
-    .matrix-wrap tbody td.cell-yes-std .dot-btn { min-block-size: 42px; }
+    .matrix-wrap tbody td.cell-yes-std .dot-btn,
+    .count-chip { min-block-size: 40px; }
   }
   @media (max-width: 680px) {
     .col-hide-sm { display: none; }
@@ -2241,7 +2256,10 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
           <th scope="row">
             <div class="matrix-row-head">
               <span>{{.Capability}}</span>
-              {{if .Sensitive}}<span class="sens-tag">Sensitive</span>{{end}}
+              <span class="row-meta">
+                <span class="row-count">{{.Count}}/{{len $.Matrix.Clients}}</span>
+                {{if .Sensitive}}<span class="sens-tag">Sensitive</span>{{end}}
+              </span>
             </div>
           </th>
           {{$clients := $.Matrix.Clients}}
@@ -2264,7 +2282,7 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
                   data-vendor="{{$cell.VendorNote}}"
                   data-first="{{$cell.FirstObserved}}">
                   <span class="dot-mark" aria-hidden="true"></span>
-                  <span class="dot-action">Details ›</span>
+                  <span class="dot-client">{{$mc.Name}}</span>
                 </button>
               </td>
             {{else}}
@@ -2274,11 +2292,16 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
         </tr>
         {{end}}
         <tr>
-          <th scope="row"><div class="matrix-row-head"><span>Unrecognized high-entropy files</span></div></th>
+          <th scope="row">
+            <div class="matrix-row-head">
+              <span>Unrecognized high-entropy files</span>
+              <span class="row-meta"><span class="row-count">{{opaqueClientCount .Matrix.Clients}}/{{len .Matrix.Clients}}</span></span>
+            </div>
+          </th>
           {{range .Matrix.Clients}}
           <td data-label="{{.Name}}" class="{{if gt .OpaqueHighEnt 0}}cell-has-count{{else}}cell-no{{end}}{{if .GroupStart}} group-sep{{end}}" style="text-align:center">
             {{if gt .OpaqueHighEnt 0}}
-              <a href="{{.PageURL}}#opaque-files" class="badge badge-info" title="Unrecognized high-entropy files (may include compressed resource packs — inspect)">{{.OpaqueHighEnt}}</a>
+              <a href="{{.PageURL}}#opaque-files" class="count-chip" title="Unrecognized high-entropy files (may include compressed resource packs — inspect)"><span class="chip-name">{{.Name}}</span><span class="badge badge-info">{{.OpaqueHighEnt}}</span></a>
             {{else}}
               <span>0</span>
             {{end}}
