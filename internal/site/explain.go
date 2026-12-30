@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/tagmark-dev/tagmark-watch/internal/analyze"
 	"github.com/tagmark-dev/tagmark-watch/internal/model"
 )
 
@@ -198,13 +199,13 @@ func CountSensitiveCapabilities(caps []Capability) int {
 	return n
 }
 
-// ExplainRecon translates raw signal names into human-readable context + benign vs. suspicious guidance.
-func ExplainRecon(signals []model.ReconSignal) []ReconView {
-	out := make([]ReconView, 0, len(signals))
+// ExplainRecon splits raw signals into real code hits vs. filtered non-code string hits
+// (translations, syntax grammars) so the primary list stays high-signal and non-contradictory.
+func ExplainRecon(signals []model.ReconSignal) (realHits []ReconView, filteredHits []ReconView) {
 	for _, r := range signals {
 		label, expl := reconDescription(r.Signal, r.Category)
 		likelyNoise, reason := classifyReconNoise(r.Files)
-		out = append(out, ReconView{
+		rv := ReconView{
 			Category:    r.Category,
 			Signal:      r.Signal,
 			Label:       label,
@@ -212,16 +213,15 @@ func ExplainRecon(signals []model.ReconSignal) []ReconView {
 			LikelyNoise: likelyNoise,
 			NoiseReason: reason,
 			Files:       r.Files,
-		})
-	}
-	// Put real code hits before likely i18n/grammar string hits
-	sort.SliceStable(out, func(i, j int) bool {
-		if out[i].LikelyNoise != out[j].LikelyNoise {
-			return !out[i].LikelyNoise
 		}
-		return false
-	})
-	return out
+		if likelyNoise {
+			rv.Explanation = fmt.Sprintf("Matched inside %s rather than executable app code—kept here for transparency, not an active host check.", reason)
+			filteredHits = append(filteredHits, rv)
+		} else {
+			realHits = append(realHits, rv)
+		}
+	}
+	return realHits, filteredHits
 }
 
 func reconDescription(signal, category string) (string, string) {
@@ -243,7 +243,7 @@ func reconDescription(signal, category string) (string, string) {
 	case "system_profiler":
 		return "macOS Hardware/OS Profiler", "Queries macOS system hardware, GPU, or OS configuration details."
 	case "fdesetup":
-		return "FileVault Disk Encryption Check", "Checks macOS FileVault disk encryption status—unusual for a chat app unless performing enterprise compliance or anti-fraud device checks."
+		return "FileVault Disk Encryption Check", "Checks macOS FileVault disk encryption status—unusual for an AI client unless performing enterprise compliance or anti-fraud device checks."
 	case "BitLocker", "manage-bde (BitLocker)":
 		return "BitLocker Disk Encryption Reference", "References Windows BitLocker disk encryption status—unusual in app logic unless running device-posture or anti-fraud checks."
 	case "/etc/machine-id":
@@ -275,6 +275,8 @@ func classifyReconNoise(files []string) (bool, string) {
 		switch {
 		case strings.Contains(lower, "/i18n/") || strings.HasPrefix(lower, "i18n/") || strings.Contains(lower, "/locales/"):
 			reason = "localized UI text (i18n)"
+		case strings.HasSuffix(base, ".tmlanguage.json") || strings.Contains(lower, "/syntaxes/") || strings.Contains(lower, "/grammars/"):
+			reason = "editor syntax grammar"
 		case strings.HasPrefix(base, "bat-") && strings.HasSuffix(base, ".js"):
 			reason = "syntax highlighter grammar (bat)"
 		default:
@@ -282,6 +284,47 @@ func classifyReconNoise(files []string) (bool, string) {
 		}
 	}
 	return allNoise, reason
+}
+
+// FlaggedOpaqueFiles returns all high-entropy opaque binary entries in snap.
+func FlaggedOpaqueFiles(snap *model.Snapshot) []model.FileEntry {
+	if snap == nil {
+		return nil
+	}
+	var out []model.FileEntry
+	for _, f := range snap.Files {
+		if f.HighEntropy {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// CleanEndpoints scrubs binary string-table artifacts, source filenames, and feature flags
+// from both fresh and previously saved snapshots.
+func CleanEndpoints(endpoints []string) []string {
+	seen := make(map[string]struct{}, len(endpoints))
+	out := make([]string, 0, len(endpoints))
+	for _, ep := range endpoints {
+		if !analyze.IsCleanEndpointPath(ep) {
+			continue
+		}
+		if _, ok := seen[ep]; ok {
+			continue
+		}
+		seen[ep] = struct{}{}
+		out = append(out, ep)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// Plural returns singular when n == 1, else plural.
+func Plural(n int, singular, plural string) string {
+	if n == 1 {
+		return fmt.Sprintf("%d %s", n, singular)
+	}
+	return fmt.Sprintf("%d %s", n, plural)
 }
 
 // ExplainFinding adds a 1-sentence "why this matters" note for diff report findings.
@@ -348,21 +391,21 @@ func TargetVerdict(ts TargetSummary) Verdict {
 		return Verdict{
 			Tone:     "critical",
 			Badge:    "CRITICAL — REVIEW BEFORE UPDATING",
-			Headline: fmt.Sprintf("Latest release (%s → %s) introduced %d high-impact change(s)", latest.FromVersion, latest.ToVersion, latest.Summary.Critical),
+			Headline: fmt.Sprintf("Latest release (%s → %s) introduced %s", latest.FromVersion, latest.ToVersion, Plural(latest.Summary.Critical, "high-impact change", "high-impact changes")),
 			Body:     "A CRITICAL badge does not mean confirmed malware—it means a high-impact capability changed (such as a new encrypted binary, new OS privacy permission, standalone Wasm module, or global input hook). Review the diff below to confirm it matches the official changelog.",
 		}
 	case model.SeverityHigh:
 		return Verdict{
 			Tone:     "high",
 			Badge:    "HIGH — NOTABLE SURFACE CHANGE",
-			Headline: fmt.Sprintf("Latest release (%s → %s) added %d notable change(s)", latest.FromVersion, latest.ToVersion, latest.Summary.High),
+			Headline: fmt.Sprintf("Latest release (%s → %s) added %s", latest.FromVersion, latest.ToVersion, Plural(latest.Summary.High, "notable change", "notable changes")),
 			Body:     "A HIGH badge means new native binaries, bulk Wasm modules, telemetry endpoints, or host-recon signals were introduced—not necessarily malicious, just worth a quick look before updating.",
 		}
 	case model.SeverityMedium:
 		return Verdict{
 			Tone:     "medium",
 			Badge:    "MEDIUM — MINOR SURFACE CHANGE",
-			Headline: fmt.Sprintf("Latest release (%s → %s) added %d minor change(s)", latest.FromVersion, latest.ToVersion, latest.Summary.Medium),
+			Headline: fmt.Sprintf("Latest release (%s → %s) added %s", latest.FromVersion, latest.ToVersion, Plural(latest.Summary.Medium, "minor change", "minor changes")),
 			Body:     "No new encrypted binaries, sensitive OS permissions, or host-recon hooks were added—only new external domains, general API paths, or non-encrypted data files.",
 		}
 	default:
@@ -382,21 +425,21 @@ func DiffVerdict(r *model.DiffReport) Verdict {
 		return Verdict{
 			Tone:     "critical",
 			Badge:    "REVIEW BEFORE UPDATING",
-			Headline: fmt.Sprintf("%d critical surface change(s) detected in %s → %s", r.Summary.Critical, r.FromVersion, r.ToVersion),
+			Headline: fmt.Sprintf("%s detected in %s → %s", Plural(r.Summary.Critical, "critical surface change", "critical surface changes"), r.FromVersion, r.ToVersion),
 			Body:     "CRITICAL flags high-impact changes (new encrypted/high-entropy payloads, new sensitive OS permissions, standalone Wasm, or input-monitoring hooks)—not a confirmed malware verdict. Check the findings below against the vendor's changelog.",
 		}
 	case model.SeverityHigh:
 		return Verdict{
 			Tone:     "high",
 			Badge:    "NOTABLE SURFACE CHANGE",
-			Headline: fmt.Sprintf("%d notable change(s) detected in %s → %s", r.Summary.High, r.FromVersion, r.ToVersion),
+			Headline: fmt.Sprintf("%s detected in %s → %s", Plural(r.Summary.High, "notable change", "notable changes"), r.FromVersion, r.ToVersion),
 			Body:     "HIGH indicates new native binaries, bulk WebAssembly additions, telemetry hosts/endpoints, or host-recon signals. Usually benign feature additions, but worth verifying.",
 		}
 	case model.SeverityMedium:
 		return Verdict{
 			Tone:     "medium",
 			Badge:    "MINOR SURFACE CHANGE",
-			Headline: fmt.Sprintf("%d minor change(s) detected in %s → %s", r.Summary.Medium, r.FromVersion, r.ToVersion),
+			Headline: fmt.Sprintf("%s detected in %s → %s", Plural(r.Summary.Medium, "minor change", "minor changes"), r.FromVersion, r.ToVersion),
 			Body:     "No new sensitive permissions, encrypted binaries, or recon hooks. Only new external domains, general API paths, or structured data files.",
 		}
 	default:

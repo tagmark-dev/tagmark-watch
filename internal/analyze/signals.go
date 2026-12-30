@@ -70,7 +70,24 @@ var endpointPrefixes = [][]byte{
 	[]byte("/v1/responses"),
 	[]byte("/v1/messages"),
 	[]byte("/backend-api/"),
-	[]byte("/tengu_"),
+}
+
+// Prefixes that represent complete path segments and must end or be followed by "/".
+var exactSegmentPrefixes = []string{
+	"/v1/responses",
+	"/v1/messages",
+	"/v1/metrics",
+	"/v1/telemetry",
+	"/v1/attest",
+	"/api/event_logging",
+	"/api/telemetry",
+	"/api/attest",
+	"/api/fingerprint",
+	"/api/claude_code",
+}
+
+var nonEndpointFileExts = []string{
+	".proto", ".js", ".ts", ".mjs", ".cjs", ".json", ".map", ".css", ".html", ".md", ".txt", ".wasm", ".png", ".svg",
 }
 
 // Noisy spec/license/boilerplate domains filtered from domain inventory.
@@ -233,10 +250,45 @@ func (sc *SignalCollector) extractEndpoints(buf []byte, prefix []byte) {
 			continue
 		}
 		p := strings.TrimRight(string(buf[start:end]), "/.,;:")
-		if len(p) >= len(prefix) && len(p) <= 72 && !strings.Contains(p, "..") && !strings.HasSuffix(p, "https") && !strings.HasSuffix(p, "http") {
+		if IsCleanEndpointPath(p) {
 			sc.endpoints[p] = struct{}{}
 		}
 	}
+}
+
+// IsCleanEndpointPath rejects binary string-table concatenations, source filenames
+// (.proto/.js), and internal feature flags so only genuine HTTP API paths remain.
+func IsCleanEndpointPath(p string) bool {
+	if len(p) < 4 || len(p) > 72 || strings.Contains(p, "..") {
+		return false
+	}
+	lower := strings.ToLower(p)
+	if strings.HasPrefix(lower, "/tengu_") || strings.HasSuffix(lower, "https") || strings.HasSuffix(lower, "http") {
+		return false
+	}
+	for _, ext := range nonEndpointFileExts {
+		if strings.HasSuffix(lower, ext) {
+			return false
+		}
+	}
+	// Exact-segment base routes must either end right there or continue with "/"
+	for _, exact := range exactSegmentPrefixes {
+		if strings.HasPrefix(p, exact) && len(p) > len(exact) && p[len(exact)] != '/' {
+			return false
+		}
+	}
+	// Reject segments with camelCase/UPPER mashups or overly long concatenated binary strings
+	for _, seg := range strings.Split(strings.TrimPrefix(p, "/"), "/") {
+		if len(seg) > 26 {
+			return false
+		}
+		for i := 0; i < len(seg); i++ {
+			if seg[i] >= 'A' && seg[i] <= 'Z' {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 func (sc *SignalCollector) addRecon(category, signal, relPath string) {

@@ -134,21 +134,28 @@ func Build(cfg *fetch.Config, st *store.Store, outDir string) error {
 	// 2. Write per-target snapshot pages
 	for _, ts := range summaries {
 		caps := BuildCapabilities(ts.Snapshot)
-		var reconViews []ReconView
+		var realRecons, filteredRecons []ReconView
+		var cleanEPs []string
 		var epGroups []EndpointGroup
+		var opaqueFiles []model.FileEntry
 		if ts.Snapshot != nil {
-			reconViews = ExplainRecon(ts.Snapshot.ReconSignals)
-			epGroups = GroupEndpoints(ts.Snapshot.Endpoints)
+			realRecons, filteredRecons = ExplainRecon(ts.Snapshot.ReconSignals)
+			cleanEPs = CleanEndpoints(ts.Snapshot.Endpoints)
+			epGroups = GroupEndpoints(cleanEPs)
+			opaqueFiles = FlaggedOpaqueFiles(ts.Snapshot)
 		}
 		if err := renderTemplate(filepath.Join(outDir, "targets", ts.Config.ID+".html"), targetTmpl, map[string]any{
-			"Site":           cfg,
-			"Target":         ts,
-			"Verdict":        TargetVerdict(ts),
-			"Capabilities":   caps,
-			"SensitiveCount": CountSensitiveCapabilities(caps),
-			"ReconViews":     reconViews,
-			"EndpointGroups": epGroups,
-			"GeneratedAt":    time.Now().UTC(),
+			"Site":            cfg,
+			"Target":          ts,
+			"Verdict":         TargetVerdict(ts),
+			"Capabilities":    caps,
+			"SensitiveCount":  CountSensitiveCapabilities(caps),
+			"ReconViews":      realRecons,
+			"FilteredRecons":  filteredRecons,
+			"CleanEndpoints":  cleanEPs,
+			"EndpointGroups":  epGroups,
+			"OpaqueFiles":     opaqueFiles,
+			"GeneratedAt":     time.Now().UTC(),
 		}); err != nil {
 			return fmt.Errorf("render target %s: %w", ts.Config.ID, err)
 		}
@@ -419,10 +426,14 @@ var funcMap = template.FuncMap{
 		}
 		return len(files) - max
 	},
-	"explainFinding":        ExplainFinding,
-	"summarizeDiff":         SummarizeDiffOneLiner,
-	"isUnchangedResigned":   IsUnchangedResigned,
+	"explainFinding":         ExplainFinding,
+	"summarizeDiff":          SummarizeDiffOneLiner,
+	"isUnchangedResigned":    IsUnchangedResigned,
 	"countUnchangedResigned": CountUnchangedResigned,
+	"cleanEndpointCount": func(eps []string) int {
+		return len(CleanEndpoints(eps))
+	},
+	"plural": Plural,
 	"verdictClass": func(tone string) string {
 		switch tone {
 		case "critical":
@@ -501,8 +512,8 @@ const sharedCSS = `{{define "styles"}}
   .brand { display: flex; align-items: baseline; gap: 10px; }
   .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; font-weight: 700; }
   .brand .tag { font-family: var(--mono); font-size: 0.78rem; color: var(--accent); background: rgba(110,231,183,.1); padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(110,231,183,.25); }
-  nav.links { display: flex; gap: 16px; font-size: 0.88rem; font-family: var(--mono); }
-  nav.links a { color: var(--muted); }
+  nav.links { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.88rem; font-family: var(--mono); }
+  nav.links a { color: var(--muted); white-space: nowrap; }
   nav.links a:hover { color: var(--text); }
   .lead { color: var(--muted); max-width: 72ch; margin: 0 0 28px; font-size: 0.98rem; }
   h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 32px 0 14px; font-family: var(--mono); }
@@ -547,7 +558,10 @@ const sharedCSS = `{{define "styles"}}
   .kpi-val.ok { color: var(--accent); }
   .kpi-val.warn { color: var(--critical); }
   .kpi-sub { font-size: 0.78rem; color: var(--muted); }
-  .meta-line { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); margin: 0 0 24px; }
+  .meta-line { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); margin: 0 0 24px; line-height: 1.7; }
+  .nowrap { white-space: nowrap; }
+  .kpi-link { color: inherit; text-decoration: none; transition: border-color 0.15s ease; }
+  .kpi-link:hover { border-color: var(--accent); text-decoration: none; }
   .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; margin: 32px 0 14px; }
   .section-head h2 { margin: 0; }
   .section-note { font-size: 0.82rem; color: var(--muted); margin: -6px 0 14px; max-width: 76ch; }
@@ -565,7 +579,8 @@ const sharedCSS = `{{define "styles"}}
   details.disclosure[open] summary { color: var(--text); margin-bottom: 12px; }
   .legend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; font-size: 0.82rem; color: var(--muted); }
   .legend-item { display: flex; flex-direction: column; gap: 4px; background: var(--surface-2); padding: 10px 12px; border-radius: 8px; }
-  .cap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
+  .cap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .cap-grid.single { grid-template-columns: 1fr; }
   .cap-card {
     background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
     padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;
@@ -575,7 +590,7 @@ const sharedCSS = `{{define "styles"}}
   .cap-name { font-weight: 650; font-size: 0.93rem; color: var(--text); }
   .cap-desc { font-size: 0.83rem; color: var(--muted); margin: 0; line-height: 1.45; }
   .cap-vendor { font-size: 0.8rem; color: #cbd5e1; background: var(--surface-2); padding: 6px 9px; border-radius: 6px; border-left: 2px solid var(--border); }
-  .cap-keys { font-family: var(--mono); font-size: 0.72rem; color: #64748b; word-break: break-all; }
+  .cap-keys { font-family: var(--mono); font-size: 0.73rem; color: #64748b; overflow-wrap: anywhere; word-break: normal; }
   .recon-card {
     background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
     padding: 13px 16px; display: flex; flex-direction: column; gap: 6px;
@@ -688,8 +703,9 @@ const sharedCSS = `{{define "styles"}}
     font-family: var(--mono); font-size: 0.74rem; padding: 4px 9px; border-radius: 6px; cursor: pointer;
   }
   .btn-copy:hover { border-color: var(--accent); color: var(--accent); }
-  @media (max-width: 640px) {
+  @media (max-width: 680px) {
     .sev-card { grid-template-columns: 1fr; gap: 8px; }
+    .cap-grid { grid-template-columns: 1fr; }
   }
   footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.82rem; font-family: var(--mono); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 </style>
@@ -746,7 +762,7 @@ const indexTmpl = `{{define "page"}}<!doctype html>
           <span><strong>{{len .Snapshot.Entitlements}}</strong> entitlements</span>
           <span><strong>{{.Snapshot.Stats.WasmModules}}</strong> wasm</span>
           <span><strong>{{.Snapshot.Stats.OpaqueHighEnt}}</strong> high-entropy</span>
-          <span><strong>{{len .Snapshot.Endpoints}}</strong> endpoints</span>
+          <span><strong>{{cleanEndpointCount .Snapshot.Endpoints}}</strong> endpoints</span>
         </div>
         <div class="diff-meta">
           <a href="{{.TargetPageURL}}">Inspect surface</a>
@@ -877,7 +893,7 @@ const targetTmpl = `{{define "page"}}<!doctype html>
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1><a href="../index.html" style="color:inherit">{{.Site.SiteTitle}}</a> / {{.Target.Config.Name}}</h1>
+      <h1><a href="../index.html" style="color:inherit">{{.Site.SiteTitle}}</a> <span style="color:var(--muted);font-weight:400">›</span> {{.Target.Config.Name}}</h1>
     </div>
     <nav class="links">
       <a href="../index.html">← All Clients</a>
@@ -899,16 +915,19 @@ const targetTmpl = `{{define "page"}}<!doctype html>
   </section>
 
   <div class="kpi-grid">
+    {{if eq (len .OpaqueFiles) 0}}
     <div class="kpi">
       <span class="kpi-label">Encrypted / Opaque Blobs</span>
-      {{if eq $s.Stats.OpaqueHighEnt 0}}
-        <span class="kpi-val ok">0 detected</span>
-        <span class="kpi-sub">No unexplained high-entropy files</span>
-      {{else}}
-        <span class="kpi-val warn">{{$s.Stats.OpaqueHighEnt}} flagged</span>
-        <span class="kpi-sub">High-entropy binary payload(s)</span>
-      {{end}}
+      <span class="kpi-val ok">0 detected</span>
+      <span class="kpi-sub">No unexplained high-entropy files</span>
     </div>
+    {{else}}
+    <a class="kpi kpi-link" href="#opaque-files">
+      <span class="kpi-label">Encrypted / Opaque Blobs</span>
+      <span class="kpi-val warn">{{len .OpaqueFiles}} flagged</span>
+      <span class="kpi-sub">Inspect flagged {{plural (len .OpaqueFiles) "file" "files"}} ↓</span>
+    </a>
+    {{end}}
     <div class="kpi">
       <span class="kpi-label">OS Capabilities</span>
       <span class="kpi-val">{{len .Capabilities}} declared</span>
@@ -917,15 +936,28 @@ const targetTmpl = `{{define "page"}}<!doctype html>
     <div class="kpi">
       <span class="kpi-label">Executable Footprint</span>
       <span class="kpi-val">{{$s.Stats.NativeBinaries}} native · {{$s.Stats.WasmModules}} Wasm</span>
-      <span class="kpi-sub">{{humanBytes $s.Stats.TotalBytes}} across {{$s.Stats.TotalFiles}} files</span>
+      <span class="kpi-sub">{{humanBytes $s.Stats.TotalBytes}} · {{plural $s.Stats.TotalFiles "file" "files"}}{{if gt $s.Stats.AsarEntries 0}} (+{{$s.Stats.AsarEntries}} in ASAR){{end}}</span>
     </div>
-    <div class="kpi">
+    <a class="kpi kpi-link" href="#domains">
       <span class="kpi-label">API / Telemetry Paths</span>
-      <span class="kpi-val">{{len $s.Endpoints}}</span>
-      <span class="kpi-sub">{{len $s.Domains}} external domains referenced</span>
-    </div>
+      <span class="kpi-val">{{len .CleanEndpoints}}</span>
+      <span class="kpi-sub">{{plural (len $s.Domains) "external domain" "external domains"}} ↓</span>
+    </a>
   </div>
-  <p class="meta-line">Version <code>{{$s.Version}}</code> · Kind <code>{{$s.Kind}}</code>{{if $s.BundleID}} · Bundle <code>{{$s.BundleID}}</code>{{end}} · {{$s.Stats.AsarArchives}} ASAR archives ({{$s.Stats.AsarEntries}} entries) · Last scanned {{fmtTime $s.ScannedAt}}</p>
+  <p class="meta-line">Version <code>{{$s.Version}}</code> · {{.Target.Config.Vendor}} ({{.Target.Config.Category}}){{if $s.BundleID}} · Bundle <code>{{$s.BundleID}}</code>{{end}}{{if gt $s.Stats.AsarArchives 0}} · {{plural $s.Stats.AsarArchives "ASAR archive" "ASAR archives"}} ({{$s.Stats.AsarEntries}} entries){{end}} · <span class="nowrap">Scanned {{fmtTime $s.ScannedAt}}</span></p>
+
+  {{if .OpaqueFiles}}
+  <div class="section-head" id="opaque-files">
+    <h2>Flagged High-Entropy / Opaque Files ({{len .OpaqueFiles}})</h2>
+  </div>
+  <p class="section-note">Files with Shannon entropy &ge; 7.5 that do not match standard ZIP, GZIP, media, font, or 3D archive headers. High entropy can mean encryption, custom compression, or packed data assets—worth verifying what each file does.</p>
+  <table>
+    <thead><tr><th>File Path</th><th>Kind</th><th>Size</th><th>Entropy</th></tr></thead>
+    <tbody>
+      {{range .OpaqueFiles}}<tr><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td>{{humanBytes .Size}}</td><td><strong>{{printf "%.3f" .Entropy}}</strong> / 8.0</td></tr>{{end}}
+    </tbody>
+  </table>
+  {{end}}
 
   {{if .Target.Diffs}}
   <div class="section-head">
@@ -956,8 +988,8 @@ const targetTmpl = `{{define "page"}}<!doctype html>
 
   {{if .Capabilities}}
   <h2>What This App Can Access ({{len .Capabilities}})</h2>
-  <p class="section-note">Declared macOS entitlements and privacy prompts bundled in v{{$s.Version}}. On macOS, sensitive permissions still require you to click "Allow" unless already granted—watch the diffs above for newly added capabilities.</p>
-  <div class="cap-grid">
+  <p class="section-note">Declared macOS entitlements and privacy prompts bundled in v{{$s.Version}}. On macOS, sensitive permissions still require you to click "Allow" unless already granted{{if .Target.Diffs}}—watch the diffs above for newly added capabilities{{else}}—future updates will diff against this baseline{{end}}.</p>
+  <div class="cap-grid {{if eq (len .Capabilities) 1}}single{{end}}">
     {{range .Capabilities}}
     <div class="cap-card {{if eq .Level "sensitive"}}cap-sensitive{{end}}">
       <div class="cap-head">
@@ -974,7 +1006,7 @@ const targetTmpl = `{{define "page"}}<!doctype html>
 
   {{if or $s.Entitlements $s.PrivacyKeys}}
   <details class="disclosure">
-    <summary>Inspect raw macOS entitlements ({{len $s.Entitlements}}) &amp; Info.plist keys ({{len $s.PrivacyKeys}})</summary>
+    <summary>Inspect raw macOS entitlements ({{len $s.Entitlements}}){{if $s.PrivacyKeys}} &amp; Info.plist keys ({{len $s.PrivacyKeys}}){{end}}</summary>
     {{if $s.Entitlements}}
     <ul class="clean" style="margin-bottom:10px">
       {{range sortedKeys $s.Entitlements}}<li><code>{{.}}</code>: <code>{{index $s.Entitlements .}}</code></li>{{end}}
@@ -988,20 +1020,17 @@ const targetTmpl = `{{define "page"}}<!doctype html>
   </details>
   {{end}}
 
-  {{if .ReconViews}}
+  {{if or .ReconViews .FilteredRecons}}
   <h2>System &amp; Hardware Signals in This Build ({{len .ReconViews}})</h2>
-  <p class="section-note">Static string and API references found in the current bundle. Presence alone is often normal (for Computer Use, shortcuts, or telemetry SDKs)—pay attention when a release <em>newly adds</em> one in a diff above.</p>
+  <p class="section-note">Static API and command references found in executable code for v{{$s.Version}}. Presence alone is often normal (for Computer Use, shortcuts, or telemetry SDKs){{if .Target.Diffs}}—pay attention when a release <em>newly adds</em> one in a diff above{{else}}—future diffs will alert if new ones are added{{end}}.</p>
+  {{if .ReconViews}}
   <div class="list">
     {{range .ReconViews}}
-    <div class="recon-card {{if .LikelyNoise}}recon-noise{{end}}">
+    <div class="recon-card">
       <div class="recon-top">
         <span class="recon-title">{{.Label}}</span>
         <code>{{.Signal}}</code>
-        {{if .LikelyNoise}}
-          <span class="badge badge-info">LIKELY STRING REF ({{.NoiseReason}})</span>
-        {{else}}
-          <span class="badge badge-medium">{{.Category}}</span>
-        {{end}}
+        <span class="badge badge-medium">{{.Category}}</span>
       </div>
       <p class="recon-desc">{{.Explanation}}</p>
       <div class="cap-keys">Found in: {{join .Files ", "}}</div>
@@ -1009,13 +1038,32 @@ const targetTmpl = `{{define "page"}}<!doctype html>
     {{end}}
   </div>
   {{end}}
+  {{if .FilteredRecons}}
+  <details class="disclosure">
+    <summary>Filtered non-code string matches ({{len .FilteredRecons}} — UI translations or syntax grammars)</summary>
+    <div class="list">
+      {{range .FilteredRecons}}
+      <div class="recon-card recon-noise">
+        <div class="recon-top">
+          <span class="recon-title">{{.Label}}</span>
+          <code>{{.Signal}}</code>
+          <span class="badge badge-info">{{.NoiseReason}}</span>
+        </div>
+        <p class="recon-desc">{{.Explanation}}</p>
+        <div class="cap-keys">Found in: {{join .Files ", "}}</div>
+      </div>
+      {{end}}
+    </div>
+  </details>
+  {{end}}
+  {{end}}
 
   {{if .EndpointGroups}}
-  <h2>API &amp; Telemetry Paths ({{len $s.Endpoints}})</h2>
-  <p class="section-note">High-signal backend and telemetry paths referenced inside v{{$s.Version}}, grouped by purpose.</p>
+  <h2>API &amp; Telemetry Paths ({{len .CleanEndpoints}})</h2>
+  <p class="section-note">High-signal HTTP backend and telemetry paths referenced inside v{{$s.Version}}, grouped by purpose.</p>
   {{range .EndpointGroups}}
   <div class="ep-group">
-    <div class="ep-group-title"><span>{{.Name}}</span><span class="vendor">{{len .Items}} paths</span></div>
+    <div class="ep-group-title"><span>{{.Name}}</span><span class="vendor">{{plural (len .Items) "path" "paths"}}</span></div>
     <div class="ep-chips">
       {{range capSlice .Items 14}}<span class="ep-chip">{{.}}</span>{{end}}
     </div>
@@ -1029,6 +1077,17 @@ const targetTmpl = `{{define "page"}}<!doctype html>
     {{end}}
   </div>
   {{end}}
+  {{end}}
+
+  {{if $s.Domains}}
+  <div id="domains">
+    <details class="disclosure">
+      <summary>Inspect external domains referenced in v{{$s.Version}} ({{len $s.Domains}})</summary>
+      <div class="ep-chips">
+        {{range $s.Domains}}<span class="ep-chip">{{.}}</span>{{end}}
+      </div>
+    </details>
+  </div>
   {{end}}
 
   {{else}}
