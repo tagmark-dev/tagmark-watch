@@ -72,7 +72,7 @@ func TestBuildGeneratesValidHTMLRSSAndJSONFeed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"CRITICAL", "Claude Desktop", "Compare clients", `id="diff-empty"`} {
+	for _, want := range []string{"CRITICAL", "Claude Desktop", "Compare clients", `id="diff-empty"`, `<meta name="color-scheme" content="light dark">`, `data-theme-toggle`} {
 		if !strings.Contains(string(idx), want) {
 			t.Fatalf("index.html missing expected content %q", want)
 		}

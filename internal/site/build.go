@@ -672,34 +672,61 @@ func renderTemplate(outPath, tmplSrc string, data any) error {
 }
 
 const sharedCSS = `{{define "styles"}}
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem("color-scheme");if(t==="light"||t==="dark")document.querySelector('meta[name="color-scheme"]').content=t;}catch(e){}</script>
 <style>
   :root {
-    --bg: #111214;
-    --surface: #17191c;
-    --surface-2: #1d2024;
-    --surface-hover: #1c1f24;
-    --border: #2a2d33;
-    --border-subtle: #202329;
-    --border-strong: #343842;
-    --text: #e6e8ec;
-    --text-2: #c5c9d2;
-    --muted: #9096a2;
-    --quiet: #828997;
-    --accent: #7aa2d4;
-    --ok: #6ca982;
-    --critical: #e06c75;
-    --critical-bg: rgba(224,108,117,.13);
-    --high: #d98b54;
-    --high-bg: rgba(217,139,84,.13);
-    --medium: #cbb05a;
-    --medium-bg: rgba(203,176,90,.12);
-    --info: #9096a2;
-    --info-bg: rgba(144,150,162,.1);
+    color-scheme: light dark;
+    --bg: light-dark(#fafafb, #111214);
+    --surface: light-dark(#ffffff, #17191c);
+    --surface-2: light-dark(#f2f3f6, #1d2024);
+    --surface-hover: light-dark(#f3f5f8, #1c1f24);
+    --surface-group: light-dark(#eceef2, #141619);
+    --border: light-dark(#d8dce3, #2a2d33);
+    --border-subtle: light-dark(#e7eaef, #202329);
+    --border-strong: light-dark(#bcc3ce, #343842);
+    --text: light-dark(#15181e, #e6e8ec);
+    --text-2: light-dark(#323743, #c5c9d2);
+    --muted: light-dark(#555c6b, #9096a2);
+    --quiet: light-dark(#646c7c, #828997);
+    --accent: light-dark(#1f569c, #7aa2d4);
+    --ok: light-dark(#1f6f47, #6ca982);
+    --ok-bg: light-dark(rgba(31,111,71,.09), rgba(108,169,130,.12));
+    --ok-border: light-dark(rgba(31,111,71,.28), rgba(108,169,130,.3));
+    --critical: light-dark(#b92d38, #e06c75);
+    --critical-bg: light-dark(rgba(185,45,56,.08), rgba(224,108,117,.13));
+    --critical-border: light-dark(rgba(185,45,56,.28), rgba(224,108,117,.35));
+    --high: light-dark(#a95314, #d98b54);
+    --high-bg: light-dark(rgba(169,83,20,.08), rgba(217,139,84,.13));
+    --high-border: light-dark(rgba(169,83,20,.28), rgba(217,139,84,.35));
+    --medium: light-dark(#85650c, #cbb05a);
+    --medium-bg: light-dark(rgba(133,101,12,.09), rgba(203,176,90,.12));
+    --medium-border: light-dark(rgba(133,101,12,.28), rgba(203,176,90,.3));
+    --info: light-dark(#555c6b, #9096a2);
+    --info-bg: light-dark(rgba(85,92,107,.08), rgba(144,150,162,.1));
+    --info-border: light-dark(rgba(85,92,107,.24), rgba(144,150,162,.25));
+    --selection-bg: light-dark(rgba(31,86,156,.18), rgba(122,162,212,.28));
+    --row-hover: light-dark(rgba(0,0,0,.025), rgba(255,255,255,.02));
+    --terminal-bg: light-dark(#f4f5f7, #0c0d0f);
+    --terminal-comment: light-dark(#646c7c, #7c8494);
+    --backdrop: light-dark(rgba(15,18,24,.42), rgba(7,8,10,.72));
+    --shadow: light-dark(rgba(15,18,24,.16), rgba(0,0,0,.38));
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    accent-color: var(--accent);
   }
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+  :root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+  .show-when-dark { display: none; }
+  .show-when-light { display: inline; }
+  @media (prefers-color-scheme: dark) {
+    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .show-when-dark { display: inline; }
+    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .show-when-light { display: none; }
+  }
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) .show-when-dark { display: inline; }
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) .show-when-light { display: none; }
   * { box-sizing: border-box; }
-  ::selection { background: rgba(122,162,212,.28); color: var(--text); }
+  ::selection { background: var(--selection-bg); color: var(--text); }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
   body {
     margin: 0;
@@ -734,7 +761,7 @@ const sharedCSS = `{{define "styles"}}
     font-size: 1.06rem; font-weight: 650; letter-spacing: -0.02em; color: var(--text);
     text-decoration: none; white-space: nowrap;
   }
-  .brand-name:hover { color: #fff; text-decoration: none; }
+  .brand-name:hover { color: var(--text); text-decoration: none; }
   nav.links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; font-size: 0.87rem; }
   nav.links a { color: var(--muted); white-space: nowrap; padding-bottom: 3px; border-bottom: 1.5px solid transparent; }
   nav.links a:hover { color: var(--text); text-decoration: none; }
@@ -802,11 +829,11 @@ const sharedCSS = `{{define "styles"}}
     display: inline-block; font-family: var(--mono); font-size: 0.7rem; font-weight: 700;
     padding: 2px 8px; border-radius: 999px; letter-spacing: 0.04em; white-space: nowrap; flex-shrink: 0;
   }
-  .badge-critical { color: var(--critical); background: var(--critical-bg); border: 1px solid rgba(224,108,117,.35); }
-  .badge-high { color: var(--high); background: var(--high-bg); border: 1px solid rgba(217,139,84,.35); }
-  .badge-medium { color: var(--medium); background: var(--medium-bg); border: 1px solid rgba(203,176,90,.3); }
-  .badge-info { color: var(--info); background: var(--info-bg); border: 1px solid rgba(144,150,162,.25); }
-  .badge-clean { color: var(--ok); background: rgba(108,169,130,.12); border: 1px solid rgba(108,169,130,.3); }
+  .badge-critical { color: var(--critical); background: var(--critical-bg); border: 1px solid var(--critical-border); }
+  .badge-high { color: var(--high); background: var(--high-bg); border: 1px solid var(--high-border); }
+  .badge-medium { color: var(--medium); background: var(--medium-bg); border: 1px solid var(--medium-border); }
+  .badge-info { color: var(--info); background: var(--info-bg); border: 1px solid var(--info-border); }
+  .badge-clean { color: var(--ok); background: var(--ok-bg); border: 1px solid var(--ok-border); }
   .diff-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex-shrink: 0; }
   .risk-text { font-family: var(--mono); font-size: 0.76rem; font-weight: 600; white-space: nowrap; }
   .risk-text.r-critical { color: var(--critical); }
@@ -843,7 +870,7 @@ const sharedCSS = `{{define "styles"}}
   table.clients-table th:last-child, table.clients-table td:last-child { padding-right: 0; }
   table.clients-table td { padding: 10px 10px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
   table.clients-table tbody tr:last-child td { border-bottom: none; }
-  table.clients-table tbody tr:hover td { background: rgba(255,255,255,.02); }
+  table.clients-table tbody tr:hover td { background: var(--row-hover); }
   .cell-nowrap { white-space: nowrap; }
   .cell-nowrap code { overflow-wrap: normal; white-space: nowrap; }
   .client-name { font-weight: 600; color: var(--text); }
@@ -934,11 +961,11 @@ const sharedCSS = `{{define "styles"}}
   .doc-list { margin: 0 0 16px; padding-left: 20px; color: var(--text-2); max-width: 74ch; font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
   .doc-list strong { color: var(--text); }
   .terminal {
-    background: #0c0d0f; border: 1px solid var(--border); border-radius: 6px;
+    background: var(--terminal-bg); border: 1px solid var(--border); border-radius: 6px;
     padding: 14px 16px; font-family: var(--mono); font-size: 0.81rem; line-height: 1.65;
     overflow-x: auto; color: var(--text); margin: 0;
   }
-  .terminal .c { color: #7c8494; }
+  .terminal .c { color: var(--terminal-comment); }
   .terminal .p { color: var(--accent); user-select: none; }
 
   /* Comparison Matrix (Desktop sticky table + Mobile single-column scannable list) */
@@ -981,7 +1008,7 @@ const sharedCSS = `{{define "styles"}}
   .matrix-wrap tbody tr:hover td { background: var(--surface-hover); }
   .matrix-wrap .group-head {
     text-align: center; font-size: 0.7rem; letter-spacing: 0.07em; color: var(--muted);
-    background: #141619; padding: 6px 8px; border-bottom: 1px solid var(--border);
+    background: var(--surface-group); padding: 6px 8px; border-bottom: 1px solid var(--border);
   }
   .matrix-wrap .group-head.cli-group { color: var(--accent); }
   .matrix-wrap .group-sep { border-left: 2px solid var(--border-strong); }
@@ -1005,10 +1032,10 @@ const sharedCSS = `{{define "styles"}}
   .cap-dialog {
     background: var(--surface); color: var(--text); border: 1px solid var(--border-strong);
     border-radius: 8px; padding: 0; max-width: 520px; width: calc(100vw - 32px);
-    box-shadow: 0 4px 14px rgba(0,0,0,.38);
+    box-shadow: 0 4px 14px var(--shadow);
   }
   .cap-dialog:modal { overscroll-behavior: contain; }
-  .cap-dialog::backdrop { background: rgba(7, 8, 10, 0.72); backdrop-filter: blur(2px); }
+  .cap-dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(2px); }
   .cap-dialog-inner { padding: 18px 20px; display: flex; flex-direction: column; gap: 13px; }
   .cap-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
   .cap-dialog-title { margin: 0; font-size: 1.05rem; font-weight: 650; color: var(--text); line-height: 1.3; }
@@ -1043,7 +1070,7 @@ const sharedCSS = `{{define "styles"}}
     }
     .matrix-wrap tbody td {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 4px 0; border: none; border-bottom: 1px solid #1b1e23;
+      padding: 4px 0; border: none; border-bottom: 1px solid var(--border-subtle);
       text-align: right; min-height: 34px;
     }
     .matrix-wrap tbody td:last-child { border-bottom: none; }
@@ -1114,7 +1141,37 @@ const sharedCSS = `{{define "styles"}}
     color: var(--muted); font-size: 0.8rem; font-family: var(--mono);
     display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px;
   }
+  .theme-toggle { font-size: 0.8rem; color: var(--muted); }
+  .theme-toggle:hover { color: var(--text); }
 </style>
+{{end}}{{define "themeScript"}}
+<script>
+(() => {
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  const apply = (val) => {
+    if (meta) meta.content = (val === 'light' || val === 'dark') ? val : 'light dark';
+  };
+  document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sys = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      let stored = null;
+      try { stored = localStorage.getItem('color-scheme'); } catch (e) {}
+      const rendered = (stored === 'light' || stored === 'dark') ? stored : sys;
+      const target = rendered === 'dark' ? 'light' : 'dark';
+      if (target === sys) {
+        try { localStorage.removeItem('color-scheme'); } catch (e) {}
+        apply('light dark');
+      } else {
+        try { localStorage.setItem('color-scheme', target); } catch (e) {}
+        apply(target);
+      }
+    });
+  });
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'color-scheme') apply(e.newValue);
+  });
+})();
+</script>
 {{end}}`
 
 const indexTmpl = `{{define "page"}}<!doctype html>
@@ -1329,8 +1386,9 @@ const indexTmpl = `{{define "page"}}<!doctype html>
 
   <footer>
     <span>Generated {{fmtTime .GeneratedAt}} by <span class="nowrap">tagmark-watch</span></span>
-    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · Metadata indicators only</span>
+    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · <button type="button" class="btn-link theme-toggle" data-theme-toggle><span class="show-when-dark">Light mode</span><span class="show-when-light">Dark mode</span></button></span>
   </footer>
+  {{template "themeScript"}}
 </div>
 <script>
 document.querySelectorAll('.filter-tab').forEach(btn => {
@@ -1673,8 +1731,9 @@ const targetTmpl = `{{define "page"}}<!doctype html>
 
   <footer>
     <span>Generated {{fmtTime .GeneratedAt}} by <span class="nowrap">tagmark-watch</span></span>
-    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · Metadata indicators only</span>
+    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · <button type="button" class="btn-link theme-toggle" data-theme-toggle><span class="show-when-dark">Light mode</span><span class="show-when-light">Dark mode</span></button></span>
   </footer>
+  {{template "themeScript"}}
 </div>
 </body>
 </html>{{end}}`
@@ -1926,8 +1985,9 @@ const diffTmpl = `{{define "page"}}<!doctype html>
 
   <footer>
     <span>Generated {{fmtTime .GeneratedAt}} by <span class="nowrap">tagmark-watch</span></span>
-    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · Metadata indicators only</span>
+    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · <button type="button" class="btn-link theme-toggle" data-theme-toggle><span class="show-when-dark">Light mode</span><span class="show-when-light">Dark mode</span></button></span>
   </footer>
+  {{template "themeScript"}}
 </div>
 </body>
 </html>{{end}}`
@@ -2095,8 +2155,9 @@ const aboutTmpl = `{{define "page"}}<!doctype html>
 
   <footer>
     <span>Generated {{fmtTime .GeneratedAt}} by <span class="nowrap">tagmark-watch</span></span>
-    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · Metadata indicators only</span>
+    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · <button type="button" class="btn-link theme-toggle" data-theme-toggle><span class="show-when-dark">Light mode</span><span class="show-when-light">Dark mode</span></button></span>
   </footer>
+  {{template "themeScript"}}
 </div>
 </body>
 </html>{{end}}`
@@ -2259,8 +2320,9 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
 
   <footer>
     <span>Generated {{fmtTime .GeneratedAt}} by <span class="nowrap">tagmark-watch</span></span>
-    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · Metadata indicators only</span>
+    <span>Part of <a href="https://tagmark.dev">tagmark.dev</a> · <a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · <button type="button" class="btn-link theme-toggle" data-theme-toggle><span class="show-when-dark">Light mode</span><span class="show-when-light">Dark mode</span></button></span>
   </footer>
+  {{template "themeScript"}}
 </div>
 <script>
 (() => {
