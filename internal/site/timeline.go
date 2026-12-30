@@ -101,10 +101,24 @@ func BuildTargetHistory(snaps []*model.Snapshot) TargetHistory {
 	return h
 }
 
+type MatrixCell struct {
+	Declared      bool
+	ClientID      string
+	ClientName    string
+	ClientVersion string
+	ClientPageURL string
+	Capability    string
+	Sensitive     bool
+	Explanation   string
+	Keys          []string
+	VendorNote    string
+	FirstObserved string
+}
+
 type MatrixRow struct {
 	Capability string
 	Sensitive  bool
-	Cells      []bool // aligned with MatrixData.Clients
+	Cells      []MatrixCell // aligned with MatrixData.Clients
 	Count      int
 }
 
@@ -118,11 +132,14 @@ type MatrixClient struct {
 	OpaqueHighEnt  int
 	SensitiveCount int
 	PageURL        string
+	GroupStart     bool // true on the first CLI column to draw a clean group separator
 }
 
 type MatrixData struct {
-	Clients []MatrixClient
-	Rows    []MatrixRow
+	Clients      []MatrixClient
+	DesktopCount int
+	CLICount     int
+	Rows         []MatrixRow
 }
 
 var matrixCapabilities = []struct {
@@ -144,20 +161,39 @@ var matrixCapabilities = []struct {
 	{"Local Virtualization (VMs)", false},
 }
 
-// BuildClientMatrix constructs the cross-client capability matrix for matrix.html.
-func BuildClientMatrix(summaries []TargetSummary) MatrixData {
+// BuildClientMatrix constructs the cross-client capability matrix for matrix.html,
+// grouping Desktop applications and CLIs separately and attaching per-cell evidence
+// (underlying keys, vendor justification, and first-observed version).
+func BuildClientMatrix(summaries []TargetSummary, histories map[string]TargetHistory) MatrixData {
 	md := MatrixData{}
-	capSets := make([]map[string]bool, 0, len(summaries))
 
+	// Group Desktop clients first, then CLIs, preserving target order within each group.
+	ordered := make([]TargetSummary, 0, len(summaries))
 	for _, ts := range summaries {
-		mc := MatrixClient{
-			ID:       ts.Config.ID,
-			Name:     ts.Config.Name,
-			Vendor:   ts.Config.Vendor,
-			Category: ts.Config.Category,
-			PageURL:  ts.TargetPageURL,
+		if ts.Config.Category != "cli" {
+			ordered = append(ordered, ts)
+			md.DesktopCount++
 		}
-		cset := map[string]bool{}
+	}
+	for _, ts := range summaries {
+		if ts.Config.Category == "cli" {
+			ordered = append(ordered, ts)
+			md.CLICount++
+		}
+	}
+
+	capMaps := make([]map[string]Capability, 0, len(ordered))
+
+	for idx, ts := range ordered {
+		mc := MatrixClient{
+			ID:         ts.Config.ID,
+			Name:       ts.Config.Name,
+			Vendor:     ts.Config.Vendor,
+			Category:   ts.Config.Category,
+			PageURL:    ts.TargetPageURL,
+			GroupStart: md.DesktopCount > 0 && idx == md.DesktopCount,
+		}
+		cmap := map[string]Capability{}
 		if ts.Snapshot != nil {
 			mc.Version = ts.Snapshot.Version
 			mc.OpaqueHighEnt = ts.Snapshot.Stats.OpaqueHighEnt
@@ -169,24 +205,40 @@ func BuildClientMatrix(summaries []TargetSummary) MatrixData {
 			caps := BuildCapabilities(ts.Snapshot)
 			mc.SensitiveCount = CountSensitiveCapabilities(caps)
 			for _, c := range caps {
-				cset[c.Name] = true
+				cmap[c.Name] = c
 			}
 		}
 		md.Clients = append(md.Clients, mc)
-		capSets = append(capSets, cset)
+		capMaps = append(capMaps, cmap)
 	}
 
 	for _, def := range matrixCapabilities {
 		row := MatrixRow{
 			Capability: def.name,
 			Sensitive:  def.sensitive,
-			Cells:      make([]bool, len(capSets)),
+			Cells:      make([]MatrixCell, len(capMaps)),
 		}
-		for i, cset := range capSets {
-			if cset[def.name] {
-				row.Cells[i] = true
+		for i, cmap := range capMaps {
+			mc := md.Clients[i]
+			cell := MatrixCell{
+				ClientID:      mc.ID,
+				ClientName:    mc.Name,
+				ClientVersion: mc.Version,
+				ClientPageURL: mc.PageURL,
+				Capability:    def.name,
+				Sensitive:     def.sensitive,
+			}
+			if c, ok := cmap[def.name]; ok {
+				cell.Declared = true
+				cell.Explanation = c.Explanation
+				cell.Keys = c.Keys
+				cell.VendorNote = c.VendorNote
+				if h, hok := histories[mc.ID]; hok {
+					cell.FirstObserved = h.CapFirstSeen[def.name]
+				}
 				row.Count++
 			}
+			row.Cells[i] = cell
 		}
 		md.Rows = append(md.Rows, row)
 	}

@@ -134,13 +134,19 @@ func TestBuildGeneratesValidHTMLRSSAndJSONFeed(t *testing.T) {
 		t.Fatalf("alerts.json invalid JSON: %v", err)
 	}
 
-	// Verify matrix.html was generated with client comparison columns
+	// Verify matrix.html was generated with legend, grouping, dialog inspector, and neutral high-entropy styling
 	matBytes, err := os.ReadFile(filepath.Join(outDir, "matrix.html"))
 	if err != nil {
 		t.Fatalf("expected matrix.html: %v", err)
 	}
-	if !strings.Contains(string(matBytes), "Declared Capabilities Matrix") || !strings.Contains(string(matBytes), "Claude Desktop") {
-		t.Fatalf("matrix.html missing expected content")
+	matStr := string(matBytes)
+	for _, want := range []string{"Declared Capabilities Matrix", "No matching declaration detected", "Desktop Applications", `id="cap-dialog"`, "Claude Desktop"} {
+		if !strings.Contains(matStr, want) {
+			t.Fatalf("matrix.html missing expected content %q", want)
+		}
+	}
+	if strings.Contains(matStr, `class="badge badge-critical"`) {
+		t.Fatalf("matrix.html should not use red badge-critical styling for high-entropy counts")
 	}
 }
 

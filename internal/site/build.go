@@ -123,8 +123,16 @@ func Build(cfg *fetch.Config, st *store.Store, outDir string) error {
 		summaries = append(summaries, ts)
 	}
 
+	// Pre-compute target histories once so both matrix.html (per-dot first-observed)
+	// and per-target pages share the exact same timeline data.
+	histories := make(map[string]TargetHistory, len(summaries))
+	for _, ts := range summaries {
+		histSnaps, _ := st.LoadTargetSnapshots(ts.Config.ID)
+		histories[ts.Config.ID] = BuildTargetHistory(histSnaps)
+	}
+
 	// 1. Write index.html, matrix.html & about.html
-	matrix := BuildClientMatrix(summaries)
+	matrix := BuildClientMatrix(summaries, histories)
 	if err := renderTemplate(filepath.Join(outDir, "index.html"), indexTmpl, map[string]any{
 		"Site":         cfg,
 		"Targets":      summaries,
@@ -161,8 +169,7 @@ func Build(cfg *fetch.Config, st *store.Store, outDir string) error {
 	// 2. Write per-target snapshot pages (with historical capability timelines)
 	for _, ts := range summaries {
 		caps := BuildCapabilities(ts.Snapshot)
-		histSnaps, _ := st.LoadTargetSnapshots(ts.Config.ID)
-		targetHist := BuildTargetHistory(histSnaps)
+		targetHist := histories[ts.Config.ID]
 		var realRecons, filteredRecons []ReconView
 		var cleanEPs []string
 		var epGroups []EndpointGroup
@@ -794,11 +801,69 @@ const sharedCSS = `{{define "styles"}}
   .prov-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
   .prov-val { color: var(--text); overflow-wrap: anywhere; }
   .first-seen { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); background: rgba(110,231,183,.08); padding: 1px 6px; border-radius: 5px; }
-  .matrix-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
-  .matrix-wrap table { border: none; border-radius: 0; }
-  .cell-yes { color: var(--high); font-weight: 700; text-align: center; }
-  .cell-yes-std { color: var(--accent); font-weight: 700; text-align: center; }
-  .cell-no { color: #334155; text-align: center; }
+  .matrix-legend {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 13px 16px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .matrix-legend-items {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px;
+    font-family: var(--mono); font-size: 0.78rem; color: var(--text);
+  }
+  .matrix-legend-note { font-size: 0.82rem; color: var(--muted); margin: 0; line-height: 1.45; }
+  .matrix-wrap {
+    overflow: auto; max-inline-size: 100%; max-block-size: min(760px, 82vh);
+    border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+  }
+  .matrix-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .matrix-wrap table { border: none; border-radius: 0; border-collapse: separate; border-spacing: 0; overflow: visible; }
+  .matrix-wrap thead { position: sticky; inset-block-start: 0; z-index: 3; }
+  .matrix-wrap th, .matrix-wrap td { border-bottom: 1px solid var(--border); }
+  .matrix-wrap thead th.corner { position: sticky; inset-inline-start: 0; z-index: 4; background: var(--surface-2); border-right: 1px solid var(--border); min-width: 220px; }
+  .matrix-wrap tbody th[scope="row"] {
+    position: sticky; inset-inline-start: 0; z-index: 2; background: var(--surface);
+    border-right: 1px solid var(--border); font-family: var(--sans); text-transform: none;
+    color: var(--text); font-weight: 500; min-width: 220px;
+  }
+  .matrix-wrap tbody tr:hover th[scope="row"],
+  .matrix-wrap tbody tr:hover td { background: #161b26; }
+  .matrix-wrap .group-head {
+    text-align: center; font-size: 0.7rem; letter-spacing: 0.08em; color: var(--accent);
+    background: #141925; padding: 7px 10px; border-bottom: 1px solid var(--border);
+  }
+  .matrix-wrap .group-head.cli-group { color: #93c5fd; }
+  .matrix-wrap .group-sep { border-left: 2px solid #364156; }
+  .cell-yes, .cell-yes-std, .cell-no { text-align: center; }
+  .cell-no { color: #334155; }
+  .dot-btn {
+    background: transparent; border: 1px solid transparent; border-radius: 999px;
+    width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 1rem; line-height: 1; padding: 0;
+    transition: background 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+  }
+  .dot-btn.sens { color: var(--high); }
+  .dot-btn.std { color: var(--accent); }
+  .dot-btn:hover { background: var(--surface-2); border-color: #3b475e; transform: scale(1.12); }
+  .dot-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .cap-dialog {
+    background: var(--surface); color: var(--text); border: 1px solid #364156;
+    border-radius: 12px; padding: 0; max-width: 540px; width: calc(100vw - 32px);
+    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  }
+  .cap-dialog:modal { overscroll-behavior: contain; }
+  .cap-dialog::backdrop { background: rgba(5, 7, 11, 0.72); backdrop-filter: blur(3px); overflow: hidden; overscroll-behavior: contain; }
+  .cap-dialog-inner { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+  .cap-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .cap-dialog-title { margin: 0; font-size: 1.05rem; font-weight: 650; color: var(--text); line-height: 1.3; }
+  .cap-dialog-sub { font-family: var(--mono); font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+  .cap-dialog-close {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    font-family: var(--mono); font-size: 0.78rem; padding: 4px 10px; border-radius: 6px; cursor: pointer; flex-shrink: 0;
+  }
+  .cap-dialog-close:hover { color: var(--text); border-color: var(--accent); }
+  .cap-dialog-section { display: flex; flex-direction: column; gap: 5px; }
+  .cap-dialog-label { font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .cap-dialog-keys { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cap-dialog-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-family: var(--mono); font-size: 0.78rem; }
   .diff-summary { font-size: 0.84rem; color: #cbd5e1; }
   .list { display: flex; flex-direction: column; gap: 10px; }
   .diff-row {
@@ -1781,14 +1846,31 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
     <p>Side-by-side view of declared macOS entitlements, privacy permissions, signing Team IDs, and flagged high-entropy blobs across every tracked AI client's latest verified release.</p>
   </section>
 
-  <h2>Declared Capabilities Matrix</h2>
-  <div class="matrix-wrap">
+  <h2 id="matrix-heading">Declared Capabilities Matrix</h2>
+  <div class="matrix-legend">
+    <div class="matrix-legend-items">
+      <span><span style="color:var(--high)">●</span> Sensitive declaration detected</span>
+      <span><span style="color:var(--accent)">●</span> Standard declaration detected</span>
+      <span><span style="color:#64748b">—</span> No matching declaration detected</span>
+      <span style="color:var(--muted)">Click any <strong>●</strong> to inspect underlying keys &amp; vendor justification</span>
+    </div>
+    <p class="matrix-legend-note"><strong>Scope caveat:</strong> A dash (<code>—</code>) means no matching entitlement or <code>Info.plist</code> usage key was found in the inspected artifact—not a guarantee that an app cannot access a resource. Actual access depends on macOS permissions, application behavior, and execution context (CLIs run inside a terminal and can inherit permissions granted to that terminal).</p>
+  </div>
+  <div class="matrix-wrap" tabindex="0" role="region" aria-labelledby="matrix-heading">
     <table>
       <thead>
         <tr>
-          <th>Capability</th>
+          <th class="corner" rowspan="2" scope="col">Capability</th>
+          {{if gt .Matrix.DesktopCount 0}}
+          <th colspan="{{.Matrix.DesktopCount}}" class="group-head" scope="colgroup">Desktop Applications ({{.Matrix.DesktopCount}})</th>
+          {{end}}
+          {{if gt .Matrix.CLICount 0}}
+          <th colspan="{{.Matrix.CLICount}}" class="group-head cli-group{{if gt .Matrix.DesktopCount 0}} group-sep{{end}}" scope="colgroup" title="CLIs execute inside your terminal and may inherit terminal permissions">CLIs ({{.Matrix.CLICount}})</th>
+          {{end}}
+        </tr>
+        <tr>
           {{range .Matrix.Clients}}
-          <th style="text-align:center">
+          <th scope="col" class="{{if .GroupStart}}group-sep{{end}}" style="text-align:center;min-width:116px">
             <a href="{{.PageURL}}" style="color:var(--text)">{{.Name}}</a>
             <div style="font-weight:400;color:var(--muted);font-size:.7rem;text-transform:none">{{if .Version}}v{{.Version}}{{else}}—{{end}}</div>
           </th>
@@ -1798,40 +1880,139 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
       <tbody>
         {{range .Matrix.Rows}}
         <tr>
-          <td>
+          <th scope="row">
             <strong>{{.Capability}}</strong>
             {{if .Sensitive}} <span class="badge badge-high" style="margin-left:4px">SENSITIVE</span>{{end}}
-          </td>
-          {{$sens := .Sensitive}}
-          {{range .Cells}}
-            {{if .}}
-              <td class="{{if $sens}}cell-yes{{else}}cell-yes-std{{end}}" title="Declared">●</td>
+          </th>
+          {{$clients := $.Matrix.Clients}}
+          {{range $idx, $cell := .Cells}}
+            {{$mc := index $clients $idx}}
+            {{if $cell.Declared}}
+              <td class="{{if $cell.Sensitive}}cell-yes{{else}}cell-yes-std{{end}}{{if $mc.GroupStart}} group-sep{{end}}">
+                <button
+                  type="button"
+                  class="dot-btn {{if $cell.Sensitive}}sens{{else}}std{{end}}"
+                  aria-label="Inspect {{$cell.Capability}} declaration in {{$cell.ClientName}}"
+                  title="Declaration detected — click to inspect keys &amp; justification"
+                  data-client="{{$cell.ClientName}}"
+                  data-version="{{$cell.ClientVersion}}"
+                  data-url="{{$cell.ClientPageURL}}"
+                  data-cap="{{$cell.Capability}}"
+                  data-sensitive="{{if $cell.Sensitive}}true{{else}}false{{end}}"
+                  data-desc="{{$cell.Explanation}}"
+                  data-keys="{{join $cell.Keys "||"}}"
+                  data-vendor="{{$cell.VendorNote}}"
+                  data-first="{{$cell.FirstObserved}}">●</button>
+              </td>
             {{else}}
-              <td class="cell-no" title="Not declared">—</td>
+              <td class="cell-no{{if $mc.GroupStart}} group-sep{{end}}" title="No matching declaration detected">—</td>
             {{end}}
           {{end}}
         </tr>
         {{end}}
         <tr>
-          <td><strong>Flagged High-Entropy Blobs</strong></td>
+          <th scope="row"><strong>Unrecognized High-Entropy Files</strong></th>
           {{range .Matrix.Clients}}
-          <td style="text-align:center">{{if gt .OpaqueHighEnt 0}}<span class="badge badge-critical">{{.OpaqueHighEnt}}</span>{{else}}<span style="color:var(--accent)">0</span>{{end}}</td>
+          <td class="{{if .GroupStart}}group-sep{{end}}" style="text-align:center">
+            {{if gt .OpaqueHighEnt 0}}
+              <a href="{{.PageURL}}#opaque-files" class="badge badge-info" title="Unrecognized high-entropy files (may include compressed resource packs — click to inspect)">{{.OpaqueHighEnt}}</a>
+            {{else}}
+              <span style="color:var(--muted)">0</span>
+            {{end}}
+          </td>
           {{end}}
         </tr>
         <tr>
-          <td><strong>macOS Team ID</strong></td>
+          <th scope="row"><strong>macOS Team ID</strong></th>
           {{range .Matrix.Clients}}
-          <td style="text-align:center">{{if .TeamID}}<code>{{.TeamID}}</code>{{else}}<span style="color:var(--muted)">—</span>{{end}}</td>
+          <td class="{{if .GroupStart}}group-sep{{end}}" style="text-align:center">{{if .TeamID}}<code>{{.TeamID}}</code>{{else}}<span style="color:var(--muted)">—</span>{{end}}</td>
           {{end}}
         </tr>
       </tbody>
     </table>
   </div>
 
+  <dialog id="cap-dialog" class="cap-dialog" closedby="any" aria-labelledby="cap-dialog-title">
+    <div class="cap-dialog-inner">
+      <div class="cap-dialog-head">
+        <div>
+          <h1 id="cap-dialog-title" class="cap-dialog-title"></h1>
+          <div id="cap-dialog-sub" class="cap-dialog-sub"></div>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="cap-dialog-close" autofocus aria-label="Close declaration details">Close</button>
+        </form>
+      </div>
+      <p id="cap-dialog-desc" class="cap-desc"></p>
+      <div class="cap-dialog-section">
+        <span class="cap-dialog-label">Underlying Declaration(s)</span>
+        <div id="cap-dialog-keys" class="cap-dialog-keys"></div>
+      </div>
+      <div id="cap-dialog-vendor-wrap" class="cap-dialog-section" hidden>
+        <span class="cap-dialog-label">Vendor Justification (Info.plist)</span>
+        <div id="cap-dialog-vendor" class="cap-vendor"></div>
+      </div>
+      <div class="cap-dialog-foot">
+        <span id="cap-dialog-first" style="color:var(--muted)"></span>
+        <a id="cap-dialog-link" href="#">Inspect full surface →</a>
+      </div>
+    </div>
+  </dialog>
+
   <footer>
     <span>Generated {{fmtTime .GeneratedAt}} by tagmark-watch</span>
     <a href="index.html">Back to dashboard</a>
   </footer>
 </div>
+<script>
+(() => {
+  const dlg = document.getElementById('cap-dialog');
+  if (!dlg) return;
+  const titleEl = document.getElementById('cap-dialog-title');
+  const subEl = document.getElementById('cap-dialog-sub');
+  const descEl = document.getElementById('cap-dialog-desc');
+  const keysEl = document.getElementById('cap-dialog-keys');
+  const vendorWrap = document.getElementById('cap-dialog-vendor-wrap');
+  const vendorEl = document.getElementById('cap-dialog-vendor');
+  const firstEl = document.getElementById('cap-dialog-first');
+  const linkEl = document.getElementById('cap-dialog-link');
+
+  document.querySelectorAll('button.dot-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const d = btn.dataset;
+      titleEl.textContent = d.cap || '';
+      subEl.textContent = d.client + (d.version ? ' · v' + d.version : '') + (d.sensitive === 'true' ? ' · SENSITIVE' : ' · STANDARD');
+      descEl.textContent = d.desc || '';
+      keysEl.textContent = '';
+      (d.keys || '').split('||').filter(Boolean).forEach((k) => {
+        const code = document.createElement('code');
+        code.textContent = k;
+        keysEl.appendChild(code);
+      });
+      if (d.vendor) {
+        vendorEl.textContent = '\u201C' + d.vendor + '\u201D';
+        vendorWrap.hidden = false;
+      } else {
+        vendorWrap.hidden = true;
+      }
+      firstEl.textContent = d.first ? 'First observed: v' + d.first : 'Observed in current baseline';
+      linkEl.href = d.url || '#';
+      linkEl.textContent = 'Inspect ' + d.client + ' surface \u2192';
+      dlg.showModal();
+    });
+  });
+
+  // Fallback for Safari where closedby="any" is not yet supported
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    const outside = (e) => {
+      const r = dlg.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    dlg.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+    dlg.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) dlg.close(); });
+  }
+})();
+</script>
 </body>
 </html>{{end}}`
