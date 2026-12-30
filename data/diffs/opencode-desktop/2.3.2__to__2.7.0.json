@@ -2,214 +2,408 @@
   "target": "OpenCode Desktop",
   "from_version": "2.3.2",
   "to_version": "2.7.0",
-  "generated_at": "2026-12-30T03:03:42.722963Z",
+  "generated_at": "2026-12-30T03:27:18.320023Z",
   "risk_level": "critical",
+  "scan_status": "COMPLETE",
   "summary": {
-    "critical": 5,
-    "high": 0,
+    "critical": 3,
+    "high": 2,
     "medium": 27,
     "low": 0,
-    "info": 0
+    "info": 1
   },
   "findings": [
     {
       "severity": "critical",
-      "category": "host_recon",
-      "title": "New input_monitoring indicator: CGEventTapCreate",
-      "detail": "files: Contents/MacOS/OpenCode"
-    },
-    {
-      "severity": "critical",
-      "category": "host_recon",
-      "title": "New input_monitoring indicator: addGlobalMonitorForEvents",
-      "detail": "files: Contents/MacOS/OpenCode"
-    },
-    {
-      "severity": "critical",
-      "category": "opaque_payload",
-      "title": "New high-entropy/encrypted binary added: Contents/Resources/i18n/locales.pack",
-      "detail": "kind=opaque_bin size=2.7 MB entropy=7.999",
-      "path": "Contents/Resources/i18n/locales.pack"
-    },
-    {
-      "severity": "critical",
-      "category": "opaque_payload",
-      "title": "New high-entropy/encrypted binary added: Contents/Resources/sounds.pack",
-      "detail": "kind=opaque_bin size=399.8 KB entropy=7.968",
-      "path": "Contents/Resources/sounds.pack"
-    },
-    {
-      "severity": "critical",
+      "confidence": "high",
       "category": "privacy_permissions",
       "title": "Added macOS privacy permission request: NSLocalNetworkUsageDescription",
-      "detail": "OpenCode connects to devices on your local network for SSH servers you add, commands you run in its terminals, and sites you open in the browser pane."
+      "detail": "OpenCode connects to devices on your local network for SSH servers you add, commands you run in its terminals, and sites you open in the browser pane.",
+      "evidence": {
+        "location": "Contents/Info.plist",
+        "evidence_type": "Info.plist TCC usage description",
+        "runtime_status": "Requires user prompt on macOS"
+      }
+    },
+    {
+      "severity": "critical",
+      "confidence": "medium",
+      "category": "host_recon",
+      "title": "New input_monitoring indicator: CGEventTapCreate",
+      "detail": "files: Contents/MacOS/OpenCode",
+      "evidence": {
+        "location": "Contents/MacOS/OpenCode",
+        "evidence_type": "Static binary/script string reference",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
+    {
+      "severity": "critical",
+      "confidence": "medium",
+      "category": "host_recon",
+      "title": "New input_monitoring indicator: addGlobalMonitorForEvents",
+      "detail": "files: Contents/MacOS/OpenCode",
+      "evidence": {
+        "location": "Contents/MacOS/OpenCode",
+        "evidence_type": "Static binary/script string reference",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
+    {
+      "severity": "high",
+      "confidence": "medium",
+      "category": "opaque_payload",
+      "title": "Investigate unknown high-entropy asset: Contents/Resources/i18n/locales.pack",
+      "detail": "kind=opaque_bin size=2.7 MB entropy=7.999",
+      "path": "Contents/Resources/i18n/locales.pack",
+      "evidence": {
+        "location": "Contents/Resources/i18n/locales.pack",
+        "evidence_type": "Shannon entropy \u0026 magic-byte analysis (unrecognized pack format)",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
+    {
+      "severity": "high",
+      "confidence": "medium",
+      "category": "opaque_payload",
+      "title": "Investigate unknown high-entropy asset: Contents/Resources/sounds.pack",
+      "detail": "kind=opaque_bin size=399.8 KB entropy=7.968",
+      "path": "Contents/Resources/sounds.pack",
+      "evidence": {
+        "location": "Contents/Resources/sounds.pack",
+        "evidence_type": "Shannon entropy \u0026 magic-byte analysis (unrecognized pack format)",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "high",
       "category": "binary_asset",
       "title": "New binary data file added: Contents/Resources/plugin-catalogs/browser.bin",
       "detail": "kind=opaque_bin size=472.1 KB entropy=5.451",
-      "path": "Contents/Resources/plugin-catalogs/browser.bin"
+      "path": "Contents/Resources/plugin-catalogs/browser.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/browser.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "high",
       "category": "binary_asset",
       "title": "New binary data file added: Contents/Resources/plugin-catalogs/btw.bin",
       "detail": "kind=opaque_bin size=25.2 KB entropy=5.163",
-      "path": "Contents/Resources/plugin-catalogs/btw.bin"
+      "path": "Contents/Resources/plugin-catalogs/btw.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/btw.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "high",
       "category": "binary_asset",
       "title": "New binary data file added: Contents/Resources/plugin-catalogs/context.bin",
       "detail": "kind=opaque_bin size=495.1 KB entropy=6.511",
-      "path": "Contents/Resources/plugin-catalogs/context.bin"
+      "path": "Contents/Resources/plugin-catalogs/context.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/context.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "high",
       "category": "binary_asset",
       "title": "New binary data file added: Contents/Resources/plugin-catalogs/debug.bin",
       "detail": "kind=opaque_bin size=174.2 KB entropy=6.511",
-      "path": "Contents/Resources/plugin-catalogs/debug.bin"
+      "path": "Contents/Resources/plugin-catalogs/debug.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/debug.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "high",
       "category": "binary_asset",
       "title": "New binary data file added: Contents/Resources/plugin-catalogs/details.bin",
       "detail": "kind=opaque_bin size=241.2 KB entropy=6.521",
-      "path": "Contents/Resources/plugin-catalogs/details.bin"
+      "path": "Contents/Resources/plugin-catalogs/details.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/details.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "high",
       "category": "binary_asset",
       "title": "New binary data file added: Contents/Resources/plugin-catalogs/file.bin",
       "detail": "kind=opaque_bin size=113.2 KB entropy=6.354",
-      "path": "Contents/Resources/plugin-catalogs/file.bin"
+      "path": "Contents/Resources/plugin-catalogs/file.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/file.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "high",
       "category": "binary_asset",
       "title": "New binary data file added: Contents/Resources/plugin-catalogs/goal.bin",
       "detail": "kind=opaque_bin size=10.4 KB entropy=4.108",
-      "path": "Contents/Resources/plugin-catalogs/goal.bin"
+      "path": "Contents/Resources/plugin-catalogs/goal.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/goal.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "high",
       "category": "binary_asset",
       "title": "New binary data file added: Contents/Resources/plugin-catalogs/media.bin",
       "detail": "kind=opaque_bin size=2.1 KB entropy=4.970",
-      "path": "Contents/Resources/plugin-catalogs/media.bin"
+      "path": "Contents/Resources/plugin-catalogs/media.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/media.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "high",
       "category": "binary_asset",
       "title": "New binary data file added: Contents/Resources/plugin-catalogs/microsoft-office.bin",
       "detail": "kind=opaque_bin size=12.4 KB entropy=6.074",
-      "path": "Contents/Resources/plugin-catalogs/microsoft-office.bin"
+      "path": "Contents/Resources/plugin-catalogs/microsoft-office.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/microsoft-office.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "high",
       "category": "binary_asset",
       "title": "New binary data file added: Contents/Resources/plugin-catalogs/pairing.bin",
       "detail": "kind=opaque_bin size=35.9 KB entropy=5.084",
-      "path": "Contents/Resources/plugin-catalogs/pairing.bin"
+      "path": "Contents/Resources/plugin-catalogs/pairing.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/pairing.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "high",
       "category": "binary_asset",
       "title": "New binary data file added: Contents/Resources/plugin-catalogs/review.bin",
       "detail": "kind=opaque_bin size=74.4 KB entropy=6.267",
-      "path": "Contents/Resources/plugin-catalogs/review.bin"
+      "path": "Contents/Resources/plugin-catalogs/review.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/review.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "high",
       "category": "binary_asset",
       "title": "New binary data file added: Contents/Resources/plugin-catalogs/sources.bin",
       "detail": "kind=opaque_bin size=2.2 KB entropy=5.941",
-      "path": "Contents/Resources/plugin-catalogs/sources.bin"
+      "path": "Contents/Resources/plugin-catalogs/sources.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/sources.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "high",
       "category": "binary_asset",
       "title": "New binary data file added: Contents/Resources/plugin-catalogs/ssh.bin",
       "detail": "kind=opaque_bin size=154.7 KB entropy=6.479",
-      "path": "Contents/Resources/plugin-catalogs/ssh.bin"
+      "path": "Contents/Resources/plugin-catalogs/ssh.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/ssh.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "high",
       "category": "binary_asset",
       "title": "New binary data file added: Contents/Resources/plugin-catalogs/terminal.bin",
       "detail": "kind=opaque_bin size=82.6 KB entropy=6.372",
-      "path": "Contents/Resources/plugin-catalogs/terminal.bin"
+      "path": "Contents/Resources/plugin-catalogs/terminal.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/terminal.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "high",
       "category": "binary_asset",
       "title": "New binary data file added: Contents/Resources/plugin-catalogs/updater.bin",
       "detail": "kind=opaque_bin size=245.7 KB entropy=6.509",
-      "path": "Contents/Resources/plugin-catalogs/updater.bin"
+      "path": "Contents/Resources/plugin-catalogs/updater.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/updater.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "high",
       "category": "binary_asset",
       "title": "New binary data file added: Contents/Resources/plugin-catalogs/wsl.bin",
       "detail": "kind=opaque_bin size=193.8 KB entropy=6.468",
-      "path": "Contents/Resources/plugin-catalogs/wsl.bin"
+      "path": "Contents/Resources/plugin-catalogs/wsl.bin",
+      "evidence": {
+        "location": "Contents/Resources/plugin-catalogs/wsl.bin",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: ai.dev"
+      "title": "New external domain referenced: ai.dev",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: aistudio.google.com"
+      "title": "New external domain referenced: aistudio.google.com",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: api.deepgram.com"
+      "title": "New external domain referenced: api.deepgram.com",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: api.portkey.ai"
+      "title": "New external domain referenced: api.portkey.ai",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: blog.example.dev"
+      "title": "New external domain referenced: blog.example.dev",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: clients2.google.com"
+      "title": "New external domain referenced: clients2.google.com",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: dns.iroh.link"
+      "title": "New external domain referenced: dns.iroh.link",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: docs.example.dev"
+      "title": "New external domain referenced: docs.example.dev",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: staging-dns.iroh.link"
+      "title": "New external domain referenced: staging-dns.iroh.link",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: standardschema.dev"
+      "title": "New external domain referenced: standardschema.dev",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: www.pcre.org"
+      "title": "New external domain referenced: www.pcre.org",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
+    {
+      "severity": "info",
+      "confidence": "high",
+      "category": "entitlements_reduced",
+      "title": "macOS entitlement removed: com.apple.security.cs.allow-jit",
+      "detail": "previous=true",
+      "evidence": {
+        "location": "Mach-O LC_CODE_SIGNATURE",
+        "evidence_type": "Embedded code-signing entitlement",
+        "runtime_status": "Enforced by macOS"
+      }
     }
   ],
   "removed_entitlements": {
@@ -2626,13 +2820,6 @@
   "removed_recon": [
     {
       "category": "hardware_fingerprint",
-      "signal": "manage-bde (BitLocker)",
-      "files": [
-        "Contents/Resources/app.asar::out/renderer/assets/bat-qdxAdBWQ.js"
-      ]
-    },
-    {
-      "category": "hardware_fingerprint",
       "signal": "/etc/machine-id",
       "files": [
         "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esm/detectors/platform/node/machine-id/getMachineId-linux.js",
@@ -2660,6 +2847,13 @@
         "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esnext/detectors/platform/node/machine-id/getMachineId-darwin.js",
         "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/src/detectors/platform/node/machine-id/getMachineId-darwin.js",
         "Contents/Resources/opencode-cli"
+      ]
+    },
+    {
+      "category": "hardware_fingerprint",
+      "signal": "manage-bde (BitLocker)",
+      "files": [
+        "Contents/Resources/app.asar::out/renderer/assets/bat-qdxAdBWQ.js"
       ]
     }
   ]

@@ -2,8 +2,9 @@
   "target": "T3 Code",
   "from_version": "0.1.16",
   "to_version": "0.1.18",
-  "generated_at": "2026-12-30T03:03:42.724813Z",
+  "generated_at": "2026-12-30T03:27:18.322101Z",
   "risk_level": "medium",
+  "scan_status": "COMPLETE",
   "summary": {
     "critical": 0,
     "high": 0,
@@ -14,23 +15,43 @@
   "findings": [
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: docs.cloud.google.com"
+      "title": "New external domain referenced: docs.cloud.google.com",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: drafts.csswg.org"
+      "title": "New external domain referenced: drafts.csswg.org",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: foo.com"
+      "title": "New external domain referenced: foo.com",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: t2.gstatic.com"
+      "title": "New external domain referenced: t2.gstatic.com",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     }
   ],
   "removed_files": [

@@ -57,6 +57,18 @@ func Build(cfg *fetch.Config, st *store.Store, outDir string) error {
 	if err != nil {
 		return err
 	}
+	health, _ := st.LoadHealth()
+	healthyCount := 0
+	errorCount := 0
+	for _, tc := range cfg.Targets {
+		if th, ok := health.Targets[tc.ID]; ok {
+			if th.Status == "OK" {
+				healthyCount++
+			} else if th.Status == "ERROR" {
+				errorCount++
+			}
+		}
+	}
 
 	targetCfgByID := make(map[string]fetch.TargetConfig, len(cfg.Targets))
 	for _, tc := range cfg.Targets {
@@ -109,10 +121,13 @@ func Build(cfg *fetch.Config, st *store.Store, outDir string) error {
 
 	// 1. Write index.html & about.html
 	if err := renderTemplate(filepath.Join(outDir, "index.html"), indexTmpl, map[string]any{
-		"Site":        cfg,
-		"Targets":     summaries,
-		"Diffs":       diffViews,
-		"GeneratedAt": time.Now().UTC(),
+		"Site":         cfg,
+		"Targets":      summaries,
+		"Diffs":        diffViews,
+		"Health":       health,
+		"HealthyCount": healthyCount,
+		"ErrorCount":   errorCount,
+		"GeneratedAt":  time.Now().UTC(),
 	}); err != nil {
 		return fmt.Errorf("render index.html: %w", err)
 	}
@@ -426,10 +441,11 @@ var funcMap = template.FuncMap{
 		}
 		return len(files) - max
 	},
-	"explainFinding":         ExplainFinding,
-	"summarizeDiff":          SummarizeDiffOneLiner,
-	"isUnchangedResigned":    IsUnchangedResigned,
-	"countUnchangedResigned": CountUnchangedResigned,
+	"explainFinding":        ExplainFinding,
+	"summarizeDiff":         SummarizeDiffOneLiner,
+	"isSameSizeModified":    IsSameSizeModified,
+	"sameSizeModifiedFiles": SameSizeModifiedFiles,
+	"shortHash":             ShortHash,
 	"cleanEndpointCount": func(eps []string) int {
 		return len(CleanEndpoints(eps))
 	},
@@ -612,6 +628,19 @@ const sharedCSS = `{{define "styles"}}
   .finding-card.f-medium { border-left-color: var(--medium); }
   .finding-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .finding-why { font-size: 0.83rem; color: var(--muted); line-height: 1.45; }
+  .evidence-box {
+    margin-top: 4px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 7px;
+    padding: 8px 11px; font-family: var(--mono); font-size: 0.75rem; color: var(--muted);
+    display: flex; flex-wrap: wrap; gap: 6px 18px;
+  }
+  .evidence-box strong { color: #cbd5e1; font-weight: 600; }
+  .health-bar {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 16px; margin-bottom: 24px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: 0.8rem;
+  }
+  .health-dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: var(--accent); margin-right: 8px; }
+  .health-dot.err { background: var(--critical); }
   .diff-summary { font-size: 0.84rem; color: #cbd5e1; }
   .list { display: flex; flex-direction: column; gap: 10px; }
   .diff-row {
@@ -739,7 +768,23 @@ const indexTmpl = `{{define "page"}}<!doctype html>
 
   <p class="lead">{{.Site.SiteDescription}} Tracks opaque/encrypted payloads, WebAssembly modules, macOS entitlements, privacy permissions, network domains, telemetry endpoints, and host-recon indicators across updates.</p>
 
+  {{if .Health}}{{if not .Health.UpdatedAt.IsZero}}
+  <div class="health-bar">
+    <div>
+      <span class="health-dot {{if gt .ErrorCount 0}}err{{end}}"></span>
+      <strong>Monitoring Health:</strong>
+      {{if eq .ErrorCount 0}}
+        {{.HealthyCount}}/{{len .Targets}} upstream feeds healthy
+      {{else}}
+        {{.HealthyCount}}/{{len .Targets}} healthy · <span style="color:var(--critical)">{{.ErrorCount}} failing</span>
+      {{end}}
+    </div>
+    <span style="color:var(--muted)">Last upstream check: {{fmtTime .Health.UpdatedAt}}</span>
+  </div>
+  {{end}}{{end}}
+
   <h2>Tracked AI Clients ({{len .Targets}})</h2>
+  <p class="section-note">Badges on each card indicate <strong>Latest update risk</strong> (what changed in the most recent release)—click any client to inspect its full existing permissions and signals.</p>
   <div class="grid">
     {{range .Targets}}
     <div class="card">
@@ -749,7 +794,7 @@ const indexTmpl = `{{define "page"}}<!doctype html>
           <div class="vendor">{{.Config.Vendor}} · {{.Config.Category}}</div>
         </div>
         {{if .LatestRisk}}
-          <span class="badge {{riskClass .LatestRisk}}">{{upper (printf "%s" .LatestRisk)}}</span>
+          <span class="badge {{riskClass .LatestRisk}}" title="Latest update risk">UPDATE: {{upper (printf "%s" .LatestRisk)}}</span>
         {{else if .Snapshot}}
           <span class="badge badge-info">BASELINE</span>
         {{else}}
@@ -1132,8 +1177,13 @@ const diffTmpl = `{{define "page"}}<!doctype html>
       <span class="verdict-title">{{.Verdict.Headline}}</span>
     </div>
     <p class="verdict-body">{{.Verdict.Body}}</p>
+    {{if $r.ScanWarnings}}
+    <ul class="clean" style="margin-top:6px">
+      {{range $r.ScanWarnings}}<li style="color:var(--high);font-family:var(--mono);font-size:.78rem">{{.}}</li>{{end}}
+    </ul>
+    {{end}}
   </section>
-  <p class="meta-line">Generated {{fmtTime $r.GeneratedAt}} · Critical: <strong>{{$r.Summary.Critical}}</strong> · High: <strong>{{$r.Summary.High}}</strong> · Medium: <strong>{{$r.Summary.Medium}}</strong> · Low: <strong>{{$r.Summary.Low}}</strong></p>
+  <p class="meta-line">Generated {{fmtTime $r.GeneratedAt}}{{if $r.ScanStatus}} · Scan status: <strong>{{$r.ScanStatus}}</strong>{{end}} · Critical: <strong>{{$r.Summary.Critical}}</strong> · High: <strong>{{$r.Summary.High}}</strong> · Medium: <strong>{{$r.Summary.Medium}}</strong> · Info: <strong>{{$r.Summary.Info}}</strong></p>
 
   <h2>Findings ({{len $r.Findings}})</h2>
   {{if $r.Findings}}
@@ -1142,15 +1192,23 @@ const diffTmpl = `{{define "page"}}<!doctype html>
     <div class="finding-card f-{{.Severity}}">
       <div class="finding-top">
         <span class="badge {{riskClass .Severity}}">{{upper (printf "%s" .Severity)}}</span>
+        {{if .Confidence}}<span class="badge badge-info">{{upper .Confidence}} CONFIDENCE</span>{{end}}
         <strong>{{.Title}}</strong>
       </div>
       {{if .Detail}}<div class="diff-meta">{{.Detail}}</div>{{end}}
       {{$why := explainFinding .}}{{if $why}}<div class="finding-why">{{$why}}</div>{{end}}
+      {{if .Evidence}}
+      <div class="evidence-box">
+        {{if .Evidence.Location}}<span><strong>Location:</strong> {{.Evidence.Location}}</span>{{end}}
+        {{if .Evidence.EvidenceType}}<span><strong>Evidence:</strong> {{.Evidence.EvidenceType}}</span>{{end}}
+        {{if .Evidence.RuntimeStatus}}<span><strong>Runtime:</strong> {{.Evidence.RuntimeStatus}}</span>{{end}}
+      </div>
+      {{end}}
     </div>
     {{end}}
   </div>
   {{else}}
-  <p class="lead">No new permissions, opaque binaries, domains, telemetry endpoints, or host-recon indicators detected in this release.</p>
+  <p class="lead">{{if and $r.ScanStatus (ne $r.ScanStatus "COMPLETE")}}No findings extracted from the portions scanned, but this comparison was incomplete—see scan warnings above.{{else}}No new permissions, opaque binaries, domains, telemetry endpoints, or host-recon indicators detected in this release.{{end}}</p>
   {{end}}
 
   {{if or $r.AddedFiles $r.RemovedFiles $r.ModifiedFiles}}
@@ -1161,10 +1219,21 @@ const diffTmpl = `{{define "page"}}<!doctype html>
       {{range capAddedFiles $r.AddedFiles 25}}<tr><td><span class="badge badge-critical">+ ADD</span></td><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td>{{humanBytes .Size}}</td><td>{{printf "%.3f" .Entropy}}</td></tr>{{end}}
       {{$moreAdd := overflowAddedFiles $r.AddedFiles 25}}{{if gt $moreAdd 0}}<tr><td><span class="badge badge-info">+ MORE</span></td><td colspan="4" style="color:var(--muted)"><em>…and {{$moreAdd}} additional files (see <a href="{{.Diff.Slug}}.json">Raw JSON</a> for the complete list)</em></td></tr>{{end}}
       {{range $r.RemovedFiles}}<tr><td><span class="badge badge-info">- REM</span></td><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td>{{humanBytes .Size}}</td><td>{{printf "%.3f" .Entropy}}</td></tr>{{end}}
-      {{range $r.ModifiedFiles}}{{if not (isUnchangedResigned .)}}<tr><td><span class="badge badge-medium">~ MOD</span></td><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td>{{deltaBytes .OldSize .NewSize}}</td><td>{{printf "%.3f → %.3f" .OldEntropy .NewEntropy}}</td></tr>{{end}}{{end}}
-      {{$resigned := countUnchangedResigned $r.ModifiedFiles}}{{if gt $resigned 0}}<tr><td><span class="badge badge-info">~ SIGN</span></td><td colspan="4" style="color:var(--muted)"><em>{{$resigned}} same-size binaries/plists re-signed with unchanged entropy (routine build signature refresh)</em></td></tr>{{end}}
+      {{range $r.ModifiedFiles}}{{if not (isSameSizeModified .)}}<tr><td><span class="badge badge-medium">~ MOD</span></td><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td>{{deltaBytes .OldSize .NewSize}}</td><td>{{printf "%.3f → %.3f" .OldEntropy .NewEntropy}}</td></tr>{{end}}{{end}}
     </tbody>
   </table>
+  {{$sameSize := sameSizeModifiedFiles $r.ModifiedFiles}}
+  {{if gt (len $sameSize) 0}}
+  <details class="disclosure">
+    <summary>Same-size modified files ({{len $sameSize}} — SHA-256 changed, byte size unchanged; signature-only status unverified)</summary>
+    <table>
+      <thead><tr><th>Path</th><th>Kind</th><th>Size</th><th>SHA-256 Change</th><th>Entropy</th></tr></thead>
+      <tbody>
+        {{range $sameSize}}<tr><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td>{{humanBytes .NewSize}}</td><td><code>{{shortHash .OldSHA256}}</code> → <code>{{shortHash .NewSHA256}}</code></td><td>{{printf "%.3f → %.3f" .OldEntropy .NewEntropy}}</td></tr>{{end}}
+      </tbody>
+    </table>
+  </details>
+  {{end}}
   {{end}}
 
   {{if or $r.AddedDomains $r.RemovedDomains}}

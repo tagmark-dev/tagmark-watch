@@ -2,11 +2,37 @@ package analyze
 
 import (
 	"bytes"
+	"path"
 	"sort"
 	"strings"
 
 	"github.com/tagmark-dev/tagmark-watch/internal/model"
 )
+
+// ClassifyReconNoise reports whether all matched files for a recon signal come from
+// non-code sources (UI translation bundles or editor syntax-highlighting grammars).
+func ClassifyReconNoise(files []string) (bool, string) {
+	if len(files) == 0 {
+		return false, ""
+	}
+	allNoise := true
+	reason := ""
+	for _, f := range files {
+		lower := strings.ToLower(f)
+		base := path.Base(lower)
+		switch {
+		case strings.Contains(lower, "/i18n/") || strings.HasPrefix(lower, "i18n/") || strings.Contains(lower, "/locales/"):
+			reason = "localized UI text (i18n)"
+		case strings.HasSuffix(base, ".tmlanguage.json") || strings.Contains(lower, "/syntaxes/") || strings.Contains(lower, "/grammars/"):
+			reason = "editor syntax grammar"
+		case strings.HasPrefix(base, "bat-") && strings.HasSuffix(base, ".js"):
+			reason = "syntax highlighter grammar (bat)"
+		default:
+			allNoise = false
+		}
+	}
+	return allNoise, reason
+}
 
 type reconPattern struct {
 	Category string

@@ -2,6 +2,7 @@ package analyze
 
 import (
 	"archive/tar"
+	"bytes"
 	"compress/gzip"
 	"encoding/json"
 	"fmt"
@@ -22,10 +23,12 @@ import (
 type Options struct {
 	TargetName string // optional override
 	Version    string // optional override
+	SourceType string // optional upstream channel (npm, github_release, squirrel_json, etc.)
+	Arch       string // optional architecture tag (arm64, universal, noarch)
 }
 
 // ScanPath inspects a macOS .app bundle, directory, standalone binary, or .tgz/.tar.gz archive
-// and produces a normalized Snapshot.
+// and produces a normalized Snapshot with explicit completeness status.
 func ScanPath(inputPath string, opts Options) (*model.Snapshot, error) {
 	start := time.Now()
 	absPath, err := filepath.Abs(inputPath)
@@ -44,13 +47,17 @@ func ScanPath(inputPath string, opts Options) (*model.Snapshot, error) {
 	}
 
 	snap := &model.Snapshot{
-		SchemaVersion: "1",
-		Target:        opts.TargetName,
-		Version:       opts.Version,
-		SourcePath:    absPath,
-		ScannedAt:     time.Now().UTC(),
-		Entitlements:  make(map[string]string),
-		PrivacyKeys:   make(map[string]string),
+		SchemaVersion:   "2",
+		AnalyzerVersion: model.AnalyzerVersion,
+		Target:          opts.TargetName,
+		Version:         opts.Version,
+		SourcePath:      absPath,
+		SourceType:      opts.SourceType,
+		Arch:            opts.Arch,
+		ScanStatus:      model.ScanStatusComplete,
+		ScannedAt:       time.Now().UTC(),
+		Entitlements:    make(map[string]string),
+		PrivacyKeys:     make(map[string]string),
 	}
 
 	sc := NewSignalCollector()
@@ -58,6 +65,9 @@ func ScanPath(inputPath string, opts Options) (*model.Snapshot, error) {
 	switch {
 	case !fi.IsDir() && (strings.HasSuffix(strings.ToLower(absPath), ".tgz") || strings.HasSuffix(strings.ToLower(absPath), ".tar.gz")):
 		snap.Kind = "tarball"
+		if snap.Arch == "" {
+			snap.Arch = inferArchFromName(filepath.Base(absPath))
+		}
 		if err := scanTarGz(absPath, snap, sc); err != nil {
 			return nil, err
 		}
@@ -91,6 +101,13 @@ func ScanPath(inputPath string, opts Options) (*model.Snapshot, error) {
 		snap.Version = "unknown"
 	}
 
+	if snap.Stats.TotalFiles == 0 && len(snap.Files) == 0 {
+		snap.ScanStatus = model.ScanStatusFailed
+		snap.ScanErrors = append(snap.ScanErrors, "zero files were scanned")
+	} else if len(snap.ScanErrors) > 0 && snap.ScanStatus == model.ScanStatusComplete {
+		snap.ScanStatus = model.ScanStatusPartial
+	}
+
 	snap.Domains = sc.Domains()
 	snap.Endpoints = sc.Endpoints()
 	snap.ReconSignals = sc.ReconSignals()
@@ -106,6 +123,30 @@ func ScanPath(inputPath string, opts Options) (*model.Snapshot, error) {
 		snap.PrivacyKeys = nil
 	}
 	return snap, nil
+}
+
+func addScanError(snap *model.Snapshot, format string, args ...any) {
+	msg := fmt.Sprintf(format, args...)
+	if len(snap.ScanErrors) < 25 {
+		snap.ScanErrors = append(snap.ScanErrors, msg)
+	}
+	if snap.ScanStatus == model.ScanStatusComplete {
+		snap.ScanStatus = model.ScanStatusPartial
+	}
+}
+
+func inferArchFromName(name string) string {
+	lower := strings.ToLower(name)
+	switch {
+	case strings.Contains(lower, "universal"):
+		return "universal"
+	case strings.Contains(lower, "arm64") || strings.Contains(lower, "aarch64"):
+		return "arm64"
+	case strings.Contains(lower, "x64") || strings.Contains(lower, "x86_64") || strings.Contains(lower, "amd64"):
+		return "x64"
+	default:
+		return ""
+	}
 }
 
 func scanMacOSApp(appPath string, snap *model.Snapshot, sc *SignalCollector) error {
@@ -135,6 +176,8 @@ func scanMacOSApp(appPath string, snap *model.Snapshot, sc *SignalCollector) err
 				}
 			}
 		}
+	} else {
+		addScanError(snap, "failed reading Info.plist: %v", err)
 	}
 
 	return scanDirectory(appPath, snap, sc)
@@ -179,7 +222,8 @@ func scanDirectory(root string, snap *model.Snapshot, sc *SignalCollector) error
 
 	return filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
-			return nil // keep going on unreadable subpaths
+			addScanError(snap, "walk error at %s: %v", p, err)
+			return nil
 		}
 		if d.IsDir() {
 			name := d.Name()
@@ -215,7 +259,7 @@ func scanDirectory(root string, snap *model.Snapshot, sc *SignalCollector) error
 		if strings.HasSuffix(strings.ToLower(rel), ".asar") {
 			snap.Stats.AsarArchives++
 			if err := scanAsarArchive(p, rel, snap, sc); err != nil {
-				// Still record the .asar file itself even if parsing fails
+				addScanError(snap, "failed parsing ASAR archive %s: %v", rel, err)
 				fmt.Fprintf(os.Stderr, "warn: failed parsing asar %s: %v\n", rel, err)
 			}
 			// Also record the outer .asar digest
@@ -224,7 +268,11 @@ func scanDirectory(root string, snap *model.Snapshot, sc *SignalCollector) error
 				f.Close()
 				if derr == nil {
 					recordFile(snap, rel, digest)
+				} else {
+					addScanError(snap, "failed digesting ASAR %s: %v", rel, derr)
 				}
+			} else {
+				addScanError(snap, "failed opening ASAR %s: %v", rel, ferr)
 			}
 			return nil
 		}
@@ -237,6 +285,7 @@ func scanDirectory(root string, snap *model.Snapshot, sc *SignalCollector) error
 
 		f, err := os.Open(p)
 		if err != nil {
+			addScanError(snap, "failed opening %s: %v", rel, err)
 			return nil
 		}
 		defer f.Close()
@@ -247,6 +296,7 @@ func scanDirectory(root string, snap *model.Snapshot, sc *SignalCollector) error
 		}
 		digest, err := ClassifyAndDigest(rel, f, chunkCB)
 		if err != nil {
+			addScanError(snap, "failed scanning %s: %v", rel, err)
 			return nil
 		}
 
@@ -289,6 +339,7 @@ func scanAsarArchive(asarPath, relAsar string, snap *model.Snapshot, sc *SignalC
 
 		digest, err := ClassifyAndDigest(entry.Path, arc.Reader(entry), chunkCB)
 		if err != nil {
+			addScanError(snap, "failed reading ASAR entry %s: %v", virtualPath, err)
 			continue
 		}
 		recordFile(snap, virtualPath, digest)
@@ -349,8 +400,36 @@ func scanTarGz(tarPath string, snap *model.Snapshot, sc *SignalCollector) error 
 		if ShouldScanStrings(rel, hdr.Size) {
 			chunkCB = sc.NewFileScanner(rel)
 		}
-		digest, err := ClassifyAndDigest(rel, tr, chunkCB)
+
+		// Peek first 4 bytes to check if this tarball entry is a Mach-O binary so we can
+		// also extract embedded LC_CODE_SIGNATURE entitlements from .tar.gz releases.
+		var magic [4]byte
+		mn, _ := io.ReadFull(tr, magic[:])
+		var reader io.Reader = io.MultiReader(bytes.NewReader(magic[:mn]), tr)
+
+		var tmpMachO *os.File
+		if mn == 4 && isMachO(magic[:]) && len(snap.Entitlements) == 0 && hdr.Size > 0 && hdr.Size <= 512*1024*1024 {
+			if tf, terr := os.CreateTemp("", "tagmark-watch-macho-*"); terr == nil {
+				tmpMachO = tf
+				reader = io.TeeReader(reader, tmpMachO)
+			}
+		}
+
+		digest, err := ClassifyAndDigest(rel, reader, chunkCB)
+		if tmpMachO != nil {
+			tmpPath := tmpMachO.Name()
+			tmpMachO.Close()
+			if err == nil {
+				if ent, eerr := machoent.ExtractEntitlements(tmpPath); eerr == nil {
+					for k, v := range ent {
+						snap.Entitlements[k] = v
+					}
+				}
+			}
+			_ = os.Remove(tmpPath)
+		}
 		if err != nil {
+			addScanError(snap, "failed reading tarball entry %s: %v", rel, err)
 			continue
 		}
 		recordFile(snap, rel, digest)

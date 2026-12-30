@@ -204,7 +204,7 @@ func CountSensitiveCapabilities(caps []Capability) int {
 func ExplainRecon(signals []model.ReconSignal) (realHits []ReconView, filteredHits []ReconView) {
 	for _, r := range signals {
 		label, expl := reconDescription(r.Signal, r.Category)
-		likelyNoise, reason := classifyReconNoise(r.Files)
+		likelyNoise, reason := analyze.ClassifyReconNoise(r.Files)
 		rv := ReconView{
 			Category:    r.Category,
 			Signal:      r.Signal,
@@ -263,29 +263,6 @@ func reconDescription(signal, category string) (string, string) {
 	}
 }
 
-func classifyReconNoise(files []string) (bool, string) {
-	if len(files) == 0 {
-		return false, ""
-	}
-	allNoise := true
-	reason := ""
-	for _, f := range files {
-		lower := strings.ToLower(f)
-		base := path.Base(lower)
-		switch {
-		case strings.Contains(lower, "/i18n/") || strings.HasPrefix(lower, "i18n/") || strings.Contains(lower, "/locales/"):
-			reason = "localized UI text (i18n)"
-		case strings.HasSuffix(base, ".tmlanguage.json") || strings.Contains(lower, "/syntaxes/") || strings.Contains(lower, "/grammars/"):
-			reason = "editor syntax grammar"
-		case strings.HasPrefix(base, "bat-") && strings.HasSuffix(base, ".js"):
-			reason = "syntax highlighter grammar (bat)"
-		default:
-			allNoise = false
-		}
-	}
-	return allNoise, reason
-}
-
 // FlaggedOpaqueFiles returns all high-entropy opaque binary entries in snap.
 func FlaggedOpaqueFiles(snap *model.Snapshot) []model.FileEntry {
 	if snap == nil {
@@ -339,6 +316,10 @@ func ExplainFinding(f model.Finding) string {
 		return "A brand-new standalone WebAssembly module can execute bundled logic inside the app—confirm it aligns with an announced feature."
 	case "native_binary":
 		return "New native binaries (Mach-O / .dylib / .node) run outside the JS sandbox with full user-level OS access."
+	case "entitlements_reduced":
+		return "A previously declared macOS entitlement was disabled or removed—this reduces the app's OS capability surface."
+	case "host_recon_noise":
+		return "String matched only inside UI translations or syntax-highlighting grammar files—not executable app logic."
 	case "entitlements":
 		return "macOS code-signing entitlements control which OS hardware, sandboxes, and sensitive user data APIs the binary is permitted to use."
 	case "privacy_permissions":
@@ -368,6 +349,14 @@ func TargetVerdict(ts TargetSummary) Verdict {
 			Body:     "No release snapshot has been captured for this client yet.",
 		}
 	}
+	if ts.Snapshot.ScanStatus == model.ScanStatusPartial || ts.Snapshot.ScanStatus == model.ScanStatusFailed {
+		return Verdict{
+			Tone:     "high",
+			Badge:    "INCOMPLETE SCAN",
+			Headline: fmt.Sprintf("Scan for v%s finished with status %s", ts.Snapshot.Version, ts.Snapshot.ScanStatus),
+			Body:     "One or more files or ASAR archives could not be fully read during analysis. Do not interpret missing findings as a clean verdict.",
+		}
+	}
 	if len(ts.Diffs) == 0 {
 		if ts.Snapshot.Stats.OpaqueHighEnt > 0 {
 			return Verdict{
@@ -386,6 +375,14 @@ func TargetVerdict(ts TargetSummary) Verdict {
 	}
 
 	latest := ts.Diffs[0].Report
+	if latest.ScanStatus == model.ScanStatusPartial || latest.ScanStatus == model.ScanStatusFailed {
+		return Verdict{
+			Tone:     "high",
+			Badge:    "INCOMPLETE SCAN — UNVERIFIED",
+			Headline: fmt.Sprintf("Latest diff (%s → %s) had an incomplete scan", latest.FromVersion, latest.ToVersion),
+			Body:     "One or more artifacts failed to parse during this comparison, so a routine-update verdict cannot be guaranteed. Inspect the warnings on the diff page.",
+		}
+	}
 	switch latest.RiskLevel {
 	case model.SeverityCritical:
 		return Verdict{
@@ -420,6 +417,14 @@ func TargetVerdict(ts TargetSummary) Verdict {
 
 // DiffVerdict generates a plain-English "What this means for you" callout on a diff report page.
 func DiffVerdict(r *model.DiffReport) Verdict {
+	if r.ScanStatus == model.ScanStatusPartial || r.ScanStatus == model.ScanStatusFailed {
+		return Verdict{
+			Tone:     "high",
+			Badge:    "INCOMPLETE SCAN",
+			Headline: fmt.Sprintf("Comparison for %s → %s is incomplete (%s)", r.FromVersion, r.ToVersion, r.ScanStatus),
+			Body:     "One or more files or archives could not be read cleanly. Missing findings should NOT be treated as a routine-update reassurance—see the scan warnings below.",
+		}
+	}
 	switch r.RiskLevel {
 	case model.SeverityCritical:
 		return Verdict{
@@ -523,25 +528,26 @@ func GroupEndpoints(endpoints []string) []EndpointGroup {
 	return groups
 }
 
-// IsUnchangedResigned returns true if a modified file kept the exact same byte size
-// and virtually identical entropy (indicating a routine Apple code-sign/timestamp rebuild).
-func IsUnchangedResigned(f model.FileDiff) bool {
-	if f.NewSize != f.OldSize {
-		return false
-	}
-	d := f.NewEntropy - f.OldEntropy
-	if d < 0 {
-		d = -d
-	}
-	return d < 0.015
+// IsSameSizeModified returns true if a modified file kept the exact same byte size
+// while its SHA-256 hash changed. We do NOT assume this is routine re-signing without
+// signature-stripped binary comparison; same-size modified files are always kept expandable.
+func IsSameSizeModified(f model.FileDiff) bool {
+	return f.NewSize == f.OldSize
 }
 
-func CountUnchangedResigned(files []model.FileDiff) int {
-	n := 0
+func SameSizeModifiedFiles(files []model.FileDiff) []model.FileDiff {
+	var out []model.FileDiff
 	for _, f := range files {
-		if IsUnchangedResigned(f) {
-			n++
+		if IsSameSizeModified(f) {
+			out = append(out, f)
 		}
 	}
-	return n
+	return out
+}
+
+func ShortHash(h string) string {
+	if len(h) <= 12 {
+		return h
+	}
+	return h[:12]
 }

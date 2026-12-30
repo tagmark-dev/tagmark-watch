@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/tagmark-dev/tagmark-watch/internal/analyze"
 	"github.com/tagmark-dev/tagmark-watch/internal/diff"
@@ -179,6 +180,7 @@ func runIngest(args []string) {
 	snap, err := analyze.ScanPath(inputPath, analyze.Options{
 		TargetName: displayName,
 		Version:    *ver,
+		SourceType: "local",
 	})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "ingest scan error: %v\n", err)
@@ -193,9 +195,13 @@ func runIngest(args []string) {
 		fmt.Fprintf(os.Stderr, "save snapshot error: %v\n", err)
 		os.Exit(1)
 	}
-	fmt.Printf("saved snapshot: %s v%s (%d ms)\n", targetID, snap.Version, snap.DurationMS)
+	fmt.Printf("saved snapshot: %s v%s (status=%s, %d ms)\n", targetID, snap.Version, snap.ScanStatus, snap.DurationMS)
 
 	if prev != nil && prev.Version != snap.Version {
+		if ok, reason := diff.CompatibleForDiff(prev, snap); !ok {
+			fmt.Printf("fresh baseline for %s v%s (skipped diff vs %s: %s)\n", targetID, snap.Version, prev.Version, reason)
+			return
+		}
 		rep := diff.Compare(prev, snap)
 		md := report.RenderDiffMarkdown(rep)
 		slug, err := st.SaveDiff(targetID, rep, md)
@@ -203,8 +209,8 @@ func runIngest(args []string) {
 			fmt.Fprintf(os.Stderr, "save diff error: %v\n", err)
 			os.Exit(1)
 		}
-		fmt.Printf("saved diff: %s/%s (risk=%s, critical=%d, high=%d, medium=%d)\n",
-			targetID, slug, strings.ToUpper(string(rep.RiskLevel)),
+		fmt.Printf("saved diff: %s/%s (risk=%s, status=%s, critical=%d, high=%d, medium=%d)\n",
+			targetID, slug, strings.ToUpper(string(rep.RiskLevel)), rep.ScanStatus,
 			rep.Summary.Critical, rep.Summary.High, rep.Summary.Medium)
 	}
 }
@@ -216,7 +222,8 @@ func runSync(args []string) {
 	dataDir := fs.String("data", "data", "Snapshot/diff data directory")
 	siteDir := fs.String("site", "site", "Output directory for generated static site (empty to skip)")
 	alertsOut := fs.String("alerts-json", "", "Write elevated (HIGH/CRITICAL) diff alerts to a JSON file for CI issue/webhook automation")
-	dryRun := fs.Bool("dry-run", false, "Resolve upstream versions without downloading or writing files")
+	dryRun := fs.Bool("dry-run", false, "Resolve upstream versions without downloading or writing snapshots")
+	writeHealth := fs.Bool("write-health", false, "Persist data/health.json even during --dry-run")
 	force := fs.Bool("force", false, "Re-download and re-scan even if version already exists in store")
 	fs.Parse(reorderFlags(args))
 
@@ -228,6 +235,9 @@ func runSync(args []string) {
 
 	client := fetch.NewClient()
 	st := store.New(*dataDir)
+	health, _ := st.LoadHealth()
+	now := time.Now().UTC()
+	health.UpdatedAt = now
 	ctx := context.Background()
 
 	type alertRecord struct {
@@ -251,12 +261,30 @@ func runSync(args []string) {
 			continue
 		}
 		fmt.Printf("[%s] checking %s...\n", t.ID, t.Source.Type)
+		prevHealth := health.Targets[t.ID]
+		th := model.TargetHealth{
+			TargetID:      t.ID,
+			SourceType:    t.Source.Type,
+			LastCheckedAt: now,
+			LastSuccessAt: prevHealth.LastSuccessAt,
+			LatestVersion: prevHealth.LatestVersion,
+		}
+
 		rel, err := client.ResolveLatest(ctx, t)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "[%s] resolve failed: %v\n", t.ID, err)
+			th.Status = "ERROR"
+			th.Error = err.Error()
+			health.Targets[t.ID] = th
 			failures++
 			continue
 		}
+
+		th.Status = "OK"
+		th.LatestVersion = rel.Version
+		th.LastSuccessAt = now
+		th.Error = ""
+		health.Targets[t.ID] = th
 
 		alreadyHave := st.HasVersion(t.ID, rel.Version)
 		status := "NEW"
@@ -295,6 +323,7 @@ func runSync(args []string) {
 		snap, err := analyze.ScanPath(prep.ScanPath, analyze.Options{
 			TargetName: t.Name,
 			Version:    rel.Version,
+			SourceType: rel.SourceType,
 		})
 		prep.Cleanup()
 		_ = os.RemoveAll(dlDir)
@@ -314,6 +343,12 @@ func runSync(args []string) {
 		}
 
 		if prev != nil && prev.Version != snap.Version {
+			if ok, reason := diff.CompatibleForDiff(prev, snap); !ok {
+				line := fmt.Sprintf("- **%s** `%s`: fresh baseline established (%s)", t.Name, snap.Version, reason)
+				fmt.Println(line)
+				summaryLines = append(summaryLines, line)
+				continue
+			}
 			rep := diff.Compare(prev, snap)
 			md := report.RenderDiffMarkdown(rep)
 			slug, err := st.SaveDiff(t.ID, rep, md)
@@ -322,8 +357,8 @@ func runSync(args []string) {
 				failures++
 				continue
 			}
-			line := fmt.Sprintf("- **%s** `%s` → `%s`: **%s** (critical=%d, high=%d, medium=%d) [`%s`]",
-				t.Name, prev.Version, snap.Version, strings.ToUpper(string(rep.RiskLevel)),
+			line := fmt.Sprintf("- **%s** `%s` → `%s`: **%s** (status=%s, critical=%d, high=%d, medium=%d) [`%s`]",
+				t.Name, prev.Version, snap.Version, strings.ToUpper(string(rep.RiskLevel)), rep.ScanStatus,
 				rep.Summary.Critical, rep.Summary.High, rep.Summary.Medium, slug)
 			fmt.Println(line)
 			summaryLines = append(summaryLines, line)
@@ -341,9 +376,15 @@ func runSync(args []string) {
 				})
 			}
 		} else {
-			line := fmt.Sprintf("- **%s** `%s`: baseline snapshot saved (%d ms)", t.Name, snap.Version, snap.DurationMS)
+			line := fmt.Sprintf("- **%s** `%s`: baseline snapshot saved (status=%s, %d ms)", t.Name, snap.Version, snap.ScanStatus, snap.DurationMS)
 			fmt.Println(line)
 			summaryLines = append(summaryLines, line)
+		}
+	}
+
+	if !*dryRun || *writeHealth {
+		if err := st.SaveHealth(health); err != nil {
+			fmt.Fprintf(os.Stderr, "save health error: %v\n", err)
 		}
 	}
 
@@ -381,7 +422,9 @@ func runSync(args []string) {
 		}
 	}
 
-	if failures > 0 && len(summaryLines) == 0 && !*dryRun {
+	// Never silently succeed if any upstream target failed resolution or scanning
+	if failures > 0 {
+		fmt.Fprintf(os.Stderr, "sync finished with %d target failure(s)\n", failures)
 		os.Exit(1)
 	}
 }
@@ -534,7 +577,7 @@ func runDiscover() {
 // flag.FlagSet accepts flags anywhere on the command line.
 func reorderFlags(args []string) []string {
 	var flags, pos []string
-	boolFlags := map[string]bool{"--dry-run": true, "-dry-run": true, "--force": true, "-force": true}
+	boolFlags := map[string]bool{"--dry-run": true, "-dry-run": true, "--force": true, "-force": true, "--write-health": true, "-write-health": true}
 	for i := 0; i < len(args); i++ {
 		a := args[i]
 		if strings.HasPrefix(a, "-") && a != "-" {

@@ -1,233 +1,34 @@
 {
-  "schema_version": "1",
+  "schema_version": "2",
+  "analyzer_version": "0.2.0",
   "target": "Codex CLI",
   "version": "0.180.0",
-  "source_path": "0.180.0-aarch64-apple-darwin",
-  "kind": "directory",
-  "scanned_at": "2026-12-29T21:25:10.127742Z",
-  "duration_ms": 1243,
+  "source_path": "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-aarch64-apple-darwin.tar.gz",
+  "source_type": "github_release",
+  "kind": "tarball",
+  "arch": "arm64",
+  "scan_status": "COMPLETE",
+  "scanned_at": "2026-12-30T03:27:05.801767Z",
+  "duration_ms": 1936,
   "entitlements": {
     "com.apple.security.cs.allow-jit": "true",
     "com.apple.security.cs.allow-unsigned-executable-memory": "true"
   },
   "files": [
     {
-      "path": "bin/codex",
+      "path": "codex-aarch64-apple-darwin",
       "kind": "macho",
       "size": 302923248,
       "sha256": "80203a1d83c9e8ec14ae4089f33adc3cd0d9df1007498cb129f14b2fe811316c",
       "entropy": 6.85
-    },
-    {
-      "path": "bin/codex-code-mode-host",
-      "kind": "macho",
-      "size": 59711888,
-      "sha256": "00038cc642d3e9ffe1d0418f984aa3c2947639db734116958d767293149fecad",
-      "entropy": 6.806
-    },
-    {
-      "path": "bin/codex-exec-server",
-      "kind": "macho",
-      "size": 68151488,
-      "sha256": "c5f609284de26e22f5bd89af8e56a0cb5c5060fc3f4683471e5f69803a1e3989",
-      "entropy": 6.819
-    },
-    {
-      "path": "codex-path/rg",
-      "kind": "macho",
-      "size": 3849760,
-      "sha256": "0ae3c100a34a2038f67ea4d9d28c7a4c545b35f64f3d3cb7446398b5dc1c7d71",
-      "entropy": 6.704
-    },
-    {
-      "path": "codex-resources/voice/bin/codex-voice-host",
-      "kind": "macho",
-      "size": 10375344,
-      "sha256": "bc7a9051ceb829703422205677a75c714c1f7f92d880f8559a07098218bf8197",
-      "entropy": 6.878
-    },
-    {
-      "path": "codex-resources/voice/lib/libffi.8.dylib",
-      "kind": "dylib",
-      "size": 136768,
-      "sha256": "c39285d574c17f2e054f764a51265f78143461be7f1a127ce6d8b07686cd81c3",
-      "entropy": 3.196
-    },
-    {
-      "path": "codex-resources/voice/lib/libgio-2.0.0.dylib",
-      "kind": "dylib",
-      "size": 1903344,
-      "sha256": "499275c7fe3d9cd9b5f150899b52c7574e427ce59f5bab8691985c3aa215cc1a",
-      "entropy": 6.449
-    },
-    {
-      "path": "codex-resources/voice/lib/libglib-2.0.0.dylib",
-      "kind": "dylib",
-      "size": 1354064,
-      "sha256": "3b1879db512afc5e03bb8a1ba085243af49dc94b29d8d52fae61915a551dd103",
-      "entropy": 6.232
-    },
-    {
-      "path": "codex-resources/voice/lib/libgmodule-2.0.0.dylib",
-      "kind": "dylib",
-      "size": 68720,
-      "sha256": "c2a75b7e0d832ff6f1c20f1ba436e3a486337025eef2654a53b0dfd391f2e1be",
-      "entropy": 2.555
-    },
-    {
-      "path": "codex-resources/voice/lib/libgobject-2.0.0.dylib",
-      "kind": "dylib",
-      "size": 417008,
-      "sha256": "937a0e56bd014f7593e1eda832fffa87d332be9be205de96807fe0a8323c75db",
-      "entropy": 6.124
-    },
-    {
-      "path": "codex-resources/voice/lib/libgstapp-1.0.0.dylib",
-      "kind": "dylib",
-      "size": 151984,
-      "sha256": "f55f5f13eb702d135cb7083b1e4ddb072fafd4e66a0c65fc9e6b28f6dfa0a914",
-      "entropy": 4.671
-    },
-    {
-      "path": "codex-resources/voice/lib/libgstaudio-1.0.0.dylib",
-      "kind": "dylib",
-      "size": 560384,
-      "sha256": "6327a2f1502af7af4df10a10bc104c8b98bb389e3b711b881b5d295c8fbf4cf4",
-      "entropy": 6.497
-    },
-    {
-      "path": "codex-resources/voice/lib/libgstbase-1.0.0.dylib",
-      "kind": "dylib",
-      "size": 520256,
-      "sha256": "a52984e4808ab5bfae06040b232529523eb70ece0ce7d7cdfbe8ef3193e3e6ed",
-      "entropy": 6.503
-    },
-    {
-      "path": "codex-resources/voice/lib/libgstnet-1.0.0.dylib",
-      "kind": "dylib",
-      "size": 115920,
-      "sha256": "1663df78a18817edc8e54f4cc77d8593113db1af13973aa98e048219f8052177",
-      "entropy": 4.396
-    },
-    {
-      "path": "codex-resources/voice/lib/libgstpbutils-1.0.0.dylib",
-      "kind": "dylib",
-      "size": 323568,
-      "sha256": "d2f2b78a3c03ea5f10f5738fae3e564ebc8d6613a3c06b0096df840a7edc550f",
-      "entropy": 5.866
-    },
-    {
-      "path": "codex-resources/voice/lib/libgstreamer-1.0.0.dylib",
-      "kind": "dylib",
-      "size": 1357856,
-      "sha256": "3408e3b51380d481f248c5d45d8b8c0256becb42b4f2233022e10866e514003d",
-      "entropy": 6.482
-    },
-    {
-      "path": "codex-resources/voice/lib/libgstrtp-1.0.0.dylib",
-      "kind": "dylib",
-      "size": 222192,
-      "sha256": "6e7e1f43ea73626d458cbb099b7d9580b37e2838b314de7bae8d94d6493ae938",
-      "entropy": 5.342
-    },
-    {
-      "path": "codex-resources/voice/lib/libgsttag-1.0.0.dylib",
-      "kind": "dylib",
-      "size": 283280,
-      "sha256": "43ce721dac26785343f06fce504d4bbf82a60f80667c02686844080080f0f081",
-      "entropy": 5.829
-    },
-    {
-      "path": "codex-resources/voice/lib/libgstvideo-1.0.0.dylib",
-      "kind": "dylib",
-      "size": 948944,
-      "sha256": "73c4b9b68a221c9579de8d2677867f654ad148b71b7197a5ed29764570cddd1e",
-      "entropy": 6.599
-    },
-    {
-      "path": "codex-resources/voice/lib/libintl.8.dylib",
-      "kind": "dylib",
-      "size": 50080,
-      "sha256": "e3e3e4722642a33536a12b1df080066d3c86f747a93c56c24333f75f087169c5",
-      "entropy": 2.34
-    },
-    {
-      "path": "codex-resources/voice/lib/libopus.0.dylib",
-      "kind": "dylib",
-      "size": 520480,
-      "sha256": "6871e28ba1d09b77650271b4e87d819f90e7c91002a827044155e314a9da832e",
-      "entropy": 6.805
-    },
-    {
-      "path": "codex-resources/voice/lib/libpcre2-8.0.dylib",
-      "kind": "dylib",
-      "size": 456832,
-      "sha256": "3f9fecb77d4c85f2237cec658f1c8ea5d53de890981e4f73ff2e72d3415796a7",
-      "entropy": 6.009
-    },
-    {
-      "path": "codex-resources/voice/lib/libz.1.dylib",
-      "kind": "dylib",
-      "size": 139712,
-      "sha256": "31b41511a99793b824d025e530f745d4ac3ec1d276f5d57c32f8e3138c62a1ca",
-      "entropy": 5.093
-    },
-    {
-      "path": "codex-resources/voice/plugins/libgstapp.dylib",
-      "kind": "dylib",
-      "size": 49872,
-      "sha256": "0a45c0eadf3c7f6b41b6f49d1f49dbac6f8312c26207326a21e5510c06b79704",
-      "entropy": 2.354
-    },
-    {
-      "path": "codex-resources/voice/plugins/libgstaudioconvert.dylib",
-      "kind": "dylib",
-      "size": 93344,
-      "sha256": "5b4217fda30a774a6b2be969e63b114671b89f0c25ccc3ead17548a6b6a78340",
-      "entropy": 3.388
-    },
-    {
-      "path": "codex-resources/voice/plugins/libgstaudioresample.dylib",
-      "kind": "dylib",
-      "size": 91696,
-      "sha256": "1e54cd3eaa788b8d1730cccbef3be980b33656f0abe5e6062405fdf7b5e581f1",
-      "entropy": 3.268
-    },
-    {
-      "path": "codex-resources/voice/plugins/libgstcoreelements.dylib",
-      "kind": "dylib",
-      "size": 458832,
-      "sha256": "117a036058b5d07d72bc375222b484f93a3c880a4a2e5555fe9f6f4ae379e0bd",
-      "entropy": 6.181
-    },
-    {
-      "path": "codex-resources/voice/plugins/libgstopus.dylib",
-      "kind": "dylib",
-      "size": 131120,
-      "sha256": "f7b6619866698b90ae0a6990301651082d565e66281c66b235e2bd00e825bdd8",
-      "entropy": 3.901
-    },
-    {
-      "path": "codex-resources/voice/plugins/libgstrtp.dylib",
-      "kind": "dylib",
-      "size": 674960,
-      "sha256": "70d19a592cffd3fc26aa7c10e1b987d3f837a58efa47f08c1d911e964393cf8d",
-      "entropy": 6.401
-    },
-    {
-      "path": "codex-resources/voice/plugins/libgstrtpmanager.dylib",
-      "kind": "dylib",
-      "size": 538400,
-      "sha256": "015b98c6f0aeac5c27965a39e479e5d0517e79ad08d116470f09a24a2e266dd4",
-      "entropy": 6.35
     }
   ],
   "stats": {
-    "total_files": 42,
-    "total_bytes": 456669708,
+    "total_files": 1,
+    "total_bytes": 302923248,
     "asar_archives": 0,
     "asar_entries": 0,
-    "native_binaries": 30,
+    "native_binaries": 1,
     "wasm_modules": 0,
     "opaque_high_entropy": 0
   },
@@ -247,18 +48,13 @@
     "community.openai.com",
     "crbug.com",
     "developers.openai.com",
-    "download.gnome.org",
-    "downloads.xiph.org",
     "esm.sh",
     "featureassets.org",
     "fonts.bunny.net",
     "formulae.brew.sh",
     "git-scm.com",
-    "gitlab.freedesktop.org",
-    "gitlab.gnome.org",
     "gov.api.openai.com",
     "gov.chatgpt.com",
-    "gstreamer.freedesktop.org",
     "help.openai.com",
     "learn.chatgpt.com",
     "lmstudio.ai",
@@ -270,33 +66,14 @@
     "smithy-lang.github.io",
     "statsigapi.net",
     "unpkg.com",
-    "www.openai.com",
-    "www.pcre.org"
-  ],
-  "endpoints": [
-    "/v1/responsesDirectory",
-    "/v1/responsesworkload"
+    "www.openai.com"
   ],
   "recon_signals": [
-    {
-      "category": "dynamic_loader",
-      "signal": "WebAssembly.instantiate",
-      "files": [
-        "bin/codex-code-mode-host"
-      ]
-    },
-    {
-      "category": "hardware_fingerprint",
-      "signal": "/etc/machine-id",
-      "files": [
-        "codex-resources/voice/lib/libgio-2.0.0.dylib"
-      ]
-    },
     {
       "category": "hardware_fingerprint",
       "signal": "system_profiler",
       "files": [
-        "bin/codex"
+        "codex-aarch64-apple-darwin"
       ]
     }
   ]

@@ -2,39 +2,58 @@ package model
 
 import "time"
 
+const AnalyzerVersion = "0.2.0"
+
+const (
+	ScanStatusComplete = "COMPLETE"
+	ScanStatusPartial  = "PARTIAL"
+	ScanStatusFailed   = "FAILED"
+)
+
+const (
+	ConfidenceHigh   = "high"
+	ConfidenceMedium = "medium"
+	ConfidenceLow    = "low"
+)
+
 // Snapshot captures the security-relevant static surface of an AI client release.
 // It stores only structural metadata, hashes, permissions, domains, API paths,
 // and recon signature indicators—never raw proprietary source code or user data.
 type Snapshot struct {
-	SchemaVersion string            `json:"schema_version"`
-	Target        string            `json:"target"`
-	Version       string            `json:"version"`
-	BundleID      string            `json:"bundle_id,omitempty"`
-	SourcePath    string            `json:"source_path"`
-	Kind          string            `json:"kind"` // "macos_app", "directory", "binary", "tarball"
-	ScannedAt     time.Time         `json:"scanned_at"`
-	DurationMS    int64             `json:"duration_ms"`
+	SchemaVersion   string    `json:"schema_version"`
+	AnalyzerVersion string    `json:"analyzer_version,omitempty"`
+	Target          string    `json:"target"`
+	Version         string    `json:"version"`
+	BundleID        string    `json:"bundle_id,omitempty"`
+	SourcePath      string    `json:"source_path"`
+	SourceType      string    `json:"source_type,omitempty"` // npm, github_release, squirrel_json, sparkle_appcast, json_api, homebrew_cask, local
+	Kind            string    `json:"kind"`                  // "macos_app", "directory", "binary", "tarball"
+	Arch            string    `json:"arch,omitempty"`        // arm64, x64, universal, noarch
+	ScanStatus      string    `json:"scan_status,omitempty"` // COMPLETE, PARTIAL, FAILED
+	ScanErrors      []string  `json:"scan_errors,omitempty"`
+	ScannedAt       time.Time `json:"scanned_at"`
+	DurationMS      int64     `json:"duration_ms"`
 
-	Entitlements  map[string]string `json:"entitlements,omitempty"`  // key -> value summary
-	PrivacyKeys   map[string]string `json:"privacy_keys,omitempty"`  // NS*UsageDescription -> string
-	URLSchemes    []string          `json:"url_schemes,omitempty"`
+	Entitlements map[string]string `json:"entitlements,omitempty"` // key -> value summary
+	PrivacyKeys  map[string]string `json:"privacy_keys,omitempty"` // NS*UsageDescription -> string
+	URLSchemes   []string          `json:"url_schemes,omitempty"`
 
-	Files         []FileEntry       `json:"files"`
-	Stats         ScanStats         `json:"stats"`
+	Files []FileEntry `json:"files"`
+	Stats ScanStats   `json:"stats"`
 
-	Domains       []string          `json:"domains,omitempty"`
-	Endpoints     []string          `json:"endpoints,omitempty"`
-	ReconSignals  []ReconSignal     `json:"recon_signals,omitempty"`
+	Domains      []string      `json:"domains,omitempty"`
+	Endpoints    []string      `json:"endpoints,omitempty"`
+	ReconSignals []ReconSignal `json:"recon_signals,omitempty"`
 }
 
 type ScanStats struct {
-	TotalFiles      int   `json:"total_files"`
-	TotalBytes      int64 `json:"total_bytes"`
-	AsarArchives    int   `json:"asar_archives"`
-	AsarEntries     int   `json:"asar_entries"`
-	NativeBinaries  int   `json:"native_binaries"`
-	WasmModules     int   `json:"wasm_modules"`
-	OpaqueHighEnt   int   `json:"opaque_high_entropy"`
+	TotalFiles     int   `json:"total_files"`
+	TotalBytes     int64 `json:"total_bytes"`
+	AsarArchives   int   `json:"asar_archives"`
+	AsarEntries    int   `json:"asar_entries"`
+	NativeBinaries int   `json:"native_binaries"`
+	WasmModules    int   `json:"wasm_modules"`
+	OpaqueHighEnt  int   `json:"opaque_high_entropy"`
 }
 
 type FileEntry struct {
@@ -62,20 +81,32 @@ const (
 	SeverityInfo     Severity = "info"
 )
 
+type FindingEvidence struct {
+	Location      string `json:"location,omitempty"`
+	EvidenceType  string `json:"evidence_type,omitempty"`
+	RuntimeStatus string `json:"runtime_status,omitempty"`
+}
+
 type Finding struct {
-	Severity Severity `json:"severity"`
-	Category string   `json:"category"`
-	Title    string   `json:"title"`
-	Detail   string   `json:"detail,omitempty"`
-	Path     string   `json:"path,omitempty"`
+	Severity   Severity         `json:"severity"`
+	Confidence string           `json:"confidence,omitempty"` // high, medium, low
+	Category   string           `json:"category"`
+	Title      string           `json:"title"`
+	Detail     string           `json:"detail,omitempty"`
+	Path       string           `json:"path,omitempty"`
+	Evidence   *FindingEvidence `json:"evidence,omitempty"`
 }
 
 type DiffReport struct {
-	Target      string    `json:"target"`
-	FromVersion string    `json:"from_version"`
-	ToVersion   string    `json:"to_version"`
-	GeneratedAt time.Time `json:"generated_at"`
-	RiskLevel   Severity  `json:"risk_level"`
+	Target              string    `json:"target"`
+	FromVersion         string    `json:"from_version"`
+	ToVersion           string    `json:"to_version"`
+	GeneratedAt         time.Time `json:"generated_at"`
+	RiskLevel           Severity  `json:"risk_level"`
+	ScanStatus          string    `json:"scan_status,omitempty"` // COMPLETE, PARTIAL, FAILED
+	ScanWarnings        []string  `json:"scan_warnings,omitempty"`
+	BaselineReset       bool      `json:"baseline_reset,omitempty"`
+	BaselineResetReason string    `json:"baseline_reset_reason,omitempty"`
 
 	Summary  DiffSummary `json:"summary"`
 	Findings []Finding   `json:"findings"`
@@ -117,4 +148,20 @@ type DiffSummary struct {
 	Medium   int `json:"medium"`
 	Low      int `json:"low"`
 	Info     int `json:"info"`
+}
+
+// HealthReport tracks upstream monitoring status across all configured targets.
+type HealthReport struct {
+	UpdatedAt time.Time               `json:"updated_at"`
+	Targets   map[string]TargetHealth `json:"targets"`
+}
+
+type TargetHealth struct {
+	TargetID      string    `json:"target_id"`
+	Status        string    `json:"status"` // OK, ERROR, STALE
+	LatestVersion string    `json:"latest_version,omitempty"`
+	SourceType    string    `json:"source_type,omitempty"`
+	LastCheckedAt time.Time `json:"last_checked_at"`
+	LastSuccessAt time.Time `json:"last_success_at,omitempty"`
+	Error         string    `json:"error,omitempty"`
 }

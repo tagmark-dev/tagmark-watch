@@ -54,7 +54,7 @@ func TestUmberFinchRegression(t *testing.T) {
 	}
 
 	md := report.RenderDiffMarkdown(rep)
-	for _, want := range []string{"umber-finch.bin", "/device_check_token", "127.0.0.1:7890", "[CRITICAL]"} {
+	for _, want := range []string{"umber-finch.bin", "/device_check_token", "127.0.0.1:7890", "[CRITICAL · high confidence]"} {
 		if !strings.Contains(md, want) {
 			t.Errorf("expected markdown report to contain %q\n%s", want, md)
 		}
@@ -83,6 +83,92 @@ func TestViteContentHashedWasmNotCritical(t *testing.T) {
 	}
 	if len(rep.ModifiedFiles) != 1 || len(rep.AddedFiles) != 0 || len(rep.RemovedFiles) != 0 {
 		t.Fatalf("expected 1 modified, 0 added, 0 removed; got mod=%d add=%d rem=%d", len(rep.ModifiedFiles), len(rep.AddedFiles), len(rep.RemovedFiles))
+	}
+}
+
+func TestEntitlementReductionIsInfoNotCritical(t *testing.T) {
+	s1 := &model.Snapshot{
+		Target: "TestApp", Version: "1.0.0", Kind: "macos_app",
+		Entitlements: map[string]string{
+			"com.apple.security.device.camera":              "true",
+			"com.apple.security.personal-information.location": "true",
+		},
+	}
+	s2 := &model.Snapshot{
+		Target: "TestApp", Version: "1.1.0", Kind: "macos_app",
+		Entitlements: map[string]string{
+			"com.apple.security.device.camera": "false",
+		},
+	}
+	rep := diff.Compare(s1, s2)
+	if rep.RiskLevel != model.SeverityInfo {
+		t.Fatalf("expected INFO risk when permissions are only disabled/removed, got %s: %+v", rep.RiskLevel, rep.Findings)
+	}
+	if rep.Summary.Critical != 0 || rep.Summary.High != 0 {
+		t.Fatalf("expected 0 critical/high findings for permission reductions, got crit=%d high=%d", rep.Summary.Critical, rep.Summary.High)
+	}
+	if len(rep.RemovedEntitlements) != 2 {
+		t.Fatalf("expected 2 reduced/removed entitlements recorded, got %d", len(rep.RemovedEntitlements))
+	}
+}
+
+func TestGrammarReconNoiseScoresInfoLowConfidence(t *testing.T) {
+	s1 := &model.Snapshot{Target: "Cursor", Version: "1.0.0", Kind: "macos_app"}
+	s2 := &model.Snapshot{
+		Target: "Cursor", Version: "1.1.0", Kind: "macos_app",
+		ReconSignals: []model.ReconSignal{
+			{
+				Category: "hardware_fingerprint",
+				Signal:   "manage-bde (BitLocker)",
+				Files:    []string{"Contents/Resources/app/extensions/bat/syntaxes/batchfile.tmLanguage.json"},
+			},
+		},
+	}
+	rep := diff.Compare(s1, s2)
+	if rep.RiskLevel != model.SeverityInfo {
+		t.Fatalf("expected INFO risk for syntax-grammar BitLocker match, got %s", rep.RiskLevel)
+	}
+	if len(rep.Findings) != 1 || rep.Findings[0].Confidence != model.ConfidenceLow {
+		t.Fatalf("expected 1 low-confidence INFO finding, got %+v", rep.Findings)
+	}
+}
+
+func TestIncompatiblePackagingRefusesDiff(t *testing.T) {
+	s1 := &model.Snapshot{Target: "Claude Code", Version: "2.1.358", Kind: "macos_app", SourceType: "local"}
+	s2 := &model.Snapshot{Target: "Claude Code", Version: "2.1.359", Kind: "tarball", SourceType: "npm"}
+	rep := diff.Compare(s1, s2)
+	if !rep.BaselineReset || rep.ScanStatus != model.ScanStatusPartial {
+		t.Fatalf("expected BaselineReset=true and ScanStatus=PARTIAL, got reset=%v status=%s", rep.BaselineReset, rep.ScanStatus)
+	}
+	if len(rep.Findings) != 0 {
+		t.Fatalf("expected 0 bogus findings on incompatible channel diff, got %d", len(rep.Findings))
+	}
+}
+
+func TestPartialScanPropagatesToDiff(t *testing.T) {
+	s1 := &model.Snapshot{Target: "App", Version: "1.0.0", Kind: "macos_app", ScanStatus: model.ScanStatusComplete}
+	s2 := &model.Snapshot{
+		Target: "App", Version: "1.0.1", Kind: "macos_app",
+		ScanStatus: model.ScanStatusPartial,
+		ScanErrors: []string{"failed parsing ASAR archive Contents/Resources/app.asar: invalid header"},
+	}
+	rep := diff.Compare(s1, s2)
+	if rep.ScanStatus != model.ScanStatusPartial || len(rep.ScanWarnings) == 0 {
+		t.Fatalf("expected PARTIAL status and warnings propagated to diff, got status=%s warnings=%v", rep.ScanStatus, rep.ScanWarnings)
+	}
+}
+
+func TestResourcePackHighEntropyIsHighNotCritical(t *testing.T) {
+	s1 := &model.Snapshot{Target: "OpenCode", Version: "2.3.2", Kind: "macos_app"}
+	s2 := &model.Snapshot{
+		Target: "OpenCode", Version: "2.7.0", Kind: "macos_app",
+		Files: []model.FileEntry{
+			{Path: "Contents/Resources/sounds.pack", Kind: "opaque_bin", Size: 400000, SHA256: "abc", Entropy: 7.968, HighEntropy: true},
+		},
+	}
+	rep := diff.Compare(s1, s2)
+	if rep.RiskLevel != model.SeverityHigh || rep.Summary.Critical != 0 {
+		t.Fatalf("expected HIGH (0 critical) for sounds.pack asset, got risk=%s crit=%d", rep.RiskLevel, rep.Summary.Critical)
 	}
 }
 

@@ -2,8 +2,9 @@
   "target": "ChatGPT / Codex Desktop",
   "from_version": "26.1218.42203",
   "to_version": "26.1218.102019",
-  "generated_at": "2026-12-30T03:03:42.721873Z",
+  "generated_at": "2026-12-30T03:27:18.319159Z",
   "risk_level": "info",
+  "scan_status": "COMPLETE",
   "summary": {
     "critical": 0,
     "high": 0,
@@ -1085,8 +1086,6 @@
     }
   ],
   "removed_endpoints": [
-    "/backend-api/Invalid",
-    "/backend-api/User",
     "/backend-api/a",
     "/backend-api/aura/browser-use-metadataturn",
     "/backend-api/client_requestfailed",
@@ -1098,11 +1097,9 @@
     "/backend-api/events/stream",
     "/backend-api/failed",
     "/backend-api/internal",
-    "/backend-api/loggoals.max_goal_token_budget",
     "/backend-api/plugins/export/curated.tmp/pluginsgit",
     "/backend-api/tbo/primary",
     "/backend-api/tungstenite",
-    "/backend-api/wham/app/appcastarm64app_versionos-versionplan_typeversion",
     "/backend-api/wham/usage"
   ]
 }

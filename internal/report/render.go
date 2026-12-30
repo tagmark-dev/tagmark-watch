@@ -114,15 +114,34 @@ func RenderDiffMarkdown(r *model.DiffReport) string {
 	var b strings.Builder
 
 	fmt.Fprintf(&b, "# Tagmark Watch Diff: %s `%s` → `%s`\n\n", r.Target, r.FromVersion, r.ToVersion)
-	fmt.Fprintf(&b, "**Overall Risk:** `%s` | Critical: **%d** · High: **%d** · Medium: **%d** · Low: **%d**\n\n",
-		strings.ToUpper(string(r.RiskLevel)), r.Summary.Critical, r.Summary.High, r.Summary.Medium, r.Summary.Low)
+	statusSuffix := ""
+	if r.ScanStatus != "" && r.ScanStatus != model.ScanStatusComplete {
+		statusSuffix = fmt.Sprintf(" | **Scan Status:** `%s`", r.ScanStatus)
+	}
+	fmt.Fprintf(&b, "**Overall Risk:** `%s`%s | Critical: **%d** · High: **%d** · Medium: **%d** · Low: **%d**\n\n",
+		strings.ToUpper(string(r.RiskLevel)), statusSuffix, r.Summary.Critical, r.Summary.High, r.Summary.Medium, r.Summary.Low)
+
+	if len(r.ScanWarnings) > 0 {
+		b.WriteString("> **Incomplete Scan Warning:** One or more artifacts could not be fully inspected. Do not treat this diff as a complete clean verdict.\n")
+		for _, w := range r.ScanWarnings {
+			fmt.Fprintf(&b, "> - %s\n", w)
+		}
+		b.WriteString("\n")
+	}
 
 	if len(r.Findings) == 0 {
-		b.WriteString("No new permissions, opaque binaries, domains, telemetry endpoints, or host-recon indicators detected in this release.\n\n")
+		if r.ScanStatus != "" && r.ScanStatus != model.ScanStatusComplete {
+			b.WriteString("No findings extracted from the portions scanned, but scan was incomplete (see warnings above).\n\n")
+		} else {
+			b.WriteString("No new permissions, opaque binaries, domains, telemetry endpoints, or host-recon indicators detected in this release.\n\n")
+		}
 	} else {
 		b.WriteString("## Findings\n\n")
 		for _, f := range r.Findings {
 			badge := strings.ToUpper(string(f.Severity))
+			if f.Confidence != "" {
+				badge += " · " + f.Confidence + " confidence"
+			}
 			if f.Detail != "" {
 				fmt.Fprintf(&b, "- **[%s]** %s *( %s )*\n", badge, f.Title, f.Detail)
 			} else {
@@ -140,15 +159,11 @@ func RenderDiffMarkdown(r *model.DiffReport) string {
 		for _, f := range r.RemovedFiles {
 			fmt.Fprintf(&b, "- `-` `%s` (`%s`, %s)\n", f.Path, f.Kind, humanBytes(f.Size))
 		}
-		resignedDylibs := 0
+		sameSizeMod := 0
 		for _, f := range r.ModifiedFiles {
 			delta := f.NewSize - f.OldSize
-			entDelta := f.NewEntropy - f.OldEntropy
-			if entDelta < 0 {
-				entDelta = -entDelta
-			}
-			if f.Kind == "dylib" && delta == 0 && entDelta < 0.01 {
-				resignedDylibs++
+			if delta == 0 {
+				sameSizeMod++
 				continue
 			}
 			sign := "+"
@@ -158,8 +173,8 @@ func RenderDiffMarkdown(r *model.DiffReport) string {
 			fmt.Fprintf(&b, "- `~` `%s` (`%s`, %s%s, entropy %.3f → %.3f)\n",
 				f.Path, f.Kind, sign, humanBytes(delta), f.OldEntropy, f.NewEntropy)
 		}
-		if resignedDylibs > 0 {
-			fmt.Fprintf(&b, "- `~` *(%d same-size `.dylib` libraries re-signed/rebuilt with unchanged entropy)*\n", resignedDylibs)
+		if sameSizeMod > 0 {
+			fmt.Fprintf(&b, "- `~` *(%d same-size modified files — SHA-256 changed; see JSON/HTML report for full hash list)*\n", sameSizeMod)
 		}
 		b.WriteString("\n")
 	}

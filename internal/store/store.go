@@ -261,3 +261,33 @@ func (s *Store) LoadLatestSnapshots() (map[string]*model.Snapshot, error) {
 	}
 	return res, nil
 }
+
+func (s *Store) LoadHealth() (*model.HealthReport, error) {
+	p := filepath.Join(s.Root, "health.json")
+	b, err := os.ReadFile(p)
+	if os.IsNotExist(err) {
+		return &model.HealthReport{Targets: map[string]model.TargetHealth{}}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var h model.HealthReport
+	if err := json.Unmarshal(b, &h); err != nil {
+		return nil, err
+	}
+	if h.Targets == nil {
+		h.Targets = map[string]model.TargetHealth{}
+	}
+	return &h, nil
+}
+
+func (s *Store) SaveHealth(h *model.HealthReport) error {
+	if err := os.MkdirAll(s.Root, 0755); err != nil {
+		return err
+	}
+	b, err := json.MarshalIndent(h, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(s.Root, "health.json"), append(b, '\n'), 0644)
+}

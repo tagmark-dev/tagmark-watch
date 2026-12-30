@@ -2,8 +2,9 @@
   "target": "Claude Desktop",
   "from_version": "18.35363.0",
   "to_version": "20.10192.0",
-  "generated_at": "2026-12-30T03:03:42.720247Z",
+  "generated_at": "2026-12-30T03:27:18.317016Z",
   "risk_level": "high",
+  "scan_status": "COMPLETE",
   "summary": {
     "critical": 0,
     "high": 5,
@@ -14,146 +15,283 @@
   "findings": [
     {
       "severity": "high",
+      "confidence": "high",
       "category": "native_binary",
       "title": "New native binary/module added: Contents/Frameworks/libPointerGuard.dylib",
       "detail": "kind=dylib size=115.5 KB entropy=2.146",
-      "path": "Contents/Frameworks/libPointerGuard.dylib"
+      "path": "Contents/Frameworks/libPointerGuard.dylib",
+      "evidence": {
+        "location": "Contents/Frameworks/libPointerGuard.dylib",
+        "evidence_type": "Executable binary magic-byte detection",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "high",
+      "confidence": "high",
       "category": "native_binary",
       "title": "New native binary/module added: Contents/Frameworks/libScriptText.dylib",
       "detail": "kind=dylib size=83.4 MB entropy=5.559",
-      "path": "Contents/Frameworks/libScriptText.dylib"
+      "path": "Contents/Frameworks/libScriptText.dylib",
+      "evidence": {
+        "location": "Contents/Frameworks/libScriptText.dylib",
+        "evidence_type": "Executable binary magic-byte detection",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "high",
+      "confidence": "high",
       "category": "native_binary",
       "title": "New native binary/module added: Contents/Helpers/Claude Opal Newt.app/Contents/Helpers/Claude Opal Newt Preview.app/Contents/MacOS/opal-newt",
       "detail": "kind=macho size=56.6 KB entropy=2.850",
-      "path": "Contents/Helpers/Claude Opal Newt.app/Contents/Helpers/Claude Opal Newt Preview.app/Contents/MacOS/opal-newt"
+      "path": "Contents/Helpers/Claude Opal Newt.app/Contents/Helpers/Claude Opal Newt Preview.app/Contents/MacOS/opal-newt",
+      "evidence": {
+        "location": "Contents/Helpers/Claude Opal Newt.app/Contents/Helpers/Claude Opal Newt Preview.app/Contents/MacOS/opal-newt",
+        "evidence_type": "Executable binary magic-byte detection",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "high",
+      "confidence": "high",
       "category": "native_binary",
       "title": "New native binary/module added: Contents/Helpers/Claude Opal Newt.app/Contents/MacOS/opal-newt",
       "detail": "kind=macho size=54.5 KB entropy=2.650",
-      "path": "Contents/Helpers/Claude Opal Newt.app/Contents/MacOS/opal-newt"
+      "path": "Contents/Helpers/Claude Opal Newt.app/Contents/MacOS/opal-newt",
+      "evidence": {
+        "location": "Contents/Helpers/Claude Opal Newt.app/Contents/MacOS/opal-newt",
+        "evidence_type": "Executable binary magic-byte detection",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "high",
+      "confidence": "high",
       "category": "wasm_module",
       "title": "125 new WebAssembly modules added in Contents/Resources/ion-dist.asar::assets/v1/",
       "detail": "total=689.3 KB; e.g. c00d06c82-oQ7rr3us.wasm, c027dd034-DGIy3dKH.wasm, c0f635d0e-CZPv1iQu.wasm",
-      "path": "Contents/Resources/ion-dist.asar::assets/v1"
+      "path": "Contents/Resources/ion-dist.asar::assets/v1",
+      "evidence": {
+        "location": "Contents/Resources/ion-dist.asar::assets/v1/",
+        "evidence_type": "WebAssembly binary headers (\\0asm)",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "high",
       "category": "binary_asset",
       "title": "New binary data file added: Contents/Resources/smol-bin.x64.img",
       "detail": "kind=opaque_bin size=32.0 MB entropy=5.533",
-      "path": "Contents/Resources/smol-bin.x64.img"
+      "path": "Contents/Resources/smol-bin.x64.img",
+      "evidence": {
+        "location": "Contents/Resources/smol-bin.x64.img",
+        "evidence_type": "File manifest inventory",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "high",
       "category": "entitlements",
-      "title": "Added/changed macOS entitlement: com.apple.developer.associated-domains",
-      "detail": "value=[webcredentials:claude.ai]"
+      "title": "Added/enabled macOS entitlement: com.apple.developer.associated-domains",
+      "detail": "value=[webcredentials:claude.ai]",
+      "evidence": {
+        "location": "Mach-O LC_CODE_SIGNATURE",
+        "evidence_type": "Embedded code-signing entitlement",
+        "runtime_status": "Enforced by macOS"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: amazon.com"
+      "title": "New external domain referenced: amazon.com",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: api.salesforce.com"
+      "title": "New external domain referenced: api.salesforce.com",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: assets.claude.com"
+      "title": "New external domain referenced: assets.claude.com",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: auth.claude.com"
+      "title": "New external domain referenced: auth.claude.com",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: auth.staging.ant.dev"
+      "title": "New external domain referenced: auth.staging.ant.dev",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: contoso.sharepoint.com"
+      "title": "New external domain referenced: contoso.sharepoint.com",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: dev.azure.com"
+      "title": "New external domain referenced: dev.azure.com",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: gmail.googleapis.com"
+      "title": "New external domain referenced: gmail.googleapis.com",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: google.com"
+      "title": "New external domain referenced: google.com",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: hcaptcha.com"
+      "title": "New external domain referenced: hcaptcha.com",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: illustrativemathematics.org"
+      "title": "New external domain referenced: illustrativemathematics.org",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: media.defense.gov"
+      "title": "New external domain referenced: media.defense.gov",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: openscied.org"
+      "title": "New external domain referenced: openscied.org",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: outlook.office.com"
+      "title": "New external domain referenced: outlook.office.com",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: protobuf.dev"
+      "title": "New external domain referenced: protobuf.dev",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: sealed-entry.claude.ai"
+      "title": "New external domain referenced: sealed-entry.claude.ai",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: sts.windows.net"
+      "title": "New external domain referenced: sts.windows.net",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: www.claude.ai"
+      "title": "New external domain referenced: www.claude.ai",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     },
     {
       "severity": "medium",
+      "confidence": "medium",
       "category": "network_domain",
-      "title": "New external domain referenced: www.facebook.com"
+      "title": "New external domain referenced: www.facebook.com",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
     }
   ],
   "added_entitlements": {

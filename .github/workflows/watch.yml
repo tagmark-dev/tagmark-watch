@@ -47,10 +47,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ARGS="--targets targets.json --data data --dry-run"
+          ARGS="--targets targets.json --data data --dry-run --write-health"
           if [ -n "${{ github.event.inputs.target }}" ]; then
             ARGS="$ARGS --target ${{ github.event.inputs.target }}"
           fi
+          set -o pipefail
           OUTPUT=$(./tagmark-watch sync $ARGS)
           echo "$OUTPUT"
           if [ "${{ github.event.inputs.force }}" = "true" ] || echo "$OUTPUT" | grep -q "(NEW)"; then
