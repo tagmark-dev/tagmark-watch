@@ -594,6 +594,30 @@ var funcMap = template.FuncMap{
 			return "badge-clean"
 		}
 	},
+	"noteToneClass": func(tone string) string {
+		switch tone {
+		case "critical":
+			return "note-critical"
+		case "high":
+			return "note-high"
+		case "medium":
+			return "note-medium"
+		default:
+			return "note-clean"
+		}
+	},
+	"riskTextClass": func(s model.Severity) string {
+		switch s {
+		case model.SeverityCritical:
+			return "r-critical"
+		case model.SeverityHigh:
+			return "r-high"
+		case model.SeverityMedium:
+			return "r-medium"
+		default:
+			return "r-muted"
+		}
+	},
 }
 
 func renderTemplate(outPath, tmplSrc string, data any) error {
@@ -652,7 +676,66 @@ const sharedCSS = `{{define "styles"}}
   .brand .tag { font-family: var(--mono); font-size: 0.76rem; color: var(--muted); }
   nav.links { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.88rem; }
   nav.links a { color: var(--muted); white-space: nowrap; }
-  nav.links a:hover { color: var(--text); }
+  nav.links a:hover, nav.links a.active { color: var(--text); }
+  .crumb {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 8px 16px; font-size: 0.84rem; color: var(--muted); margin: -6px 0 18px;
+  }
+  .crumb a { color: var(--muted); }
+  .crumb a:hover { color: var(--text); }
+  .crumb-sep { margin: 0 6px; color: #4c515c; }
+  .page-head {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 8px 16px; margin: 0 0 10px;
+  }
+  h1.page-title { margin: 0; font-size: 1.4rem; font-weight: 650; letter-spacing: -0.02em; color: var(--text); }
+  h1.page-title code { background: transparent; padding: 0; color: var(--muted); font-weight: 500; font-size: 1.1rem; }
+  .kv-table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin: 0 0 24px; font-size: 0.87rem; background: transparent; border-left: none; border-right: none; border-radius: 0; }
+  .kv-table th, .kv-table td { padding: 8px 10px; border-bottom: 1px solid #22252b; text-align: left; vertical-align: top; }
+  .kv-table th:first-child, .kv-table td:first-child { padding-left: 0; }
+  .kv-table th:last-child, .kv-table td:last-child { padding-right: 0; }
+  .kv-table tr:last-child th, .kv-table tr:last-child td { border-bottom: none; }
+  .kv-table th { width: 210px; background: transparent; color: var(--muted); font-family: var(--sans); font-size: 0.82rem; font-weight: 500; text-transform: none; }
+  .kv-table td { color: var(--text); overflow-wrap: anywhere; }
+  .note-bar {
+    border-left: 3px solid var(--border); background: var(--surface);
+    padding: 11px 15px; margin: 0 0 16px; font-size: 0.87rem; color: #c7cbd4; line-height: 1.5;
+  }
+  .note-bar strong { color: var(--text); }
+  .note-bar.note-critical { border-left-color: var(--critical); }
+  .note-bar.note-high { border-left-color: var(--high); }
+  .note-bar.note-medium { border-left-color: var(--medium); }
+  .note-bar.note-clean { border-left-color: var(--ok); }
+  .note-bar.note-retro { border-left-color: var(--accent); }
+  .note-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; margin-bottom: 4px; }
+  .note-body { margin: 0; color: var(--muted); max-width: 78ch; }
+  .finding-list { border-top: 1px solid var(--border); }
+  .finding-row {
+    padding: 13px 0; border-bottom: 1px solid #22252b;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .finding-row-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+  .finding-row-title { font-weight: 600; color: var(--text); font-size: 0.92rem; }
+  .finding-row-meta { font-family: var(--mono); font-size: 0.77rem; color: var(--muted); }
+  .finding-row-why { font-size: 0.85rem; color: var(--muted); max-width: 78ch; }
+  details.ev-details { margin-top: 2px; font-size: 0.8rem; }
+  details.ev-details summary { cursor: pointer; color: var(--accent); font-family: var(--mono); font-size: 0.76rem; list-style: none; display: inline-block; }
+  details.ev-details summary::-webkit-details-marker { display: none; }
+  details.ev-details summary:hover { text-decoration: underline; }
+  .ev-grid {
+    margin-top: 6px; padding: 8px 12px; background: var(--surface); border-left: 2px solid var(--border);
+    font-family: var(--mono); font-size: 0.76rem; color: var(--muted); display: flex; flex-direction: column; gap: 3px;
+  }
+  .ev-grid strong { color: var(--text); font-weight: 500; }
+  .flat-section { border-top: 1px solid var(--border); }
+  .cap-row { padding: 12px 0; border-bottom: 1px solid #22252b; display: flex; flex-direction: column; gap: 4px; }
+  .cap-row-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+  .cap-row-name { font-weight: 600; color: var(--text); font-size: 0.92rem; }
+  .cap-row-prompt { font-size: 0.82rem; color: #c7cbd4; border-left: 2px solid var(--border); padding-left: 10px; margin: 2px 0; }
+  .empty-note { padding: 18px 0; font-size: 0.88rem; color: var(--muted); border-bottom: 1px solid #22252b; }
+  .doc-p { color: #c7cbd4; max-width: 76ch; margin: 0 0 12px; font-size: 0.92rem; }
+  .doc-list { margin: 0 0 16px; padding-left: 20px; color: #c7cbd4; max-width: 76ch; font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
+  .doc-list strong { color: var(--text); }
   .lead { color: var(--muted); max-width: 74ch; margin: 0 0 14px; font-size: 0.96rem; }
   .status-line {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
@@ -808,8 +891,8 @@ const sharedCSS = `{{define "styles"}}
   .section-head h2 { margin: 0; }
   .section-note { font-size: 0.82rem; color: var(--muted); margin: -6px 0 14px; max-width: 76ch; }
   details.disclosure {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    padding: 10px 16px; margin-top: 12px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+    padding: 9px 14px; margin-top: 12px;
   }
   details.disclosure summary {
     cursor: pointer; font-family: var(--mono); font-size: 0.82rem; color: var(--muted);
@@ -873,8 +956,8 @@ const sharedCSS = `{{define "styles"}}
   .prov-val { color: var(--text); overflow-wrap: anywhere; }
   .first-seen { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); background: rgba(110,231,183,.08); padding: 1px 6px; border-radius: 5px; }
   .matrix-legend {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    padding: 13px 16px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px;
+    background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--border);
+    border-radius: 0; padding: 11px 15px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 6px;
   }
   .matrix-legend-items {
     display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px;
@@ -1030,6 +1113,9 @@ const sharedCSS = `{{define "styles"}}
   @media (max-width: 680px) {
     .sev-card { grid-template-columns: 1fr; gap: 8px; }
     .cap-grid { grid-template-columns: 1fr; }
+    .col-hide-sm { display: none; }
+    .kv-table th { width: 135px; }
+    .flat-row { flex-direction: column; gap: 6px; }
   }
   footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.82rem; font-family: var(--mono); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 </style>
@@ -1063,10 +1149,10 @@ const indexTmpl = `{{define "page"}}<!doctype html>
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1>{{.Site.SiteTitle}}</h1>
+      <h1><a href="index.html" style="color:inherit;text-decoration:none">{{.Site.SiteTitle}}</a></h1>
     </div>
     <nav class="links">
-      <a href="matrix.html">Compare matrix</a>
+      <a href="matrix.html">Compare clients</a>
       <a href="about.html">How it works</a>
       <a href="#subscribe">Alerts</a>
       <a href="https://github.com/tagmark-dev/tagmark-watch">GitHub</a>
@@ -1092,17 +1178,17 @@ const indexTmpl = `{{define "page"}}<!doctype html>
 
   <div class="section-head" style="margin-top:0">
     <h2>Tracked clients ({{len .Targets}})</h2>
-    <a href="matrix.html" style="font-size:.85rem">Compare permissions matrix</a>
+    <a href="matrix.html" style="font-size:.85rem">Compare clients</a>
   </div>
   <div class="clients-wrap">
     <table class="clients-table">
       <thead>
         <tr>
           <th>Client</th>
-          <th>Type</th>
+          <th class="col-hide-sm">Type</th>
           <th>Version</th>
-          <th style="text-align:right">Entitlements</th>
-          <th style="text-align:right">High-entropy</th>
+          <th class="col-hide-sm" style="text-align:right">Entitlements</th>
+          <th class="col-hide-sm" style="text-align:right">High-entropy</th>
           <th>Latest diff</th>
           <th style="text-align:right">Report</th>
         </tr>
@@ -1114,10 +1200,10 @@ const indexTmpl = `{{define "page"}}<!doctype html>
             <a class="client-name" href="{{.TargetPageURL}}">{{.Config.Name}}</a>
             <div class="client-sub">{{.Config.Vendor}} · {{prettySource .Config.Source.Type}}</div>
           </td>
-          <td class="client-sub">{{prettyCategory .Config.Category}}</td>
+          <td class="client-sub col-hide-sm">{{prettyCategory .Config.Category}}</td>
           <td class="ver-mono">{{if .Snapshot}}v{{.Snapshot.Version}}{{else}}—{{end}}</td>
-          <td class="num">{{if .Snapshot}}<strong>{{len .Snapshot.Entitlements}}</strong>{{else}}—{{end}}</td>
-          <td class="num">{{if .Snapshot}}<strong>{{.Snapshot.Stats.OpaqueHighEnt}}</strong>{{else}}—{{end}}</td>
+          <td class="num col-hide-sm">{{if .Snapshot}}<strong>{{len .Snapshot.Entitlements}}</strong>{{else}}—{{end}}</td>
+          <td class="num col-hide-sm">{{if .Snapshot}}<strong>{{.Snapshot.Stats.OpaqueHighEnt}}</strong>{{else}}—{{end}}</td>
           <td>
             {{if .Diffs}}
               {{$latestRep := (index .Diffs 0).Report}}
@@ -1189,6 +1275,7 @@ const indexTmpl = `{{define "page"}}<!doctype html>
       </div>
     </div>
     {{end}}
+    <div id="diff-empty" class="empty-note" hidden>No release diffs match this filter yet (CLI targets currently have initial baselines; diffs will appear when their next release ships).</div>
   </div>
   {{else}}
   <p class="lead">No multi-version diffs yet—once a second release lands for any tracked client, diffs appear here automatically.</p>
@@ -1252,13 +1339,17 @@ document.querySelectorAll('.filter-tab').forEach(btn => {
     document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     const mode = btn.dataset.filter;
+    let visible = 0;
     document.querySelectorAll('#diff-list .flat-row').forEach(row => {
       const risk = row.dataset.risk, cat = row.dataset.cat;
       let show = true;
       if (mode === 'elevated') show = (risk === 'critical' || risk === 'high');
       else if (mode === 'desktop' || mode === 'cli') show = (cat === mode);
       row.style.display = show ? '' : 'none';
+      if (show) visible++;
     });
+    const emptyEl = document.getElementById('diff-empty');
+    if (emptyEl) emptyEl.hidden = visible > 0;
   });
 });
 document.querySelectorAll('button.btn-link[data-copy]').forEach(btn => {
@@ -1299,136 +1390,168 @@ const targetTmpl = `{{define "page"}}<!doctype html>
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1><a href="../index.html" style="color:inherit">{{.Site.SiteTitle}}</a> <span style="color:var(--muted);font-weight:400">›</span> {{.Target.Config.Name}}</h1>
+      <h1><a href="../index.html" style="color:inherit;text-decoration:none">{{.Site.SiteTitle}}</a></h1>
     </div>
     <nav class="links">
-      <a href="../index.html">← All Clients</a>
-      <a href="../matrix.html">Compare</a>
-      <a href="../about.html">How It Works</a>
+      <a href="../matrix.html">Compare clients</a>
+      <a href="../about.html">How it works</a>
+      <a href="../index.html#subscribe">Alerts</a>
       <a href="https://github.com/tagmark-dev/tagmark-watch">GitHub</a>
-      <a href="{{.Target.Config.Homepage}}">Vendor Site</a>
+      <a href="https://tagmark.dev">tagmark.dev</a>
     </nav>
   </header>
 
+  <nav class="crumb" aria-label="Breadcrumb">
+    <div>
+      <a href="../index.html">{{.Site.SiteTitle}}</a><span class="crumb-sep">/</span><span>{{.Target.Config.Name}}</span>
+    </div>
+    {{if .Target.Config.Homepage}}<a href="{{.Target.Config.Homepage}}">Vendor site</a>{{end}}
+  </nav>
+
   {{if .Target.Snapshot}}
   {{$s := .Target.Snapshot}}
-
-  <section class="verdict {{verdictClass .Verdict.Tone}}">
-    <div class="verdict-head">
-      <span class="badge {{verdictBadgeClass .Verdict.Tone}}">{{.Verdict.Badge}}</span>
-      <span class="verdict-title">{{.Verdict.Headline}}</span>
+  <div class="page-head">
+    <h1 class="page-title">{{.Target.Config.Name}} <code>v{{$s.Version}}</code></h1>
+    <div>
+      {{if and $s.ScanStatus (ne $s.ScanStatus "COMPLETE")}}<span class="badge badge-high">{{$s.ScanStatus}}</span>{{end}}
+      {{if $s.Retrospective}}<span class="tag-quiet">RETROSPECTIVE</span>{{end}}
     </div>
-    <p class="verdict-body">{{.Verdict.Body}}</p>
-  </section>
-
-  <div class="kpi-grid">
-    {{if eq (len .OpaqueFiles) 0}}
-    <div class="kpi">
-      <span class="kpi-label">Encrypted / Opaque Blobs</span>
-      <span class="kpi-val ok">0 detected</span>
-      <span class="kpi-sub">No unexplained high-entropy files</span>
-    </div>
-    {{else}}
-    <a class="kpi kpi-link" href="#opaque-files">
-      <span class="kpi-label">Encrypted / Opaque Blobs</span>
-      <span class="kpi-val warn">{{len .OpaqueFiles}} flagged</span>
-      <span class="kpi-sub">Inspect flagged {{plural (len .OpaqueFiles) "file" "files"}} ↓</span>
-    </a>
-    {{end}}
-    <div class="kpi">
-      <span class="kpi-label">OS Capabilities</span>
-      <span class="kpi-val">{{len .Capabilities}} declared</span>
-      <span class="kpi-sub">{{.SensitiveCount}} sensitive (camera, mic, location, etc.)</span>
-    </div>
-    <div class="kpi">
-      <span class="kpi-label">Executable Footprint</span>
-      <span class="kpi-val">{{$s.Stats.NativeBinaries}} native · {{$s.Stats.WasmModules}} Wasm</span>
-      <span class="kpi-sub">{{humanBytes $s.Stats.TotalBytes}} · {{plural $s.Stats.TotalFiles "file" "files"}}{{if gt $s.Stats.AsarEntries 0}} (+{{$s.Stats.AsarEntries}} in ASAR){{end}}</span>
-    </div>
-    <a class="kpi kpi-link" href="#domains">
-      <span class="kpi-label">API / Telemetry Paths</span>
-      <span class="kpi-val">{{len .CleanEndpoints}}</span>
-      <span class="kpi-sub">{{plural (len $s.Domains) "external domain" "external domains"}} ↓</span>
-    </a>
   </div>
-  <p class="meta-line">Version <code>{{$s.Version}}</code> · {{.Target.Config.Vendor}} ({{.Target.Config.Category}}){{if $s.BundleID}} · Bundle <code>{{$s.BundleID}}</code>{{end}}{{if gt $s.Stats.AsarArchives 0}} · {{plural $s.Stats.AsarArchives "ASAR archive" "ASAR archives"}} ({{$s.Stats.AsarEntries}} entries){{end}}{{if $s.Provenance}}{{if not $s.Provenance.PublishedAt.IsZero}} · <span class="nowrap">Released {{fmtTime $s.Provenance.PublishedAt}}</span>{{end}}{{end}} · <span class="nowrap">Scanned {{fmtTime $s.ScannedAt}}</span>{{if $s.Retrospective}} · <span class="badge badge-retro">RETROSPECTIVE</span>{{end}}</p>
 
-  {{if or $s.Provenance $s.Signing}}
-  <h2>Artifact Provenance &amp; Signing</h2>
-  <div class="prov-grid">
-    {{if $s.Provenance}}
-      {{if $s.Provenance.ArtifactSHA256}}<div class="prov-item"><span class="prov-label">Artifact SHA-256</span><span class="prov-val"><code>{{shortHash $s.Provenance.ArtifactSHA256}}</code> ({{humanBytes $s.Provenance.ArtifactSize}})</span></div>{{end}}
-      {{if $s.Provenance.Channel}}<div class="prov-item"><span class="prov-label">Channel / Format</span><span class="prov-val">{{$s.Provenance.Channel}} · {{$s.Kind}}{{if $s.Arch}} ({{$s.Arch}}){{end}}</span></div>{{end}}
-      {{if not $s.Provenance.PublishedAt.IsZero}}<div class="prov-item"><span class="prov-label">Vendor Released</span><span class="prov-val">{{fmtTime $s.Provenance.PublishedAt}}</span></div>{{end}}
-    {{end}}
-    <div class="prov-item"><span class="prov-label">Scanned By Watch</span><span class="prov-val">{{fmtTime $s.ScannedAt}}{{if $s.Retrospective}} (retrospective backfill){{end}}</span></div>
-    {{if $s.Signing}}
-      {{if $s.Signing.TeamID}}<div class="prov-item"><span class="prov-label">macOS Team ID</span><span class="prov-val"><code>{{$s.Signing.TeamID}}</code></span></div>{{end}}
-      {{if $s.Signing.Authority}}<div class="prov-item"><span class="prov-label">Signing Authority</span><span class="prov-val">{{$s.Signing.Authority}}</span></div>{{end}}
-      {{if $s.Signing.VerifyDetail}}<div class="prov-item"><span class="prov-label">Signature Check</span><span class="prov-val">{{$s.Signing.VerifyDetail}}</span></div>{{end}}
-    {{end}}
-    {{if $s.AnalyzerVersion}}<div class="prov-item"><span class="prov-label">Analyzer</span><span class="prov-val">v{{$s.AnalyzerVersion}}{{if $s.ScanStatus}} ({{$s.ScanStatus}}){{end}}</span></div>{{end}}
+  <div class="note-bar {{noteToneClass .Verdict.Tone}}">
+    <div class="note-head">
+      <strong>{{.Verdict.Headline}}</strong>
+    </div>
+    <p class="note-body">{{.Verdict.Body}}</p>
   </div>
-  {{end}}
 
-  {{if .OpaqueFiles}}
-  <div class="section-head" id="opaque-files">
-    <h2>Flagged High-Entropy / Opaque Files ({{len .OpaqueFiles}})</h2>
-  </div>
-  <p class="section-note">Files with Shannon entropy &ge; 7.5 that do not match standard ZIP, GZIP, media, font, or 3D archive headers. High entropy can mean encryption, custom compression, or packed data assets—worth verifying what each file does.</p>
-  <table>
-    <thead><tr><th>File Path</th><th>Kind</th><th>Size</th><th>Entropy</th></tr></thead>
+  <table class="kv-table">
     <tbody>
-      {{range .OpaqueFiles}}<tr><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td>{{humanBytes .Size}}</td><td><strong>{{printf "%.3f" .Entropy}}</strong> / 8.0</td></tr>{{end}}
+      <tr>
+        <th>Client &amp; channel</th>
+        <td>{{.Target.Config.Vendor}} · {{prettyCategory .Target.Config.Category}}{{if $s.Provenance}}{{if $s.Provenance.Channel}} · {{$s.Provenance.Channel}}{{end}}{{end}}{{if $s.Kind}} · <code>{{$s.Kind}}</code>{{if $s.Arch}} (<code>{{$s.Arch}}</code>){{end}}{{end}}{{if $s.BundleID}} · <code>{{$s.BundleID}}</code>{{end}}</td>
+      </tr>
+      <tr>
+        <th>Opaque high-entropy files</th>
+        <td>
+          {{if eq (len .OpaqueFiles) 0}}
+            <span class="risk-text r-ok">0 detected</span> <span class="client-sub">(no unexplained high-entropy files)</span>
+          {{else}}
+            <a href="#opaque-files" class="risk-text r-high">{{len .OpaqueFiles}} flagged</a> <span class="client-sub">(inspect below)</span>
+          {{end}}
+        </td>
+      </tr>
+      <tr>
+        <th>Declared capabilities</th>
+        <td><strong>{{len .Capabilities}}</strong> declared ({{.SensitiveCount}} sensitive)</td>
+      </tr>
+      <tr>
+        <th>Executable footprint</th>
+        <td>{{$s.Stats.NativeBinaries}} native · {{$s.Stats.WasmModules}} Wasm · {{humanBytes $s.Stats.TotalBytes}} ({{plural $s.Stats.TotalFiles "file" "files"}}{{if gt $s.Stats.AsarEntries 0}}, +{{$s.Stats.AsarEntries}} in {{plural $s.Stats.AsarArchives "ASAR archive" "ASAR archives"}}{{end}})</td>
+      </tr>
+      <tr>
+        <th>Network indicators</th>
+        <td><a href="#domains">{{len .CleanEndpoints}} API/telemetry paths · {{plural (len $s.Domains) "external domain" "external domains"}}</a></td>
+      </tr>
+      {{if $s.Provenance}}
+        {{if $s.Provenance.ArtifactSHA256}}
+        <tr>
+          <th>Artifact SHA-256</th>
+          <td><code>{{shortHash $s.Provenance.ArtifactSHA256}}</code> ({{humanBytes $s.Provenance.ArtifactSize}})</td>
+        </tr>
+        {{end}}
+        {{if not $s.Provenance.PublishedAt.IsZero}}
+        <tr>
+          <th>Vendor released</th>
+          <td>{{fmtTime $s.Provenance.PublishedAt}}</td>
+        </tr>
+        {{end}}
+      {{end}}
+      <tr>
+        <th>Scanned by Watch</th>
+        <td>{{fmtTime $s.ScannedAt}}{{if $s.Retrospective}} (retrospective backfill){{end}}{{if $s.AnalyzerVersion}} · analyzer <code>v{{$s.AnalyzerVersion}}</code>{{if $s.ScanStatus}} ({{$s.ScanStatus}}){{end}}{{end}}</td>
+      </tr>
+      {{if $s.Signing}}
+        {{if or $s.Signing.TeamID $s.Signing.Authority $s.Signing.VerifyDetail}}
+        <tr>
+          <th>macOS code signing</th>
+          <td>{{if $s.Signing.TeamID}}Team ID <code>{{$s.Signing.TeamID}}</code>{{end}}{{if $s.Signing.Authority}}{{if $s.Signing.TeamID}} · {{end}}{{$s.Signing.Authority}}{{end}}{{if $s.Signing.VerifyDetail}} · {{$s.Signing.VerifyDetail}}{{end}}</td>
+        </tr>
+        {{end}}
+      {{end}}
     </tbody>
   </table>
+
+  {{if .OpaqueFiles}}
+  <h2 id="opaque-files">Flagged high-entropy files ({{len .OpaqueFiles}})</h2>
+  <p class="section-note">Files with Shannon entropy &ge; 7.5 that do not match standard ZIP, GZIP, media, font, or 3D archive headers. High entropy can indicate encryption, custom compression, or packed assets.</p>
+  <div class="clients-wrap">
+    <table class="clients-table">
+      <thead><tr><th>File path</th><th>Kind</th><th style="text-align:right">Size</th><th style="text-align:right">Entropy</th></tr></thead>
+      <tbody>
+        {{range .OpaqueFiles}}<tr><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td class="num">{{humanBytes .Size}}</td><td class="num"><strong>{{printf "%.3f" .Entropy}}</strong> / 8.0</td></tr>{{end}}
+      </tbody>
+    </table>
+  </div>
   {{end}}
 
   {{if .Target.Diffs}}
-  <div class="section-head">
-    <h2>Release History &amp; Diffs ({{len .Target.Diffs}})</h2>
-  </div>
-  <div class="list">
+  <h2>Release history &amp; diffs ({{len .Target.Diffs}})</h2>
+  <div class="flat-list" style="border-top:1px solid var(--border)">
     {{range .Target.Diffs}}
-    <div class="diff-row">
-      <div class="diff-main">
-        <a class="diff-title" href="../{{.ReportURL}}"><code>{{.Report.FromVersion}}</code> → <code>{{.Report.ToVersion}}</code></a>
-        <div class="diff-summary">{{summarizeDiff .Report}}</div>
-        <div class="diff-meta">{{if not .Report.PublishedAt.IsZero}}Released {{fmtDate .Report.PublishedAt}} · Scanned {{fmtDate .GeneratedAt}}{{else}}Scanned {{fmtTime .GeneratedAt}}{{end}} · Critical {{.Report.Summary.Critical}} · High {{.Report.Summary.High}} · Medium {{.Report.Summary.Medium}}</div>
+    <div class="flat-row">
+      <div class="flat-main">
+        <a class="flat-title" href="../{{.ReportURL}}"><code>{{.Report.FromVersion}} → {{.Report.ToVersion}}</code></a>
+        <div class="flat-summary">{{summarizeDiff .Report}}</div>
+        <div class="flat-meta">
+          {{if not .Report.PublishedAt.IsZero}}Released {{fmtDate .Report.PublishedAt}} · Scanned {{fmtDate .GeneratedAt}}{{else}}Scanned {{fmtTime .GeneratedAt}}{{end}}{{if .Report.Retrospective}} · Retrospective{{end}}{{if .Report.FrameworkMigration}} · Framework migration{{end}} · Critical {{.Report.Summary.Critical}} · High {{.Report.Summary.High}} · Medium {{.Report.Summary.Medium}}
+        </div>
       </div>
-      <div class="diff-badges">
-        {{if .Report.FrameworkMigration}}<span class="badge badge-medium" title="{{.Report.FrameworkMigration}}">MIGRATION</span>{{end}}
-        {{if .Report.Retrospective}}<span class="badge badge-retro" title="Historical backfill analyzed after vendor release">RETROSPECTIVE</span>{{end}}
-        <span class="badge {{diffBadgeClass .Report}}">{{diffBadgeLabel .Report}}</span>
+      <div class="flat-right">
+        {{if isIncompleteDiff .Report}}
+          <span class="badge badge-high">INCOMPLETE</span>
+        {{else if or .Report.CorrelatedAlert (eq .Report.RiskLevel "critical")}}
+          <span class="badge badge-critical">{{diffBadgeLabel .Report}}</span>
+        {{else if eq .Report.RiskLevel "high"}}
+          <span class="badge badge-high">HIGH</span>
+        {{else if eq .Report.RiskLevel "medium"}}
+          <span class="risk-text r-medium">MEDIUM</span>
+        {{else if gt (len .Report.NotableRemovals) 0}}
+          <span class="risk-text r-ok">Removals</span>
+        {{else}}
+          <span class="risk-text r-muted">Routine</span>
+        {{end}}
       </div>
     </div>
     {{end}}
   </div>
   <details class="disclosure">
-    <summary>What do CRITICAL / HIGH / MEDIUM / INFO badges mean?</summary>
-    <div class="legend-grid">
-      <div class="legend-item"><div><span class="badge badge-critical">CRITICAL</span></div><div><strong>Review before updating.</strong> New encrypted/high-entropy binary, standalone Wasm, new sensitive OS permission, or global input hook. Not a malware verdict—just highest priority to verify.</div></div>
-      <div class="legend-item"><div><span class="badge badge-high">HIGH</span></div><div><strong>Notable surface change.</strong> New native binary, bulk Wasm bundle, telemetry host/endpoint, or hardware/network recon signal.</div></div>
-      <div class="legend-item"><div><span class="badge badge-medium">MEDIUM</span></div><div><strong>Minor surface change.</strong> New external domain, general API path, low-entropy data file, or custom URL scheme.</div></div>
-      <div class="legend-item"><div><span class="badge badge-info">INFO</span></div><div><strong>Routine update.</strong> Code/bugfix changes with zero new permissions, encrypted blobs, domains, endpoints, or recon hooks.</div></div>
-    </div>
+    <summary>Severity definitions (CRITICAL, HIGH, MEDIUM, INFO)</summary>
+    <table class="kv-table" style="margin:6px 0 0">
+      <tbody>
+        <tr><th><span class="risk-text r-critical">CRITICAL</span></th><td>Highest priority to inspect: correlated multi-signal change, new high-entropy unknown binary, silent artifact replacement, code-signing change, or new sensitive OS entitlement/privacy prompt.</td></tr>
+        <tr><th><span class="risk-text r-high">HIGH</span></th><td>Notable surface change: modified high-entropy binary, unknown resource pack, new native binary or Wasm module, telemetry endpoint, or static input/hardware recon reference.</td></tr>
+        <tr><th><span class="risk-text r-medium">MEDIUM</span></th><td>Minor surface change: new external domain, general API path, low-entropy binary data file, non-sensitive entitlement, or custom URL scheme.</td></tr>
+        <tr><th><span class="risk-text r-muted">INFO / Routine</span></th><td>Code or bugfix changes with zero new permissions, opaque payloads, domains, telemetry endpoints, or recon indicators.</td></tr>
+      </tbody>
+    </table>
   </details>
   {{end}}
 
   {{if .Capabilities}}
-  <h2>What This App Can Access ({{len .Capabilities}})</h2>
-  <p class="section-note">Declared macOS entitlements and privacy prompts bundled in v{{$s.Version}}. On macOS, sensitive permissions still require you to click "Allow" unless already granted{{if .Target.Diffs}}—watch the diffs above for newly added capabilities{{else}}—future updates will diff against this baseline{{end}}.</p>
+  <h2>Declared capabilities ({{len .Capabilities}})</h2>
+  <p class="section-note">Declared macOS entitlements and privacy prompts bundled in v{{$s.Version}}. On macOS, sensitive permissions still require user approval unless already granted.</p>
   {{$capSeen := .History.CapFirstSeen}}
-  <div class="cap-grid {{if eq (len .Capabilities) 1}}single{{end}}">
+  <div class="flat-section">
     {{range .Capabilities}}
-    <div class="cap-card {{if eq .Level "sensitive"}}cap-sensitive{{end}}">
-      <div class="cap-head">
-        <span class="cap-name">{{.Name}}</span>
-        {{if eq .Level "sensitive"}}<span class="badge badge-high">SENSITIVE</span>{{else}}<span class="badge badge-info">STANDARD</span>{{end}}
+    <div class="cap-row">
+      <div class="cap-row-head">
+        <span class="cap-row-name">{{.Name}}</span>
+        {{if eq .Level "sensitive"}}<span class="risk-text r-high">Sensitive</span>{{else}}<span class="risk-text r-muted">Standard</span>{{end}}
       </div>
-      <p class="cap-desc">{{.Explanation}}</p>
-      {{if .VendorNote}}<div class="cap-vendor"><strong>App's prompt:</strong> “{{.VendorNote}}”</div>{{end}}
-      <div class="cap-keys">{{join .Keys ", "}}{{with index $capSeen .Name}} · <span class="first-seen">first observed v{{.}}</span>{{end}}</div>
+      <div class="finding-row-why">{{.Explanation}}</div>
+      {{if .VendorNote}}<div class="cap-row-prompt">App's prompt: “{{.VendorNote}}”</div>{{end}}
+      <div class="finding-row-meta">{{join .Keys ", "}}{{with index $capSeen .Name}} · first observed v{{.}}{{end}}</div>
     </div>
     {{end}}
   </div>
@@ -1438,14 +1561,14 @@ const targetTmpl = `{{define "page"}}<!doctype html>
   {{if .History.CapTimeline}}
   <details class="disclosure">
     <summary>Capability timeline across {{.History.SnapshotCount}} tracked releases (since v{{.History.FirstVersion}})</summary>
-    <table>
-      <thead><tr><th>Capability</th><th>First Observed</th><th>Current Status</th></tr></thead>
+    <table class="clients-table" style="margin-top:6px">
+      <thead><tr><th>Capability</th><th>First observed</th><th>Status</th></tr></thead>
       <tbody>
         {{range .History.CapTimeline}}
         <tr>
           <td><strong>{{.Name}}</strong></td>
-          <td><code>v{{.FirstObserved}}</code></td>
-          <td>{{if .Active}}<span class="badge badge-clean">ACTIVE</span>{{else}}<span class="badge badge-info">REMOVED in v{{.RemovedIn}}</span>{{end}}</td>
+          <td class="ver-mono">v{{.FirstObserved}}</td>
+          <td>{{if .Active}}<span class="risk-text r-ok">Active</span>{{else}}<span class="risk-text r-muted">Removed in v{{.RemovedIn}}</span>{{end}}</td>
         </tr>
         {{end}}
       </tbody>
@@ -1456,36 +1579,33 @@ const targetTmpl = `{{define "page"}}<!doctype html>
 
   {{if or $s.Entitlements $s.PrivacyKeys}}
   <details class="disclosure">
-    <summary>Inspect raw macOS entitlements ({{len $s.Entitlements}}){{if $s.PrivacyKeys}} &amp; Info.plist keys ({{len $s.PrivacyKeys}}){{end}}</summary>
-    {{if $s.Entitlements}}
-    <ul class="clean" style="margin-bottom:10px">
-      {{range sortedKeys $s.Entitlements}}<li><code>{{.}}</code>: <code>{{index $s.Entitlements .}}</code></li>{{end}}
-    </ul>
-    {{end}}
-    {{if $s.PrivacyKeys}}
-    <ul class="clean">
-      {{range sortedKeys $s.PrivacyKeys}}<li><code>{{.}}</code> — {{index $s.PrivacyKeys .}}</li>{{end}}
-    </ul>
-    {{end}}
+    <summary>Raw macOS entitlements ({{len $s.Entitlements}}){{if $s.PrivacyKeys}} &amp; Info.plist keys ({{len $s.PrivacyKeys}}){{end}}</summary>
+    <table class="kv-table" style="margin:6px 0 0">
+      <tbody>
+        {{range sortedKeys $s.Entitlements}}<tr><th style="width:45%"><code>{{.}}</code></th><td><code>{{index $s.Entitlements .}}</code></td></tr>{{end}}
+        {{range sortedKeys $s.PrivacyKeys}}<tr><th style="width:45%"><code>{{.}}</code></th><td>{{index $s.PrivacyKeys .}}</td></tr>{{end}}
+      </tbody>
+    </table>
   </details>
   {{end}}
 
   {{if or .ReconViews .FilteredRecons}}
-  <h2>System &amp; Hardware Signals in This Build ({{len .ReconViews}})</h2>
-  <p class="section-note">Static API and command references found in executable code for v{{$s.Version}}. Presence alone is often normal (for Computer Use, shortcuts, or telemetry SDKs){{if .Target.Diffs}}—pay attention when a release <em>newly adds</em> one in a diff above{{else}}—future diffs will alert if new ones are added{{end}}.</p>
+  <h2>System &amp; hardware signals ({{len .ReconViews}})</h2>
+  <p class="section-note">Static API and command references found in executable code for v{{$s.Version}}. Presence alone can be normal (for Computer Use, shortcuts, or telemetry SDKs); pay attention when a release newly introduces one.</p>
   {{if .ReconViews}}
   {{$sigSeen := .History.SignalFirstSeen}}
-  <div class="list">
+  <div class="flat-section">
     {{range .ReconViews}}
-    <div class="recon-card">
-      <div class="recon-top">
-        <span class="recon-title">{{.Label}}</span>
-        <code>{{.Signal}}</code>
-        <span class="badge badge-medium">{{.Category}}</span>
-        {{with index $sigSeen .Signal}}<span class="first-seen">first observed v{{.}}</span>{{end}}
+    <div class="cap-row">
+      <div class="cap-row-head">
+        <div>
+          <span class="cap-row-name">{{.Label}}</span>
+          <code style="margin-left:6px">{{.Signal}}</code>
+        </div>
+        <span class="tag-quiet">{{.Category}}{{with index $sigSeen .Signal}} · first observed v{{.}}{{end}}</span>
       </div>
-      <p class="recon-desc">{{.Explanation}}</p>
-      <div class="cap-keys">Found in: {{join .Files ", "}}</div>
+      <div class="finding-row-why">{{.Explanation}}</div>
+      <div class="finding-row-meta">Found in: {{join .Files ", "}}</div>
     </div>
     {{end}}
   </div>
@@ -1493,16 +1613,15 @@ const targetTmpl = `{{define "page"}}<!doctype html>
   {{if .FilteredRecons}}
   <details class="disclosure">
     <summary>Filtered non-code string matches ({{len .FilteredRecons}} — UI translations or syntax grammars)</summary>
-    <div class="list">
+    <div class="flat-section" style="margin-top:6px">
       {{range .FilteredRecons}}
-      <div class="recon-card recon-noise">
-        <div class="recon-top">
-          <span class="recon-title">{{.Label}}</span>
-          <code>{{.Signal}}</code>
-          <span class="badge badge-info">{{.NoiseReason}}</span>
+      <div class="cap-row">
+        <div class="cap-row-head">
+          <div><span class="cap-row-name">{{.Label}}</span> <code style="margin-left:6px">{{.Signal}}</code></div>
+          <span class="tag-quiet">{{.NoiseReason}}</span>
         </div>
-        <p class="recon-desc">{{.Explanation}}</p>
-        <div class="cap-keys">Found in: {{join .Files ", "}}</div>
+        <div class="finding-row-why">{{.Explanation}}</div>
+        <div class="finding-row-meta">Found in: {{join .Files ", "}}</div>
       </div>
       {{end}}
     </div>
@@ -1511,44 +1630,46 @@ const targetTmpl = `{{define "page"}}<!doctype html>
   {{end}}
 
   {{if .EndpointGroups}}
-  <h2>API &amp; Telemetry Paths ({{len .CleanEndpoints}})</h2>
+  <h2>API &amp; telemetry paths ({{len .CleanEndpoints}})</h2>
   <p class="section-note">High-signal HTTP backend and telemetry paths referenced inside v{{$s.Version}}, grouped by purpose.</p>
-  {{range .EndpointGroups}}
-  <div class="ep-group">
-    <div class="ep-group-title"><span>{{.Name}}</span><span class="vendor">{{plural (len .Items) "path" "paths"}}</span></div>
-    <div class="ep-chips">
-      {{range capSlice .Items 14}}<span class="ep-chip">{{.}}</span>{{end}}
-    </div>
-    {{if gt (len .Items) 14}}
-    <details class="disclosure" style="margin-top:10px">
-      <summary>Show all {{len .Items}} paths in {{.Name}}</summary>
-      <div class="ep-chips">
-        {{range .Items}}<span class="ep-chip">{{.}}</span>{{end}}
+  <div class="flat-section">
+    {{range .EndpointGroups}}
+    <div class="cap-row">
+      <div class="cap-row-head">
+        <span class="cap-row-name">{{.Name}}</span>
+        <span class="tag-quiet">{{plural (len .Items) "path" "paths"}}</span>
       </div>
-    </details>
+      <div class="finding-row-meta">{{range $i, $ep := capSlice .Items 14}}{{if $i}} · {{end}}<code>{{$ep}}</code>{{end}}</div>
+      {{if gt (len .Items) 14}}
+      <details class="ev-details">
+        <summary>Show all {{len .Items}} paths in {{.Name}}</summary>
+        <div class="ev-grid">
+          <div>{{range $i, $ep := .Items}}{{if $i}} · {{end}}<code>{{$ep}}</code>{{end}}</div>
+        </div>
+      </details>
+      {{end}}
+    </div>
     {{end}}
   </div>
-  {{end}}
   {{end}}
 
   {{if $s.Domains}}
   <div id="domains">
     <details class="disclosure">
-      <summary>Inspect external domains referenced in v{{$s.Version}} ({{len $s.Domains}})</summary>
-      <div class="ep-chips">
-        {{range $s.Domains}}<span class="ep-chip">{{.}}</span>{{end}}
-      </div>
+      <summary>External domains referenced in v{{$s.Version}} ({{len $s.Domains}})</summary>
+      <div class="finding-row-meta" style="line-height:1.9">{{range $i, $dom := $s.Domains}}{{if $i}} · {{end}}<code>{{$dom}}</code>{{end}}</div>
     </details>
   </div>
   {{end}}
 
   {{else}}
+  <h1 class="page-title">{{.Target.Config.Name}}</h1>
   <p class="lead">No snapshot recorded yet for {{.Target.Config.Name}}.</p>
   {{end}}
 
   <footer>
     <span>Generated {{fmtTime .GeneratedAt}} by tagmark-watch</span>
-    <a href="../index.html">Back to dashboard</a>
+    <span><a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · Metadata indicators only</span>
   </footer>
 </div>
 </body>
@@ -1576,62 +1697,124 @@ const diffTmpl = `{{define "page"}}<!doctype html>
   {{$r := .Diff.Report}}
   <header class="top">
     <div class="brand">
-      <h1>{{.Diff.TargetName}} <code>{{$r.FromVersion}}</code> → <code>{{$r.ToVersion}}</code></h1>
-      <span class="badge {{diffBadgeClass $r}}">{{diffBadgeLabel $r}}</span>
-      {{if $r.FrameworkMigration}}<span class="badge badge-medium" title="{{$r.FrameworkMigration}}">MIGRATION</span>{{end}}
-      {{if $r.Retrospective}}<span class="badge badge-retro" title="Historical backfill analyzed after vendor release">RETROSPECTIVE</span>{{end}}
+      <h1><a href="../../index.html" style="color:inherit;text-decoration:none">{{.Site.SiteTitle}}</a></h1>
     </div>
     <nav class="links">
-      <a href="../../index.html">← Dashboard</a>
-      <a href="../../targets/{{.Diff.TargetID}}.html">Client Surface</a>
-      <a href="../../about.html">How It Works</a>
-      <a href="{{.Diff.Slug}}.json">Raw JSON</a>
+      <a href="../../matrix.html">Compare clients</a>
+      <a href="../../about.html">How it works</a>
+      <a href="../../index.html#subscribe">Alerts</a>
+      <a href="https://github.com/tagmark-dev/tagmark-watch">GitHub</a>
+      <a href="https://tagmark.dev">tagmark.dev</a>
     </nav>
   </header>
 
+  <nav class="crumb" aria-label="Breadcrumb">
+    <div>
+      <a href="../../index.html">{{.Site.SiteTitle}}</a><span class="crumb-sep">/</span><a href="../../targets/{{.Diff.TargetID}}.html">{{.Diff.TargetName}}</a><span class="crumb-sep">/</span><span>{{$r.FromVersion}} → {{$r.ToVersion}}</span>
+    </div>
+    <a href="{{.Diff.Slug}}.json">Raw JSON</a>
+  </nav>
+
+  <div class="page-head">
+    <h1 class="page-title">{{.Diff.TargetName}} <code>{{$r.FromVersion}} → {{$r.ToVersion}}</code></h1>
+    <div class="diff-badges">
+      {{if isIncompleteDiff $r}}
+        <span class="badge badge-high">INCOMPLETE</span>
+      {{else if or $r.CorrelatedAlert (eq $r.RiskLevel "critical")}}
+        <span class="badge badge-critical">{{diffBadgeLabel $r}}</span>
+      {{else if eq $r.RiskLevel "high"}}
+        <span class="badge badge-high">HIGH</span>
+      {{else if eq $r.RiskLevel "medium"}}
+        <span class="risk-text r-medium">MEDIUM</span>
+      {{else if gt (len $r.NotableRemovals) 0}}
+        <span class="risk-text r-ok">Removals</span>
+      {{else}}
+        <span class="risk-text r-muted">Routine</span>
+      {{end}}
+      {{if $r.FrameworkMigration}}<span class="tag-quiet">MIGRATION</span>{{end}}
+      {{if $r.Retrospective}}<span class="tag-quiet">RETROSPECTIVE</span>{{end}}
+    </div>
+  </div>
+
   {{if $r.Retrospective}}
-  <div class="retro-banner">
+  <div class="note-bar note-retro">
     <strong>Retrospective analysis:</strong> This release was published by the vendor{{if not $r.PublishedAt.IsZero}} on <code>{{fmtTime $r.PublishedAt}}</code>{{end}} and backfilled from the official vendor archive by Tagmark Watch on <code>{{fmtTime $r.GeneratedAt}}</code> for historical verification. Static indicators establish structural artifact changes only and do not establish runtime behavior.
   </div>
   {{end}}
   {{if $r.FrameworkMigration}}
-  <div class="migration-banner">
+  <div class="note-bar note-medium">
     <strong>Major framework migration detected:</strong> {{$r.FrameworkMigration}}. Broad binary, permission, and resource-pack changes are expected across an architecture rewrite—evaluate individual findings in that context rather than as an isolated patch.
   </div>
   {{end}}
 
-  <section class="verdict {{verdictClass .Verdict.Tone}}">
-    <div class="verdict-head">
-      <span class="badge {{verdictBadgeClass .Verdict.Tone}}">{{.Verdict.Badge}}</span>
-      <span class="verdict-title">{{.Verdict.Headline}}</span>
+  <div class="note-bar {{noteToneClass .Verdict.Tone}}">
+    <div class="note-head">
+      <strong>{{.Verdict.Headline}}</strong>
     </div>
-    <p class="verdict-body">{{.Verdict.Body}}</p>
+    <p class="note-body">{{.Verdict.Body}}</p>
     {{if $r.ScanWarnings}}
-    <ul class="clean" style="margin-top:6px">
+    <ul class="doc-list" style="margin:8px 0 0">
       {{range $r.ScanWarnings}}<li style="color:var(--high);font-family:var(--mono);font-size:.78rem">{{.}}</li>{{end}}
     </ul>
     {{end}}
-  </section>
-  <p class="meta-line">{{if not $r.PublishedAt.IsZero}}Released <strong>{{fmtTime $r.PublishedAt}}</strong> · {{end}}Scanned/Analyzed <strong>{{fmtTime $r.GeneratedAt}}</strong>{{if $r.Retrospective}} · <strong>Retrospective backfill</strong>{{end}}{{if $r.ScanStatus}} · Scan status: <strong>{{$r.ScanStatus}}</strong>{{end}} · Critical: <strong>{{$r.Summary.Critical}}</strong> · High: <strong>{{$r.Summary.High}}</strong> · Medium: <strong>{{$r.Summary.Medium}}</strong> · Info: <strong>{{$r.Summary.Info}}</strong></p>
+  </div>
+
+  <table class="kv-table">
+    <tbody>
+      <tr>
+        <th>Release comparison</th>
+        <td><a href="../../targets/{{.Diff.TargetID}}.html">{{.Diff.TargetName}}</a> · <code>{{$r.FromVersion}}</code> → <code>{{$r.ToVersion}}</code></td>
+      </tr>
+      {{if not $r.PublishedAt.IsZero}}
+      <tr>
+        <th>Vendor released</th>
+        <td>{{fmtTime $r.PublishedAt}}</td>
+      </tr>
+      {{end}}
+      <tr>
+        <th>Scanned/Analyzed</th>
+        <td>{{fmtTime $r.GeneratedAt}}{{if $r.Retrospective}} (retrospective backfill){{end}}</td>
+      </tr>
+      {{if $r.ScanStatus}}
+      <tr>
+        <th>Scan status</th>
+        <td>{{if eq $r.ScanStatus "COMPLETE"}}<span class="risk-text r-ok">COMPLETE</span>{{else}}<span class="risk-text r-high">{{$r.ScanStatus}}</span>{{end}}</td>
+      </tr>
+      {{end}}
+      <tr>
+        <th>Findings summary</th>
+        <td>Critical <strong>{{$r.Summary.Critical}}</strong> · High <strong>{{$r.Summary.High}}</strong> · Medium <strong>{{$r.Summary.Medium}}</strong> · Info <strong>{{$r.Summary.Info}}</strong>{{if gt (len $r.NotableRemovals) 0}} · Notable removals <strong>{{len $r.NotableRemovals}}</strong>{{end}}</td>
+      </tr>
+    </tbody>
+  </table>
 
   <h2>Findings ({{len $r.Findings}})</h2>
   {{if $r.Findings}}
-  <div class="list">
+  <div class="finding-list">
     {{range $r.Findings}}
-    <div class="finding-card f-{{.Severity}}">
-      <div class="finding-top">
-        <span class="badge {{riskClass .Severity}}">{{upper (printf "%s" .Severity)}}</span>
-        {{if .Confidence}}<span class="badge badge-info">{{upper .Confidence}} CONFIDENCE</span>{{end}}
-        <strong>{{.Title}}</strong>
+    <div class="finding-row">
+      <div class="finding-row-head">
+        {{if eq .Severity "critical"}}
+          <span class="badge badge-critical">CRITICAL</span>
+        {{else if eq .Severity "high"}}
+          <span class="badge badge-high">HIGH</span>
+        {{else}}
+          <span class="risk-text {{riskTextClass .Severity}}">{{upper (printf "%s" .Severity)}}</span>
+        {{end}}
+        <span class="finding-row-title">{{.Title}}</span>
+        {{if .Confidence}}<span class="finding-row-meta">{{.Confidence}} confidence</span>{{end}}
       </div>
-      {{if .Detail}}<div class="diff-meta">{{.Detail}}</div>{{end}}
-      {{$why := explainFinding .}}{{if $why}}<div class="finding-why">{{$why}}</div>{{end}}
+      {{if .Detail}}<div class="finding-row-meta">{{.Detail}}</div>{{end}}
+      {{$why := explainFinding .}}{{if $why}}<div class="finding-row-why">{{$why}}</div>{{end}}
       {{if .Evidence}}
-      <div class="evidence-box">
-        {{if .Evidence.Location}}<span><strong>Location:</strong> {{.Evidence.Location}}</span>{{end}}
-        {{if .Evidence.EvidenceType}}<span><strong>Evidence:</strong> {{.Evidence.EvidenceType}}</span>{{end}}
-        {{if .Evidence.RuntimeStatus}}<span><strong>Runtime:</strong> {{.Evidence.RuntimeStatus}}</span>{{end}}
-      </div>
+      <details class="ev-details"{{if or (eq .Severity "critical") (eq .Severity "high")}} open{{end}}>
+        <summary>Evidence details</summary>
+        <div class="ev-grid">
+          {{if .Evidence.Location}}<div><strong>Location:</strong> {{.Evidence.Location}}</div>{{end}}
+          {{if .Evidence.EvidenceType}}<div><strong>Evidence:</strong> {{.Evidence.EvidenceType}}</div>{{end}}
+          {{if .Evidence.RuntimeStatus}}<div><strong>Runtime:</strong> {{.Evidence.RuntimeStatus}}</div>{{end}}
+        </div>
+      </details>
       {{end}}
     </div>
     {{end}}
@@ -1641,40 +1824,42 @@ const diffTmpl = `{{define "page"}}<!doctype html>
   {{end}}
 
   {{if $r.NotableRemovals}}
-  <h2>Notable Removals &amp; Remediation ({{len $r.NotableRemovals}})</h2>
-  <p class="section-note">Previously flagged high-entropy binaries, sensitive permissions, host-recon signals, or telemetry endpoints that were removed in this release.</p>
-  <div class="list">
+  <h2>Notable removals &amp; remediation ({{len $r.NotableRemovals}})</h2>
+  <p class="section-note">Previously flagged high-entropy binaries, sensitive permissions, host-recon signals, or telemetry endpoints removed in this release.</p>
+  <div class="finding-list">
     {{range $r.NotableRemovals}}
-    <div class="finding-card" style="border-left-color:var(--accent)">
-      <div class="finding-top">
-        <span class="badge badge-clean">REMOVED</span>
-        <strong>{{.Title}}</strong>
+    <div class="finding-row">
+      <div class="finding-row-head">
+        <span class="risk-text r-ok">REMOVED</span>
+        <span class="finding-row-title">{{.Title}}</span>
       </div>
-      {{if .Detail}}<div class="diff-meta">{{.Detail}}</div>{{end}}
+      {{if .Detail}}<div class="finding-row-meta">{{.Detail}}</div>{{end}}
     </div>
     {{end}}
   </div>
   {{end}}
 
   {{if or $r.AddedFiles $r.RemovedFiles $r.ModifiedFiles}}
-  <h2>Binary &amp; Artifact Changes</h2>
-  <table>
-    <thead><tr><th>Change</th><th>Path</th><th>Kind</th><th>Size Delta</th><th>Entropy</th></tr></thead>
-    <tbody>
-      {{range capAddedFiles $r.AddedFiles 25}}<tr><td><span class="badge badge-critical">+ ADD</span></td><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td>{{humanBytes .Size}}</td><td>{{printf "%.3f" .Entropy}}</td></tr>{{end}}
-      {{$moreAdd := overflowAddedFiles $r.AddedFiles 25}}{{if gt $moreAdd 0}}<tr><td><span class="badge badge-info">+ MORE</span></td><td colspan="4" style="color:var(--muted)"><em>…and {{$moreAdd}} additional files (see <a href="{{.Diff.Slug}}.json">Raw JSON</a> for the complete list)</em></td></tr>{{end}}
-      {{range $r.RemovedFiles}}<tr><td><span class="badge badge-info">- REM</span></td><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td>{{humanBytes .Size}}</td><td>{{printf "%.3f" .Entropy}}</td></tr>{{end}}
-      {{range $r.ModifiedFiles}}{{if not (isSameSizeModified .)}}<tr><td><span class="badge badge-medium">~ MOD</span></td><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td>{{deltaBytes .OldSize .NewSize}}</td><td>{{printf "%.3f → %.3f" .OldEntropy .NewEntropy}}</td></tr>{{end}}{{end}}
-    </tbody>
-  </table>
+  <h2>Binary &amp; artifact changes</h2>
+  <div class="clients-wrap">
+    <table class="clients-table">
+      <thead><tr><th>Change</th><th>Path</th><th>Kind</th><th style="text-align:right">Size / delta</th><th style="text-align:right">Entropy</th></tr></thead>
+      <tbody>
+        {{range capAddedFiles $r.AddedFiles 25}}<tr><td><span class="risk-text r-critical">+ add</span></td><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td class="num">{{humanBytes .Size}}</td><td class="num">{{printf "%.3f" .Entropy}}</td></tr>{{end}}
+        {{$moreAdd := overflowAddedFiles $r.AddedFiles 25}}{{if gt $moreAdd 0}}<tr><td><span class="risk-text r-muted">+ more</span></td><td colspan="4" class="client-sub">…and {{$moreAdd}} additional files (see <a href="{{.Diff.Slug}}.json">Raw JSON</a> for the complete list)</td></tr>{{end}}
+        {{range $r.RemovedFiles}}<tr><td><span class="risk-text r-ok">- rem</span></td><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td class="num">{{humanBytes .Size}}</td><td class="num">{{printf "%.3f" .Entropy}}</td></tr>{{end}}
+        {{range $r.ModifiedFiles}}{{if not (isSameSizeModified .)}}<tr><td><span class="risk-text r-medium">~ mod</span></td><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td class="num">{{deltaBytes .OldSize .NewSize}}</td><td class="num">{{printf "%.3f → %.3f" .OldEntropy .NewEntropy}}</td></tr>{{end}}{{end}}
+      </tbody>
+    </table>
+  </div>
   {{$sameSize := sameSizeModifiedFiles $r.ModifiedFiles}}
   {{if gt (len $sameSize) 0}}
   <details class="disclosure">
     <summary>Same-size modified files ({{len $sameSize}} — SHA-256 changed, byte size unchanged; signature-only status unverified)</summary>
-    <table>
-      <thead><tr><th>Path</th><th>Kind</th><th>Size</th><th>SHA-256 Change</th><th>Entropy</th></tr></thead>
+    <table class="clients-table" style="margin-top:6px">
+      <thead><tr><th>Path</th><th>Kind</th><th style="text-align:right">Size</th><th>SHA-256 change</th><th style="text-align:right">Entropy</th></tr></thead>
       <tbody>
-        {{range $sameSize}}<tr><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td>{{humanBytes .NewSize}}</td><td><code>{{shortHash .OldSHA256}}</code> → <code>{{shortHash .NewSHA256}}</code></td><td>{{printf "%.3f → %.3f" .OldEntropy .NewEntropy}}</td></tr>{{end}}
+        {{range $sameSize}}<tr><td><code>{{.Path}}</code></td><td><code>{{.Kind}}</code></td><td class="num">{{humanBytes .NewSize}}</td><td><code>{{shortHash .OldSHA256}}</code> → <code>{{shortHash .NewSHA256}}</code></td><td class="num">{{printf "%.3f → %.3f" .OldEntropy .NewEntropy}}</td></tr>{{end}}
       </tbody>
     </table>
   </details>
@@ -1682,32 +1867,32 @@ const diffTmpl = `{{define "page"}}<!doctype html>
   {{end}}
 
   {{if or $r.AddedDomains $r.RemovedDomains}}
-  <h2>Domain Changes</h2>
-  <ul class="clean">
-    {{range $r.AddedDomains}}<li><code>+</code> <code>{{.}}</code></li>{{end}}
-    {{range $r.RemovedDomains}}<li><code>-</code> <code>{{.}}</code></li>{{end}}
-  </ul>
+  <h2>Domain changes</h2>
+  <div class="flat-section">
+    {{range $r.AddedDomains}}<div class="cap-row"><div class="finding-row-meta"><span class="risk-text r-medium">+</span> <code>{{.}}</code></div></div>{{end}}
+    {{range $r.RemovedDomains}}<div class="cap-row"><div class="finding-row-meta"><span class="risk-text r-muted">-</span> <code>{{.}}</code></div></div>{{end}}
+  </div>
   {{end}}
 
   {{if or $r.AddedEndpoints $r.RemovedEndpoints}}
-  <h2>API / Telemetry Endpoint Changes</h2>
-  <ul class="clean">
-    {{range $r.AddedEndpoints}}<li><code>+</code> <code>{{.}}</code></li>{{end}}
-    {{range $r.RemovedEndpoints}}<li><code>-</code> <code>{{.}}</code></li>{{end}}
-  </ul>
+  <h2>API &amp; telemetry endpoint changes</h2>
+  <div class="flat-section">
+    {{range $r.AddedEndpoints}}<div class="cap-row"><div class="finding-row-meta"><span class="risk-text r-high">+</span> <code>{{.}}</code></div></div>{{end}}
+    {{range $r.RemovedEndpoints}}<div class="cap-row"><div class="finding-row-meta"><span class="risk-text r-muted">-</span> <code>{{.}}</code></div></div>{{end}}
+  </div>
   {{end}}
 
   {{if or $r.AddedRecon $r.RemovedRecon}}
-  <h2>Host-Recon Indicator Changes</h2>
-  <ul class="clean">
-    {{range $r.AddedRecon}}<li><code>+</code> <span class="badge badge-high">{{.Category}}</span> <code>{{.Signal}}</code> ({{join .Files ", "}})</li>{{end}}
-    {{range $r.RemovedRecon}}<li><code>-</code> <span class="badge badge-info">{{.Category}}</span> <code>{{.Signal}}</code></li>{{end}}
-  </ul>
+  <h2>Host-recon indicator changes</h2>
+  <div class="flat-section">
+    {{range $r.AddedRecon}}<div class="cap-row"><div class="finding-row-meta"><span class="risk-text r-high">+</span> <code>{{.Signal}}</code> ({{.Category}}) · {{join .Files ", "}}</div></div>{{end}}
+    {{range $r.RemovedRecon}}<div class="cap-row"><div class="finding-row-meta"><span class="risk-text r-muted">-</span> <code>{{.Signal}}</code> ({{.Category}})</div></div>{{end}}
+  </div>
   {{end}}
 
   <footer>
     <span>Generated {{fmtTime .GeneratedAt}} by tagmark-watch</span>
-    <a href="../../index.html">Back to dashboard</a>
+    <span><a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · Metadata indicators only</span>
   </footer>
 </div>
 </body>
@@ -1718,11 +1903,11 @@ const aboutTmpl = `{{define "page"}}<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>How It Works — {{.Site.SiteTitle}}</title>
+  <title>How it works — {{.Site.SiteTitle}}</title>
   <meta name="description" content="How Tagmark Watch statically inspects AI desktop apps and CLIs for macOS entitlements, code signing, encrypted blobs, and telemetry paths.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{{.Site.SiteTitle}}">
-  <meta property="og:title" content="How It Works — {{.Site.SiteTitle}}">
+  <meta property="og:title" content="How it works — {{.Site.SiteTitle}}">
   <meta property="og:description" content="Methodology, severity &amp; confidence rubric, artifact provenance, and what static analysis can and cannot prove.">
   <meta property="og:url" content="{{.Site.SiteURL}}/about.html">
   <meta property="og:image" content="{{.Site.SiteURL}}/og-image.png">
@@ -1734,175 +1919,149 @@ const aboutTmpl = `{{define "page"}}<!doctype html>
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1><a href="index.html" style="color:inherit">{{.Site.SiteTitle}}</a></h1>
-      <span class="tag">how it works</span>
+      <h1><a href="index.html" style="color:inherit;text-decoration:none">{{.Site.SiteTitle}}</a></h1>
     </div>
     <nav class="links">
-      <a href="index.html">← Dashboard</a>
-      <a href="alerts.xml">Alerts RSS</a>
+      <a href="matrix.html">Compare clients</a>
+      <a href="about.html" class="active">How it works</a>
+      <a href="index.html#subscribe">Alerts</a>
       <a href="https://github.com/tagmark-dev/tagmark-watch">GitHub</a>
       <a href="https://tagmark.dev">tagmark.dev</a>
     </nav>
   </header>
 
-  <section class="hero-box">
-    <h2>See what AI apps actually ship — not just what's in the release notes.</h2>
-    <p>Every 6 hours, <strong>{{.Site.SiteTitle}}</strong> pulls official releases of major AI desktop apps and CLIs, inspects the binaries and archives inside, and publishes clean diffs of new permissions, encrypted payloads, endpoints, and host-recon hooks.</p>
-  </section>
-
-  <h2>Pipeline</h2>
-  <div class="steps">
-    <div class="step">
-      <div class="step-num">01 · FETCH</div>
-      <div class="step-title">Poll Official Feeds</div>
-      <p class="step-desc">Checks npm, GitHub Releases, Squirrel JSON, Sparkle appcasts, and vendor update APIs for new versions.</p>
-    </div>
-    <div class="step">
-      <div class="step-num">02 · UNPACK</div>
-      <div class="step-title">Stream Inside Bundles</div>
-      <p class="step-desc">Mounts <code>.dmg</code>, unpacks <code>.zip</code>/<code>.tgz</code>, and streams Electron <code>.asar</code> archives without extracting gigabytes to disk.</p>
-    </div>
-    <div class="step">
-      <div class="step-num">03 · SCAN</div>
-      <div class="step-title">Extract Indicators</div>
-      <p class="step-desc">Computes SHA-256, Shannon entropy, Mach-O entitlements, privacy permissions, domains, endpoints, and recon patterns.</p>
-    </div>
-    <div class="step">
-      <div class="step-num">04 · DIFF</div>
-      <div class="step-title">Score &amp; Publish</div>
-      <p class="step-desc">Compares against the previous release, pairs rebuilt content-hashed chunks, scores risk, and updates RSS &amp; JSON feeds.</p>
-    </div>
-  </div>
-
-  <h2>What Each Scan Checks</h2>
-  <div class="feat-grid">
-    <div class="feat">
-      <div class="feat-head">
-        <span class="feat-title">Opaque &amp; Encrypted Payloads</span>
-        <span class="feat-tag">entropy &ge; 7.5</span>
-      </div>
-      <p>Flags newly added high-entropy unknown binaries (like encrypted <code>.bin</code> payloads) while filtering ZIP, GZIP, media, fonts, and 3D assets by magic bytes.</p>
-    </div>
-    <div class="feat">
-      <div class="feat-head">
-        <span class="feat-title">WebAssembly &amp; Native Modules</span>
-        <span class="feat-tag">.wasm / Mach-O</span>
-      </div>
-      <p>Tracks new Wasm modules and native addons. Automatically pairs Vite/Webpack content-hash rebuilds and ASAR pack/unpack moves to prevent noise.</p>
-    </div>
-    <div class="feat">
-      <div class="feat-head">
-        <span class="feat-title">macOS Entitlements &amp; Privacy</span>
-        <span class="feat-tag">LC_CODE_SIGNATURE</span>
-      </div>
-      <p>Extracts embedded code-signing entitlements and <code>Info.plist</code> <code>NS*UsageDescription</code> keys (camera, mic, location, local network, Apple Events).</p>
-    </div>
-    <div class="feat">
-      <div class="feat-head">
-        <span class="feat-title">Network &amp; Telemetry Surface</span>
-        <span class="feat-tag">set-based diff</span>
-      </div>
-      <p>Diffs referenced external domains and sensitive API paths (<code>/device_check*</code>, <code>/api/event_logging*</code>, <code>/v1/telemetry*</code>) as sets instead of raw JS lines.</p>
-    </div>
-    <div class="feat">
-      <div class="feat-head">
-        <span class="feat-title">Host-Recon Indicators</span>
-        <span class="feat-tag">fingerprinting</span>
-      </div>
-      <p>Detects newly added hardware IDs (<code>IOPlatformUUID</code>, <code>fdesetup</code>), global input taps (<code>CGEventTapCreate</code>), and local proxy port probes.</p>
-    </div>
-    <div class="feat">
-      <div class="feat-head">
-        <span class="feat-title">Metadata Only</span>
-        <span class="feat-tag">privacy-first</span>
-      </div>
-      <p>Snapshots store only hashes, sizes, entropy scores, permission keys, and indicator strings — never proprietary source code or user data.</p>
-    </div>
-  </div>
-
-  <h2>Severity Rubric</h2>
-  <div class="sev-stack">
-    <div class="sev-card sev-critical">
-      <div><span class="badge badge-critical">CRITICAL</span></div>
-      <div class="sev-body">
-        <div class="sev-title">Encrypted payloads, silent replacements, signing changes, or sensitive OS permissions</div>
-        <div class="sev-desc">Correlated multi-signal changes, new unexplained high-entropy/encrypted binary, silent same-version artifact replacement, macOS code-signing tampering or Team ID change, or new sensitive macOS entitlement / TCC privacy prompt.</div>
-      </div>
-    </div>
-    <div class="sev-card sev-high">
-      <div><span class="badge badge-high">HIGH</span></div>
-      <div class="sev-body">
-        <div class="sev-title">New native code, Wasm, resource packs, telemetry endpoints, or host recon</div>
-        <div class="sev-desc">Modified high-entropy binary, unknown high-entropy resource pack, new native binary (<code>.node</code>, <code>.dylib</code>, Mach-O) or Wasm module, telemetry domain/endpoint, or static input-monitoring / hardware / network recon reference.</div>
-      </div>
-    </div>
-    <div class="sev-card sev-medium">
-      <div><span class="badge badge-medium">MEDIUM</span></div>
-      <div class="sev-body">
-        <div class="sev-title">New external domains, binary assets, or URL schemes</div>
-        <div class="sev-desc">New external domain reference, general API path, low-entropy binary data file, non-sensitive entitlement, or custom URL scheme.</div>
-      </div>
-    </div>
-    <div class="sev-card sev-info">
-      <div><span class="badge badge-info">INFO</span></div>
-      <div class="sev-body">
-        <div class="sev-title">Routine release with no new surface</div>
-        <div class="sev-desc">Code or binary size updates with zero new permissions, opaque payloads, domains, telemetry paths, or host-recon indicators.</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="two-col">
+  <nav class="crumb" aria-label="Breadcrumb">
     <div>
-      <h2>Subscribe &amp; Automate</h2>
-      <div class="list">
-        <a class="feed-card" href="alerts.xml">
-          <div>
-            <div class="feed-card-title">High &amp; Critical Alerts RSS</div>
-            <div class="feed-card-sub">Only elevated diffs — ideal for Slack <code>/feed</code> or Discord</div>
-          </div>
-          <code>alerts.xml</code>
-        </a>
-        <a class="feed-card" href="alerts.json">
-          <div>
-            <div class="feed-card-title">High &amp; Critical JSON Feed</div>
-            <div class="feed-card-sub">Structured alerts for webhooks &amp; automation</div>
-          </div>
-          <code>alerts.json</code>
-        </a>
-        <a class="feed-card" href="https://github.com/tagmark-dev/tagmark-watch/issues?q=is%3Aissue+label%3Aalert">
-          <div>
-            <div class="feed-card-title">Email Alerts via GitHub</div>
-            <div class="feed-card-sub">Watch repo → Custom → Issues for zero-signup email alerts</div>
-          </div>
-          <code>github</code>
-        </a>
-        <a class="feed-card" href="feed.xml">
-          <div>
-            <div class="feed-card-title">All Releases RSS &amp; API</div>
-            <div class="feed-card-sub">Every tracked update (including routine <code>INFO</code> releases)</div>
-          </div>
-          <code>feed.xml</code>
-        </a>
-      </div>
+      <a href="index.html">{{.Site.SiteTitle}}</a><span class="crumb-sep">/</span><span>How it works</span>
     </div>
+  </nav>
 
-    <div>
-      <h2>Run Locally</h2>
-      <pre class="terminal"><span class="c"># Discover installed AI apps &amp; cached CLI versions</span>
+  <div class="page-head">
+    <h1 class="page-title">How it works</h1>
+  </div>
+  <p class="lead">Every 6 hours, {{.Site.SiteTitle}} fetches official releases of tracked AI desktop apps and CLIs, inspects their binary and archive metadata, diffs each build against its predecessor, and publishes verifiable static reports.</p>
+
+  <h2>Collection and analysis pipeline</h2>
+  <table class="kv-table">
+    <tbody>
+      <tr>
+        <th>1. Fetch</th>
+        <td>Polls vendor update feeds (Squirrel JSON, Sparkle appcasts, GitHub Releases, npm registries including platform-specific binary packages, and direct vendor APIs). Records original artifact SHA-256, byte size, channel, architecture, and vendor release timestamp.</td>
+      </tr>
+      <tr>
+        <th>2. Unpack</th>
+        <td>Mounts <code>.dmg</code> images, extracts <code>.zip</code> and <code>.tgz</code> archives, and streams Electron <code>.asar</code> containers without storing proprietary source files in the repository.</td>
+      </tr>
+      <tr>
+        <th>3. Scan</th>
+        <td>Computes per-file SHA-256 and Shannon entropy, extracts Mach-O <code>LC_CODE_SIGNATURE</code> entitlements and <code>Info.plist</code> privacy keys, verifies macOS code signatures and Team IDs, and extracts external domains, API paths, and host-recon indicators.</td>
+      </tr>
+      <tr>
+        <th>4. Diff &amp; publish</th>
+        <td>Compares consecutive releases within matching channel/format/architecture baselines, pairs content-hashed chunk rebuilds and ASAR pack/unpack moves, assigns impact severity and confidence, and updates HTML reports, RSS/JSON feeds, and GitHub alert issues.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>What each scan inspects</h2>
+  <table class="kv-table">
+    <tbody>
+      <tr>
+        <th>Opaque &amp; encrypted payloads</th>
+        <td>Flags newly added or modified high-entropy unknown binaries (Shannon entropy &ge; 7.5) while filtering standard ZIP, GZIP, media, font, and 3D assets by magic bytes.</td>
+      </tr>
+      <tr>
+        <th>WebAssembly &amp; native modules</th>
+        <td>Tracks added or removed <code>.wasm</code>, <code>.node</code>, <code>.dylib</code>, and Mach-O binaries. Automatically pairs Vite/Webpack content-hash rebuilds to avoid release noise.</td>
+      </tr>
+      <tr>
+        <th>macOS entitlements &amp; privacy</th>
+        <td>Extracts embedded code-signing entitlements and <code>Info.plist</code> <code>NS*UsageDescription</code> prompts (camera, microphone, location, local network, Apple Events, virtualization, screen capture).</td>
+      </tr>
+      <tr>
+        <th>Code signing &amp; provenance</th>
+        <td>Verifies macOS code signatures, records Team ID and signing authority, and detects silent same-version artifact replacements when upstream bytes change without a version bump.</td>
+      </tr>
+      <tr>
+        <th>Network &amp; telemetry surface</th>
+        <td>Diffs referenced external domains and high-signal API/telemetry paths (such as <code>/device_check*</code>, <code>/api/event_logging*</code>, <code>/v1/telemetry*</code>) as sets rather than noisy JS line diffs.</td>
+      </tr>
+      <tr>
+        <th>Host-recon indicators</th>
+        <td>Tracks newly added static references to hardware/disk identifiers (<code>IOPlatformUUID</code>, <code>fdesetup</code>), global input APIs (<code>CGEventTapCreate</code>), and local proxy port probes, filtering out syntax grammars and translation files.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Severity and confidence rubric</h2>
+  <p class="doc-p">Each finding carries an <strong>impact severity</strong> (how consequential the change could be) and a <strong>confidence level</strong> (how strong the static evidence is). High-confidence correlated alerts require independent structural changes rather than coincidental resource updates.</p>
+  <table class="kv-table">
+    <tbody>
+      <tr>
+        <th><span class="badge badge-critical">CRITICAL</span></th>
+        <td>Correlated multi-signal changes, newly added unexplained high-entropy/encrypted binary, silent same-version artifact replacement, macOS code-signing tampering or Team ID change, or new sensitive macOS entitlement / TCC privacy prompt.</td>
+      </tr>
+      <tr>
+        <th><span class="badge badge-high">HIGH</span></th>
+        <td>Modified high-entropy binary, unknown high-entropy resource pack, new native binary or Wasm module, new telemetry domain/endpoint, or static input-monitoring / hardware / network recon reference.</td>
+      </tr>
+      <tr>
+        <th><span class="risk-text r-medium">MEDIUM</span></th>
+        <td>New external domain reference, general API path, low-entropy binary data file, non-sensitive entitlement, or custom URL scheme.</td>
+      </tr>
+      <tr>
+        <th><span class="risk-text r-muted">INFO / Routine</span></th>
+        <td>Release with no new permissions, opaque payloads, domains, telemetry paths, or host-recon indicators. Notable removals of previously flagged artifacts are highlighted separately.</td>
+      </tr>
+      <tr>
+        <th><span class="badge badge-high">INCOMPLETE</span></th>
+        <td>Scan failed or partially extracted an archive (e.g., corrupted ASAR or missing expected native executable). Incomplete scans never receive a routine verdict and are retried automatically.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>What static analysis can and cannot prove</h2>
+  <ul class="doc-list">
+    <li><strong>Structural changes only, not runtime proof:</strong> Static binary strings, entitlements, and high-entropy files establish what shipped inside the vendor package—not whether a code path executed or transmitted data at runtime.</li>
+    <li><strong>Absence is not a guarantee:</strong> A dash (<code>—</code>) in the comparison matrix means no matching entitlement or <code>Info.plist</code> declaration was found. Actual access depends on macOS permissions, runtime behavior, and execution context (CLIs inherit permissions granted to their host terminal).</li>
+    <li><strong>Retrospective vs. live scans:</strong> Every release distinguishes the vendor's release date (<code>Released</code>) from when Tagmark Watch inspected it (<code>Scanned</code>). Historical backfills are labeled <code>RETROSPECTIVE</code> and excluded from live alert feeds.</li>
+    <li><strong>Metadata only:</strong> Stored snapshots contain hashes, sizes, entropy scores, permission keys, and indicator strings—never proprietary vendor source code or user data.</li>
+  </ul>
+
+  <h2>Alerts and feeds</h2>
+  <div class="feeds-list">
+    <div class="feed-line">
+      <div class="feed-line-left"><strong>High &amp; Critical RSS</strong><span>Live elevated diffs only (excludes retrospective backfills)</span></div>
+      <div class="feed-line-actions"><a href="alerts.xml">alerts.xml</a></div>
+    </div>
+    <div class="feed-line">
+      <div class="feed-line-left"><strong>High &amp; Critical JSON Feed</strong><span>Structured JSON Feed 1.1 for webhooks and bots</span></div>
+      <div class="feed-line-actions"><a href="alerts.json">alerts.json</a></div>
+    </div>
+    <div class="feed-line">
+      <div class="feed-line-left"><strong>Email alerts via GitHub</strong><span>Watch repo → Custom → Issues for automated <code>alert</code> issues</span></div>
+      <div class="feed-line-actions"><a href="https://github.com/tagmark-dev/tagmark-watch/issues?q=is%3Aissue+label%3Aalert">github issues</a></div>
+    </div>
+    <div class="feed-line">
+      <div class="feed-line-left"><strong>All releases &amp; status API</strong><span>Complete feed history and current client snapshots</span></div>
+      <div class="feed-line-actions"><a href="feed.xml">feed.xml</a><a href="feed.json">feed.json</a><a href="api/latest.json">api/latest.json</a></div>
+    </div>
+  </div>
+
+  <h2>Run locally</h2>
+  <p class="doc-p">Tagmark Watch is written in Go with zero third-party dependencies. You can audit locally installed apps offline or reproduce any published diff from official vendor archives.</p>
+  <pre class="terminal"><span class="c"># Discover installed AI apps &amp; cached CLI versions</span>
 <span class="p">$ </span>tagmark-watch discover
 
 <span class="c"># Audit any installed app offline (~2–5s)</span>
 <span class="p">$ </span>tagmark-watch scan /Applications/Claude.app
 
 <span class="c"># Diff two releases or saved snapshots</span>
-<span class="p">$ </span>tagmark-watch diff old-release/ new-release/</pre>
-    </div>
-  </div>
+<span class="p">$ </span>tagmark-watch diff old-release.json new-release.json</pre>
 
   <footer>
     <span>Generated {{fmtTime .GeneratedAt}} by tagmark-watch</span>
-    <span>Metadata indicators only — no proprietary source redistributed</span>
+    <span><a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · Metadata indicators only</span>
   </footer>
 </div>
 </body>
@@ -1913,7 +2072,7 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Compare AI Clients — {{.Site.SiteTitle}}</title>
+  <title>Compare clients — {{.Site.SiteTitle}}</title>
   <meta name="description" content="Side-by-side macOS entitlements, camera/mic/input permissions, and high-entropy file counts across tracked AI desktop apps and CLIs.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{{.Site.SiteTitle}}">
@@ -1929,22 +2088,28 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1><a href="index.html" style="color:inherit">{{.Site.SiteTitle}}</a> <span style="color:var(--muted);font-weight:400">›</span> Compare Clients</h1>
+      <h1><a href="index.html" style="color:inherit;text-decoration:none">{{.Site.SiteTitle}}</a></h1>
     </div>
     <nav class="links">
-      <a href="index.html">← Dashboard</a>
-      <a href="about.html">How It Works</a>
-      <a href="alerts.xml">Alerts RSS</a>
+      <a href="matrix.html" class="active">Compare clients</a>
+      <a href="about.html">How it works</a>
+      <a href="index.html#subscribe">Alerts</a>
       <a href="https://github.com/tagmark-dev/tagmark-watch">GitHub</a>
+      <a href="https://tagmark.dev">tagmark.dev</a>
     </nav>
   </header>
 
-  <section class="hero-box">
-    <h2>Cross-client capability comparison</h2>
-    <p>Side-by-side view of declared macOS entitlements, privacy permissions, and unrecognized high-entropy files across every tracked AI client's latest verified release.</p>
-  </section>
+  <nav class="crumb" aria-label="Breadcrumb">
+    <div>
+      <a href="index.html">{{.Site.SiteTitle}}</a><span class="crumb-sep">/</span><span>Compare clients</span>
+    </div>
+  </nav>
 
-  <h2 id="matrix-heading">Declared Capabilities Matrix</h2>
+  <div class="page-head">
+    <h1 class="page-title" id="matrix-heading">Compare clients</h1>
+  </div>
+  <p class="lead">Declared macOS entitlements, privacy permissions, and unrecognized high-entropy files across every tracked AI client's latest verified release.</p>
+
   <div class="matrix-legend">
     <div class="matrix-legend-items">
       <span><span style="color:var(--high)">●</span> Sensitive declaration detected</span>
@@ -2009,7 +2174,7 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
         </tr>
         {{end}}
         <tr>
-          <th scope="row"><strong>Unrecognized High-Entropy Files</strong></th>
+          <th scope="row"><strong>Unrecognized high-entropy files</strong></th>
           {{range .Matrix.Clients}}
           <td class="{{if .GroupStart}}group-sep{{end}}" style="text-align:center">
             {{if gt .OpaqueHighEnt 0}}
@@ -2037,23 +2202,23 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
       </div>
       <p id="cap-dialog-desc" class="cap-desc"></p>
       <div class="cap-dialog-section">
-        <span class="cap-dialog-label">Underlying Declaration(s)</span>
+        <span class="cap-dialog-label">Underlying declarations</span>
         <div id="cap-dialog-keys" class="cap-dialog-keys"></div>
       </div>
       <div id="cap-dialog-vendor-wrap" class="cap-dialog-section" hidden>
-        <span class="cap-dialog-label">Vendor Justification (Info.plist)</span>
+        <span class="cap-dialog-label">Vendor justification (Info.plist)</span>
         <div id="cap-dialog-vendor" class="cap-vendor"></div>
       </div>
       <div class="cap-dialog-foot">
         <span id="cap-dialog-first" style="color:var(--muted)"></span>
-        <a id="cap-dialog-link" href="#">Inspect full surface →</a>
+        <a id="cap-dialog-link" href="#">View report</a>
       </div>
     </div>
   </dialog>
 
   <footer>
     <span>Generated {{fmtTime .GeneratedAt}} by tagmark-watch</span>
-    <a href="index.html">Back to dashboard</a>
+    <span><a href="https://github.com/tagmark-dev/tagmark-watch">Open source (MIT)</a> · Metadata indicators only</span>
   </footer>
 </div>
 <script>
@@ -2089,7 +2254,7 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
       }
       firstEl.textContent = d.first ? 'First observed: v' + d.first : 'Observed in current baseline';
       linkEl.href = d.url || '#';
-      linkEl.textContent = 'Inspect ' + d.client + ' surface \u2192';
+      linkEl.textContent = 'View ' + d.client + ' report';
       dlg.showModal();
     });
   });

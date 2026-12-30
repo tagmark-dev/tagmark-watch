@@ -72,8 +72,30 @@ func TestBuildGeneratesValidHTMLRSSAndJSONFeed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(idx), "CRITICAL") || !strings.Contains(string(idx), "Claude Desktop") {
-		t.Fatalf("index.html missing expected content")
+	for _, want := range []string{"CRITICAL", "Claude Desktop", "Compare clients", `id="diff-empty"`} {
+		if !strings.Contains(string(idx), want) {
+			t.Fatalf("index.html missing expected content %q", want)
+		}
+	}
+
+	// Verify unified header & breadcrumbs across deeper pages
+	for _, check := range []struct {
+		rel  string
+		want []string
+	}{
+		{"targets/claude-desktop.html", []string{"Tagmark Watch", "Compare clients", `class="crumb"`, `class="kv-table"`}},
+		{"about.html", []string{"Tagmark Watch", "Compare clients", `class="crumb"`, "What static analysis can and cannot prove"}},
+		{"matrix.html", []string{"Tagmark Watch", "Compare clients", `class="crumb"`}},
+	} {
+		b, err := os.ReadFile(filepath.Join(outDir, check.rel))
+		if err != nil {
+			t.Fatalf("read %s: %v", check.rel, err)
+		}
+		for _, w := range check.want {
+			if !strings.Contains(string(b), w) {
+				t.Fatalf("%s missing expected content %q", check.rel, w)
+			}
+		}
 	}
 
 	// Verify feed.xml is valid XML RSS
@@ -140,7 +162,7 @@ func TestBuildGeneratesValidHTMLRSSAndJSONFeed(t *testing.T) {
 		t.Fatalf("expected matrix.html: %v", err)
 	}
 	matStr := string(matBytes)
-	for _, want := range []string{"Declared Capabilities Matrix", "No matching declaration detected", "Desktop Applications", `id="cap-dialog"`, "Claude Desktop"} {
+	for _, want := range []string{"Compare clients", "No matching declaration detected", "Desktop Applications", `id="cap-dialog"`, "Claude Desktop"} {
 		if !strings.Contains(matStr, want) {
 			t.Fatalf("matrix.html missing expected content %q", want)
 		}
