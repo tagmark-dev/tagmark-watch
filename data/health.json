@@ -1,61 +1,61 @@
 {
-  "updated_at": "2026-12-30T03:36:38.498335Z",
+  "updated_at": "2026-12-30T03:50:31.043889Z",
   "targets": {
     "chatgpt-desktop": {
       "target_id": "chatgpt-desktop",
       "status": "OK",
       "latest_version": "26.1218.102019",
       "source_type": "sparkle_appcast",
-      "last_checked_at": "2026-12-30T03:27:01.704426Z",
-      "last_success_at": "2026-12-30T03:27:01.704426Z"
+      "last_checked_at": "2026-12-30T03:50:31.043889Z",
+      "last_success_at": "2026-12-30T03:50:31.043889Z"
     },
     "claude-code": {
       "target_id": "claude-code",
       "status": "OK",
       "latest_version": "2.1.358",
       "source_type": "npm",
-      "last_checked_at": "2026-12-30T03:36:38.318924Z",
-      "last_success_at": "2026-12-30T03:36:38.318924Z"
+      "last_checked_at": "2026-12-30T03:50:31.043889Z",
+      "last_success_at": "2026-12-30T03:50:31.043889Z"
     },
     "claude-desktop": {
       "target_id": "claude-desktop",
       "status": "OK",
       "latest_version": "20.10192.1",
       "source_type": "squirrel_json",
-      "last_checked_at": "2026-12-30T03:27:01.704426Z",
-      "last_success_at": "2026-12-30T03:27:01.704426Z"
+      "last_checked_at": "2026-12-30T03:50:31.043889Z",
+      "last_success_at": "2026-12-30T03:50:31.043889Z"
     },
     "codex-cli": {
       "target_id": "codex-cli",
       "status": "OK",
       "latest_version": "0.180.0",
       "source_type": "github_release",
-      "last_checked_at": "2026-12-30T03:36:38.498335Z",
-      "last_success_at": "2026-12-30T03:36:38.498335Z"
+      "last_checked_at": "2026-12-30T03:50:31.043889Z",
+      "last_success_at": "2026-12-30T03:50:31.043889Z"
     },
     "cursor": {
       "target_id": "cursor",
       "status": "OK",
       "latest_version": "3.36.19",
       "source_type": "json_api",
-      "last_checked_at": "2026-12-30T03:27:01.704426Z",
-      "last_success_at": "2026-12-30T03:27:01.704426Z"
+      "last_checked_at": "2026-12-30T03:50:31.043889Z",
+      "last_success_at": "2026-12-30T03:50:31.043889Z"
     },
     "opencode-desktop": {
       "target_id": "opencode-desktop",
       "status": "OK",
       "latest_version": "2.7.0",
       "source_type": "github_release",
-      "last_checked_at": "2026-12-30T03:27:01.704426Z",
-      "last_success_at": "2026-12-30T03:27:01.704426Z"
+      "last_checked_at": "2026-12-30T03:50:31.043889Z",
+      "last_success_at": "2026-12-30T03:50:31.043889Z"
     },
     "t3-code": {
       "target_id": "t3-code",
       "status": "OK",
       "latest_version": "0.1.18",
       "source_type": "github_release",
-      "last_checked_at": "2026-12-30T03:27:01.704426Z",
-      "last_success_at": "2026-12-30T03:27:01.704426Z"
+      "last_checked_at": "2026-12-30T03:50:31.043889Z",
+      "last_success_at": "2026-12-30T03:50:31.043889Z"
     }
   }
 }

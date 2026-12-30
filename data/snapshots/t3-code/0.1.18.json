@@ -1,12 +1,35 @@
 {
-  "schema_version": "1",
+  "schema_version": "2",
+  "analyzer_version": "0.4.0",
   "target": "T3 Code",
   "version": "0.1.18",
+  "upstream_version": "0.1.18",
+  "artifact_revision": 1,
   "bundle_id": "com.t3tools.t3code",
   "source_path": "https://github.com/pingdotgg/t3code/releases/download/v0.1.18/T3-Code-0.1.18-arm64.dmg",
+  "source_type": "github_release",
   "kind": "macos_app",
-  "scanned_at": "2026-12-29T22:13:23.17063Z",
-  "duration_ms": 2203,
+  "arch": "arm64",
+  "scan_status": "COMPLETE",
+  "provenance": {
+    "artifact_sha256": "aef1837580457409aa11b1d5ff4fdc140286e70f0287114512e75e7d8d242adf",
+    "artifact_size": 248193216,
+    "download_url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.18/T3-Code-0.1.18-arm64.dmg",
+    "published_at": "2026-12-26T00:39:33Z",
+    "etag": "\"0x8DF62E8AECC1038\"",
+    "last_modified": "Sat, 26 Dec 2026 00:39:21 GMT",
+    "channel": "github_release",
+    "arch": "arm64"
+  },
+  "signing": {
+    "team_id": "ARK85ZXQ4Z",
+    "authority": "Developer ID Application: T3 Tools, Inc. (ARK85ZXQ4Z)",
+    "identifier": "com.t3tools.t3code",
+    "signature_valid": true,
+    "verify_detail": "valid (codesign --verify --strict)"
+  },
+  "scanned_at": "2026-12-30T03:52:19.142729Z",
+  "duration_ms": 2276,
   "entitlements": {
     "com.apple.application-identifier": "ARK85ZXQ4Z.com.t3tools.t3code",
     "com.apple.developer.associated-domains": "[webcredentials:clerk.t3.codes]",
@@ -692,11 +715,11 @@
       "category": "dynamic_loader",
       "signal": "WebAssembly.instantiate",
       "files": [
-        "Contents/Resources/app.asar::apps/server/dist/client/assets/chunk-6QPAL6JN-BleOI1vx.js",
-        "Contents/Resources/app.asar::apps/server/dist/client/assets/pdf.worker.min-CjEcRF4W.mjs",
-        "Contents/Resources/app.asar::apps/server/dist/client/assets/spreadsheet.worker-DymHprIY.js",
-        "Contents/Resources/app.asar::apps/server/dist/client/assets/wasm-Qg7ALq3X.js",
-        "Contents/Resources/app.asar::apps/server/dist/dist-B6tLvokb.mjs"
+        "Contents/Resources/app.asar::apps/server/dist/client/assets/ThreadTerminalDrawer-CGWzE4yf.js",
+        "Contents/Resources/app.asar::apps/server/dist/client/assets/engine-oniguruma-DzGftIh0.js",
+        "Contents/Resources/app.asar::apps/server/dist/client/assets/presentation.worker-D1JxNCWr.js",
+        "Contents/Resources/app.asar::apps/server/dist/dist-B6tLvokb.mjs",
+        "Contents/Resources/app.asar::apps/server/dist/wasm-edit-DMAh-GH3.mjs"
       ]
     },
     {

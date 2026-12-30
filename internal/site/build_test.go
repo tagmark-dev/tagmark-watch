@@ -85,8 +85,8 @@ func TestBuildGeneratesValidHTMLRSSAndJSONFeed(t *testing.T) {
 	if err := xml.Unmarshal(rssBytes, &parsedXML); err != nil {
 		t.Fatalf("feed.xml invalid XML: %v", err)
 	}
-	if !strings.Contains(string(rssBytes), "[CRITICAL] Claude Desktop") {
-		t.Fatalf("feed.xml missing expected title:\n%s", string(rssBytes))
+	if !strings.Contains(string(rssBytes), "[CRITICAL · CORRELATED] Claude Desktop") {
+		t.Fatalf("feed.xml missing expected correlated critical title:\n%s", string(rssBytes))
 	}
 
 	// Verify feed.json is valid JSON Feed 1.1
@@ -122,8 +122,8 @@ func TestBuildGeneratesValidHTMLRSSAndJSONFeed(t *testing.T) {
 	if err := xml.Unmarshal(alertRSS, &parsedXML); err != nil {
 		t.Fatalf("alerts.xml invalid XML: %v", err)
 	}
-	if !strings.Contains(string(alertRSS), "[CRITICAL] Claude Desktop") {
-		t.Fatalf("alerts.xml missing critical alert")
+	if !strings.Contains(string(alertRSS), "[CRITICAL · CORRELATED] Claude Desktop") {
+		t.Fatalf("alerts.xml missing critical correlated alert:\n%s", string(alertRSS))
 	}
 	alertJSON, err := os.ReadFile(filepath.Join(outDir, "alerts.json"))
 	if err != nil {
@@ -141,5 +141,54 @@ func TestBuildGeneratesValidHTMLRSSAndJSONFeed(t *testing.T) {
 	}
 	if !strings.Contains(string(matBytes), "Declared Capabilities Matrix") || !strings.Contains(string(matBytes), "Claude Desktop") {
 		t.Fatalf("matrix.html missing expected content")
+	}
+}
+
+func TestIncompleteScanNeverShowsRoutineOrInfoAcrossSiteAndFeeds(t *testing.T) {
+	dataDir := filepath.Join(t.TempDir(), "data")
+	outDir := filepath.Join(t.TempDir(), "site")
+	st := store.New(dataDir)
+
+	cfg := &fetch.Config{
+		SiteTitle:       "Tagmark Watch",
+		SiteURL:         "https://watch.tagmark.dev",
+		SiteDescription: "AI client tracker",
+		Targets: []fetch.TargetConfig{
+			{ID: "broken-app", Name: "Broken App", Vendor: "Test", Category: "desktop"},
+		},
+	}
+
+	s1 := &model.Snapshot{Target: "Broken App", Version: "1.0.0", Kind: "macos_app", ScanStatus: model.ScanStatusComplete, ScannedAt: time.Now().UTC().Add(-time.Hour)}
+	s2 := &model.Snapshot{
+		Target: "Broken App", Version: "1.0.1", Kind: "macos_app",
+		ScanStatus: model.ScanStatusPartial,
+		ScanErrors: []string{"failed parsing ASAR archive Contents/Resources/app.asar: invalid header"},
+		ScannedAt:  time.Now().UTC(),
+	}
+	_, _ = st.SaveSnapshot("broken-app", s1)
+	prev, _ := st.SaveSnapshot("broken-app", s2)
+	rep := diff.Compare(prev, s2)
+	_, _ = st.SaveDiff("broken-app", rep, report.RenderDiffMarkdown(rep))
+
+	if err := site.Build(cfg, st, outDir); err != nil {
+		t.Fatal(err)
+	}
+
+	idx, _ := os.ReadFile(filepath.Join(outDir, "index.html"))
+	if strings.Contains(string(idx), "Routine update") {
+		t.Fatalf("index.html must NOT describe an incomplete scan as 'Routine update'")
+	}
+	if !strings.Contains(string(idx), "INCOMPLETE") {
+		t.Fatalf("index.html must display INCOMPLETE badge for partial scan diff")
+	}
+
+	rss, _ := os.ReadFile(filepath.Join(outDir, "feed.xml"))
+	if !strings.Contains(string(rss), "[INCOMPLETE] Broken App") || strings.Contains(string(rss), "[INFO] Broken App") {
+		t.Fatalf("feed.xml must label incomplete scan [INCOMPLETE], not [INFO]:\n%s", string(rss))
+	}
+
+	jfBytes, _ := os.ReadFile(filepath.Join(outDir, "feed.json"))
+	if !strings.Contains(string(jfBytes), `"incomplete"`) || strings.Contains(string(jfBytes), `[INFO] Broken App`) {
+		t.Fatalf("feed.json must classify incomplete scan as incomplete, not info:\n%s", string(jfBytes))
 	}
 }

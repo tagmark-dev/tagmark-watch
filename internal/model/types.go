@@ -2,7 +2,7 @@ package model
 
 import "time"
 
-const AnalyzerVersion = "0.3.0"
+const AnalyzerVersion = "0.4.0"
 
 const (
 	ScanStatusComplete = "COMPLETE"
@@ -44,9 +44,11 @@ type SigningInfo struct {
 type Snapshot struct {
 	SchemaVersion   string              `json:"schema_version"`
 	AnalyzerVersion string              `json:"analyzer_version,omitempty"`
-	Target          string              `json:"target"`
-	Version         string              `json:"version"`
-	BundleID        string              `json:"bundle_id,omitempty"`
+	Target           string              `json:"target"`
+	Version          string              `json:"version"`
+	UpstreamVersion  string              `json:"upstream_version,omitempty"`  // clean upstream version tag (without revision suffix)
+	ArtifactRevision int                 `json:"artifact_revision,omitempty"` // 1, 2, 3... increments on same-version replacement
+	BundleID         string              `json:"bundle_id,omitempty"`
 	SourcePath      string              `json:"source_path"`
 	SourceType      string              `json:"source_type,omitempty"` // npm, github_release, squirrel_json, sparkle_appcast, json_api, homebrew_cask, local
 	Kind            string              `json:"kind"`                  // "macos_app", "directory", "binary", "tarball"
@@ -132,9 +134,11 @@ type DiffReport struct {
 	BaselineReset       bool      `json:"baseline_reset,omitempty"`
 	BaselineResetReason string    `json:"baseline_reset_reason,omitempty"`
 	ArtifactReplaced    bool      `json:"artifact_replaced,omitempty"`
+	CorrelatedAlert     bool      `json:"correlated_alert,omitempty"`
 
-	Summary  DiffSummary `json:"summary"`
-	Findings []Finding   `json:"findings"`
+	Summary         DiffSummary `json:"summary"`
+	Findings        []Finding   `json:"findings"`
+	NotableRemovals []Finding   `json:"notable_removals,omitempty"`
 
 	AddedEntitlements   map[string]string `json:"added_entitlements,omitempty"`
 	RemovedEntitlements map[string]string `json:"removed_entitlements,omitempty"`

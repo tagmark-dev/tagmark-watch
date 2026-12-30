@@ -21,10 +21,14 @@ import (
 )
 
 type Options struct {
-	TargetName string // optional override
-	Version    string // optional override
-	SourceType string // optional upstream channel (npm, github_release, squirrel_json, etc.)
-	Arch       string // optional architecture tag (arm64, universal, noarch)
+	TargetName        string // optional override
+	Version           string // optional override
+	UpstreamVersion   string // clean upstream version tag (without replacement suffix)
+	ArtifactRevision  int    // 1, 2, 3...
+	SourceType        string // optional upstream channel (npm, github_release, squirrel_json, etc.)
+	Arch              string // optional architecture tag (arm64, universal, noarch)
+	MinNativeBinaries int    // optional per-target expectation; fewer triggers PARTIAL scan
+	MinFiles          int    // optional per-target expectation; fewer triggers PARTIAL scan
 }
 
 // ScanPath inspects a macOS .app bundle, directory, standalone binary, or .tgz/.tar.gz archive
@@ -47,17 +51,19 @@ func ScanPath(inputPath string, opts Options) (*model.Snapshot, error) {
 	}
 
 	snap := &model.Snapshot{
-		SchemaVersion:   "2",
-		AnalyzerVersion: model.AnalyzerVersion,
-		Target:          opts.TargetName,
-		Version:         opts.Version,
-		SourcePath:      absPath,
-		SourceType:      opts.SourceType,
-		Arch:            opts.Arch,
-		ScanStatus:      model.ScanStatusComplete,
-		ScannedAt:       time.Now().UTC(),
-		Entitlements:    make(map[string]string),
-		PrivacyKeys:     make(map[string]string),
+		SchemaVersion:    "2",
+		AnalyzerVersion:  model.AnalyzerVersion,
+		Target:           opts.TargetName,
+		Version:          opts.Version,
+		UpstreamVersion:  opts.UpstreamVersion,
+		ArtifactRevision: opts.ArtifactRevision,
+		SourcePath:       absPath,
+		SourceType:       opts.SourceType,
+		Arch:             opts.Arch,
+		ScanStatus:       model.ScanStatusComplete,
+		ScannedAt:        time.Now().UTC(),
+		Entitlements:     make(map[string]string),
+		PrivacyKeys:      make(map[string]string),
 	}
 
 	sc := NewSignalCollector()
@@ -66,7 +72,7 @@ func ScanPath(inputPath string, opts Options) (*model.Snapshot, error) {
 	case !fi.IsDir() && (strings.HasSuffix(strings.ToLower(absPath), ".tgz") || strings.HasSuffix(strings.ToLower(absPath), ".tar.gz")):
 		snap.Kind = "tarball"
 		if snap.Arch == "" {
-			snap.Arch = inferArchFromName(filepath.Base(absPath))
+			snap.Arch = InferArchFromName(filepath.Base(absPath))
 		}
 		if err := scanTarGz(absPath, snap, sc); err != nil {
 			return nil, err
@@ -100,12 +106,26 @@ func ScanPath(inputPath string, opts Options) (*model.Snapshot, error) {
 	if snap.Version == "" {
 		snap.Version = "unknown"
 	}
+	if snap.UpstreamVersion == "" {
+		snap.UpstreamVersion = snap.Version
+	}
+	if snap.ArtifactRevision == 0 {
+		snap.ArtifactRevision = 1
+	}
 
 	if snap.Stats.TotalFiles == 0 && len(snap.Files) == 0 {
 		snap.ScanStatus = model.ScanStatusFailed
 		snap.ScanErrors = append(snap.ScanErrors, "zero files were scanned")
-	} else if len(snap.ScanErrors) > 0 && snap.ScanStatus == model.ScanStatusComplete {
-		snap.ScanStatus = model.ScanStatusPartial
+	} else {
+		if opts.MinNativeBinaries > 0 && snap.Stats.NativeBinaries < opts.MinNativeBinaries {
+			addScanError(snap, "expectation failed: expected at least %d native binary, found %d (possible wrapper-only package)", opts.MinNativeBinaries, snap.Stats.NativeBinaries)
+		}
+		if opts.MinFiles > 0 && snap.Stats.TotalFiles < opts.MinFiles {
+			addScanError(snap, "expectation failed: expected at least %d files, found %d", opts.MinFiles, snap.Stats.TotalFiles)
+		}
+		if len(snap.ScanErrors) > 0 && snap.ScanStatus == model.ScanStatusComplete {
+			snap.ScanStatus = model.ScanStatusPartial
+		}
 	}
 
 	snap.Domains = sc.Domains()
@@ -135,7 +155,7 @@ func addScanError(snap *model.Snapshot, format string, args ...any) {
 	}
 }
 
-func inferArchFromName(name string) string {
+func InferArchFromName(name string) string {
 	lower := strings.ToLower(name)
 	switch {
 	case strings.Contains(lower, "universal"):
@@ -147,6 +167,34 @@ func inferArchFromName(name string) string {
 	default:
 		return ""
 	}
+}
+
+func detectMachOArch(p string) string {
+	f, err := os.Open(p)
+	if err != nil {
+		return ""
+	}
+	defer f.Close()
+	var hdr [8]byte
+	if _, err := io.ReadFull(f, hdr[:]); err != nil {
+		return ""
+	}
+	// Fat / Universal Mach-O
+	if (hdr[0] == 0xca && hdr[1] == 0xfe && hdr[2] == 0xba && hdr[3] == 0xbe) ||
+		(hdr[0] == 0xbe && hdr[1] == 0xba && hdr[2] == 0xfe && hdr[3] == 0xca) {
+		return "universal"
+	}
+	// 64-bit little-endian Mach-O (0xfeedfacf -> cf fa ed fe)
+	if hdr[0] == 0xcf && hdr[1] == 0xfa && hdr[2] == 0xed && hdr[3] == 0xfe {
+		cpu := uint32(hdr[4]) | uint32(hdr[5])<<8 | uint32(hdr[6])<<16 | uint32(hdr[7])<<24
+		switch cpu {
+		case 0x0100000c:
+			return "arm64"
+		case 0x01000007:
+			return "x64"
+		}
+	}
+	return ""
 }
 
 func scanMacOSApp(appPath string, snap *model.Snapshot, sc *SignalCollector) error {
@@ -170,6 +218,9 @@ func scanMacOSApp(appPath string, snap *model.Snapshot, sc *SignalCollector) err
 
 		if info.Executable != "" {
 			mainBin := filepath.Join(appPath, "Contents", "MacOS", info.Executable)
+			if snap.Arch == "" {
+				snap.Arch = detectMachOArch(mainBin)
+			}
 			if ent, err := machoent.ExtractEntitlements(mainBin); err == nil {
 				for k, v := range ent {
 					snap.Entitlements[k] = v
@@ -307,11 +358,21 @@ func scanDirectory(root string, snap *model.Snapshot, sc *SignalCollector) error
 			return nil
 		}
 
-		// Extract entitlements from any Mach-O binaries inside the directory
-		if digest.Kind == "macho" && len(snap.Entitlements) == 0 {
-			if ent, eerr := machoent.ExtractEntitlements(p); eerr == nil {
-				for k, v := range ent {
-					snap.Entitlements[k] = v
+		// Extract entitlements, arch & code signing from any Mach-O binaries inside the directory
+		if digest.Kind == "macho" {
+			if snap.Arch == "" {
+				snap.Arch = detectMachOArch(p)
+			}
+			if len(snap.Entitlements) == 0 {
+				if ent, eerr := machoent.ExtractEntitlements(p); eerr == nil {
+					for k, v := range ent {
+						snap.Entitlements[k] = v
+					}
+				}
+			}
+			if snap.Signing == nil {
+				if sig := machoent.InspectSigning(p, snap.Entitlements); sig != nil {
+					snap.Signing = sig
 				}
 			}
 		}

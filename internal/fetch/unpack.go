@@ -1,7 +1,9 @@
 package fetch
 
 import (
+	"archive/tar"
 	"archive/zip"
+	"compress/gzip"
 	"fmt"
 	"io"
 	"os"
@@ -38,6 +40,95 @@ func PrepareForScan(artifactPath string) (*PreparedArtifact, error) {
 			Cleanup:  func() {},
 		}, nil
 	}
+}
+
+// PrepareCombinedTarballs unpacks multiple .tgz/.tar.gz archives (e.g. an npm JS wrapper
+// plus its platform-specific native binary package) into a single directory so both
+// wrapper code and native executable are scanned and verified together.
+func PrepareCombinedTarballs(primaryPath, companionPath string) (*PreparedArtifact, error) {
+	tmpDir, err := os.MkdirTemp("", "tagmark-watch-npmbundle-*")
+	if err != nil {
+		return nil, err
+	}
+	cleanup := func() { _ = os.RemoveAll(tmpDir) }
+
+	if err := extractTarGzTo(primaryPath, filepath.Join(tmpDir, "platform")); err != nil {
+		cleanup()
+		return nil, fmt.Errorf("extract primary tarball: %w", err)
+	}
+	if companionPath != "" {
+		if err := extractTarGzTo(companionPath, filepath.Join(tmpDir, "wrapper")); err != nil {
+			cleanup()
+			return nil, fmt.Errorf("extract companion tarball: %w", err)
+		}
+	}
+	return &PreparedArtifact{
+		ScanPath: tmpDir,
+		Cleanup:  cleanup,
+	}, nil
+}
+
+func extractTarGzTo(tarPath, destDir string) error {
+	f, err := os.Open(tarPath)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	gz, err := gzip.NewReader(f)
+	if err != nil {
+		return err
+	}
+	defer gz.Close()
+
+	if err := os.MkdirAll(destDir, 0755); err != nil {
+		return err
+	}
+	tr := tar.NewReader(gz)
+	cleanRoot := filepath.Clean(destDir) + string(os.PathSeparator)
+	for {
+		hdr, err := tr.Next()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return err
+		}
+		rel := strings.TrimPrefix(filepath.ToSlash(hdr.Name), "package/")
+		rel = strings.TrimPrefix(rel, "./")
+		if rel == "" || rel == "." {
+			continue
+		}
+		dest := filepath.Join(destDir, filepath.FromSlash(rel))
+		if !strings.HasPrefix(filepath.Clean(dest), cleanRoot) {
+			continue // tar-slip guard
+		}
+		if hdr.Typeflag == tar.TypeDir {
+			_ = os.MkdirAll(dest, 0755)
+			continue
+		}
+		if hdr.Typeflag != tar.TypeReg {
+			continue
+		}
+		if err := os.MkdirAll(filepath.Dir(dest), 0755); err != nil {
+			return err
+		}
+		mode := os.FileMode(hdr.Mode) & 0777
+		if mode == 0 {
+			mode = 0644
+		}
+		out, err := os.OpenFile(dest, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, mode)
+		if err != nil {
+			return err
+		}
+		if _, err := io.Copy(out, tr); err != nil {
+			out.Close()
+			return err
+		}
+		if err := out.Close(); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func unpackZip(zipPath string) (*PreparedArtifact, error) {

@@ -143,6 +143,28 @@ func TestScanMacOSAppWithValidASARAndEncryptedBlob(t *testing.T) {
 	}
 }
 
+func TestExpectationsMarkMissingNativeBinaryPartial(t *testing.T) {
+	tgzPath := filepath.Join(t.TempDir(), "wrapper-only-1.0.0.tgz")
+	writeTarGz(t, tgzPath, map[string][]byte{
+		"package/package.json": []byte(`{"name":"@example/wrapper","version":"1.0.0"}`),
+		"package/index.js":     []byte(`console.log("installer wrapper only");`),
+	})
+
+	snap, err := analyze.ScanPath(tgzPath, analyze.Options{
+		SourceType:        "npm",
+		MinNativeBinaries: 1,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if snap.ScanStatus != model.ScanStatusPartial {
+		t.Fatalf("expected PARTIAL when MinNativeBinaries=1 is unmet, got %s", snap.ScanStatus)
+	}
+	if len(snap.ScanErrors) == 0 {
+		t.Fatalf("expected expectation error recorded in ScanErrors")
+	}
+}
+
 func writeTarGz(t *testing.T, dest string, files map[string][]byte) {
 	t.Helper()
 	f, err := os.Create(dest)

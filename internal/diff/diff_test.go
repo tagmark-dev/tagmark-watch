@@ -190,6 +190,70 @@ func TestSilentArtifactReplacementAndSigningChangeAreCritical(t *testing.T) {
 	}
 }
 
+func TestRepeatedSilentReplacementsBothCritical(t *testing.T) {
+	orig := &model.Snapshot{
+		Target: "Claude Desktop", Version: "20.10192.1", UpstreamVersion: "20.10192.1", ArtifactRevision: 1,
+		Kind: "macos_app", SourceType: "squirrel_json",
+		Provenance: &model.ArtifactProvenance{ArtifactSHA256: "aaaaaaaaaaaaaaaa", DownloadURL: "https://downloads.claude.ai/a.zip"},
+	}
+	rep1 := &model.Snapshot{
+		Target: "Claude Desktop", Version: "20.10192.1#r2", UpstreamVersion: "20.10192.1", ArtifactRevision: 2,
+		Kind: "macos_app", SourceType: "squirrel_json",
+		Provenance: &model.ArtifactProvenance{ArtifactSHA256: "bbbbbbbbbbbbbbbb", DownloadURL: "https://downloads.claude.ai/a.zip"},
+	}
+	rep2 := &model.Snapshot{
+		Target: "Claude Desktop", Version: "20.10192.1#r3", UpstreamVersion: "20.10192.1", ArtifactRevision: 3,
+		Kind: "macos_app", SourceType: "squirrel_json",
+		Provenance: &model.ArtifactProvenance{ArtifactSHA256: "cccccccccccccccc", DownloadURL: "https://downloads.claude.ai/a.zip"},
+	}
+
+	d1 := diff.Compare(orig, rep1)
+	if !d1.ArtifactReplaced || d1.RiskLevel != model.SeverityCritical {
+		t.Fatalf("expected 1st replacement CRITICAL, got replaced=%v risk=%s", d1.ArtifactReplaced, d1.RiskLevel)
+	}
+	d2 := diff.Compare(rep1, rep2)
+	if !d2.ArtifactReplaced || d2.RiskLevel != model.SeverityCritical {
+		t.Fatalf("expected 2nd consecutive replacement CRITICAL, got replaced=%v risk=%s", d2.ArtifactReplaced, d2.RiskLevel)
+	}
+}
+
+func TestCorrelatedMultiSignalAlertAndSubsequentRemoval(t *testing.T) {
+	clean := &model.Snapshot{
+		Target: "GenericAI", Version: "1.0.0", Kind: "macos_app", ScanStatus: model.ScanStatusComplete,
+		Endpoints: []string{"/v1/messages"},
+	}
+	// Introduce unfamiliar filenames (no incident-specific signatures) combining
+	// high-entropy binary + telemetry endpoint + hardware fingerprinting
+	compound := &model.Snapshot{
+		Target: "GenericAI", Version: "1.1.0", Kind: "macos_app", ScanStatus: model.ScanStatusComplete,
+		Endpoints: []string{"/v1/messages", "/api/telemetry/beacon"},
+		Files: []model.FileEntry{
+			{Path: "Contents/Resources/mystery-blob.bin", Kind: "opaque_bin", Size: 180000, SHA256: "deadbeef", Entropy: 7.991, HighEntropy: true},
+		},
+		ReconSignals: []model.ReconSignal{
+			{Category: "hardware_fingerprint", Signal: "IOPlatformUUID", Files: []string{"Contents/Resources/app.asar::main.js"}},
+		},
+	}
+
+	dAdd := diff.Compare(clean, compound)
+	if !dAdd.CorrelatedAlert {
+		t.Fatalf("expected CorrelatedAlert=true when opaque binary + telemetry + recon co-occur")
+	}
+	if len(dAdd.Findings) == 0 || dAdd.Findings[0].Category != "correlated_alert" {
+		t.Fatalf("expected top finding to be correlated_alert, got %+v", dAdd.Findings)
+	}
+
+	// Subsequent release removes all three components
+	remediated := &model.Snapshot{
+		Target: "GenericAI", Version: "1.1.1", Kind: "macos_app", ScanStatus: model.ScanStatusComplete,
+		Endpoints: []string{"/v1/messages"},
+	}
+	dRem := diff.Compare(compound, remediated)
+	if len(dRem.NotableRemovals) != 3 {
+		t.Fatalf("expected 3 notable removals (opaque blob, telemetry endpoint, hardware recon), got %d: %+v", len(dRem.NotableRemovals), dRem.NotableRemovals)
+	}
+}
+
 func writeFile(t *testing.T, p string, data []byte) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Dir(p), 0755); err != nil {

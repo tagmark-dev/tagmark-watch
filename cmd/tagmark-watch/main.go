@@ -270,38 +270,34 @@ func runSync(args []string) {
 			LatestVersion: prevHealth.LatestVersion,
 		}
 
-		rel, err := client.ResolveLatest(ctx, t)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "[%s] resolve failed: %v\n", t.ID, err)
+		failTarget := func(step string, err error) {
+			fmt.Fprintf(os.Stderr, "[%s] %s failed: %v\n", t.ID, step, err)
 			th.Status = "ERROR"
-			th.Error = err.Error()
+			th.Error = fmt.Sprintf("%s: %v", step, err)
 			health.Targets[t.ID] = th
 			failures++
+		}
+
+		rel, err := client.ResolveLatest(ctx, t)
+		if err != nil {
+			failTarget("resolve", err)
 			continue
 		}
 
-		th.Status = "OK"
-		th.LatestVersion = rel.Version
-		th.LastSuccessAt = now
-		th.Error = ""
-		health.Targets[t.ID] = th
-
-		alreadyHave := st.HasVersion(t.ID, rel.Version)
-		replacedCandidate := false
 		var latestExisting *model.Snapshot
-		if alreadyHave {
-			if ls, lerr := st.LatestSnapshot(t.ID); lerr == nil && ls != nil {
-				latestExisting = ls
-				if ls.Provenance != nil && ls.Provenance.ArtifactSHA256 != "" {
-					if rel.DownloadURL != "" && ls.Provenance.DownloadURL != "" && rel.DownloadURL != ls.Provenance.DownloadURL {
-						replacedCandidate = true
-					} else if meta, herr := client.HeadMetadata(ctx, rel.DownloadURL); herr == nil {
-						if meta.ETag != "" && ls.Provenance.ETag != "" && meta.ETag != ls.Provenance.ETag {
-							replacedCandidate = true
-						} else if meta.ContentLength > 0 && ls.Provenance.ArtifactSize > 0 && meta.ContentLength != ls.Provenance.ArtifactSize {
-							replacedCandidate = true
-						}
-					}
+		if ls, lerr := st.LatestSnapshot(t.ID); lerr == nil && ls != nil {
+			latestExisting = ls
+		}
+		alreadyHave := st.HasVersion(t.ID, rel.Version) || (latestExisting != nil && latestExisting.UpstreamVersion == rel.Version)
+		replacedCandidate := false
+		if alreadyHave && latestExisting != nil && latestExisting.Provenance != nil && latestExisting.Provenance.ArtifactSHA256 != "" {
+			if rel.DownloadURL != "" && latestExisting.Provenance.DownloadURL != "" && rel.DownloadURL != latestExisting.Provenance.DownloadURL {
+				replacedCandidate = true
+			} else if meta, herr := client.HeadMetadata(ctx, rel.DownloadURL); herr == nil {
+				if meta.ETag != "" && latestExisting.Provenance.ETag != "" && meta.ETag != latestExisting.Provenance.ETag {
+					replacedCandidate = true
+				} else if meta.ContentLength > 0 && latestExisting.Provenance.ArtifactSize > 0 && meta.ContentLength != latestExisting.Provenance.ArtifactSize {
+					replacedCandidate = true
 				}
 			}
 		}
@@ -317,58 +313,96 @@ func runSync(args []string) {
 		fmt.Printf("[%s] latest=%s (%s) url=%s\n", t.ID, rel.Version, status, rel.DownloadURL)
 
 		if *dryRun || (alreadyHave && !replacedCandidate && !*force) {
+			th.Status = "OK"
+			th.LatestVersion = rel.Version
+			th.LastSuccessAt = now
+			th.Error = ""
+			health.Targets[t.ID] = th
 			continue
 		}
 
 		dlDir, err := os.MkdirTemp("", "tagmark-watch-dl-*")
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "[%s] temp dir error: %v\n", t.ID, err)
-			failures++
+			failTarget("temp dir", err)
 			continue
 		}
 
 		dl, err := client.Download(ctx, rel, dlDir)
 		if err != nil {
 			_ = os.RemoveAll(dlDir)
-			fmt.Fprintf(os.Stderr, "[%s] download failed: %v\n", t.ID, err)
-			failures++
+			failTarget("download", err)
 			continue
 		}
 
-		// If this was a same-version HEAD mismatch, confirm the SHA-256 actually changed
+		var companionPath string
+		if rel.CompanionURL != "" {
+			compDL, cerr := client.Download(ctx, &fetch.Release{
+				TargetID:    rel.TargetID,
+				Version:     rel.Version,
+				DownloadURL: rel.CompanionURL,
+				Filename:    rel.CompanionFilename,
+			}, dlDir)
+			if cerr != nil {
+				_ = os.RemoveAll(dlDir)
+				failTarget("download companion", cerr)
+				continue
+			}
+			companionPath = compDL.Path
+		}
+
+		// Confirm silent same-version replacement by SHA-256 and increment ArtifactRevision cleanly
 		effectiveVer := rel.Version
+		artifactRev := 1
 		if alreadyHave && replacedCandidate && latestExisting != nil && latestExisting.Provenance != nil {
 			if dl.SHA256 == latestExisting.Provenance.ArtifactSHA256 && !*force {
 				_ = os.RemoveAll(dlDir)
 				fmt.Printf("[%s] verified unchanged artifact SHA-256 (%s) despite header change\n", t.ID, dl.SHA256[:12])
+				th.Status = "OK"
+				th.LatestVersion = rel.Version
+				th.LastSuccessAt = now
+				th.Error = ""
+				health.Targets[t.ID] = th
 				continue
 			}
-			short := dl.SHA256
-			if len(short) > 8 {
-				short = short[:8]
+			prevRev := latestExisting.ArtifactRevision
+			if prevRev < 1 {
+				prevRev = 1
 			}
-			effectiveVer = rel.Version + "+replaced-" + short
+			artifactRev = prevRev + 1
+			effectiveVer = fmt.Sprintf("%s#r%d", rel.Version, artifactRev)
 		}
 
-		prep, err := fetch.PrepareForScan(dl.Path)
+		var prep *fetch.PreparedArtifact
+		if companionPath != "" {
+			prep, err = fetch.PrepareCombinedTarballs(dl.Path, companionPath)
+		} else {
+			prep, err = fetch.PrepareForScan(dl.Path)
+		}
 		if err != nil {
 			_ = os.RemoveAll(dlDir)
-			fmt.Fprintf(os.Stderr, "[%s] unpack failed: %v\n", t.ID, err)
-			failures++
+			failTarget("unpack", err)
 			continue
 		}
 
-		snap, err := analyze.ScanPath(prep.ScanPath, analyze.Options{
-			TargetName: t.Name,
-			Version:    effectiveVer,
-			SourceType: rel.SourceType,
-		})
+		scanOpts := analyze.Options{
+			TargetName:       t.Name,
+			Version:          effectiveVer,
+			UpstreamVersion:  rel.Version,
+			ArtifactRevision: artifactRev,
+			SourceType:       rel.SourceType,
+			Arch:             analyze.InferArchFromName(rel.DownloadURL),
+		}
+		if t.Expectations != nil {
+			scanOpts.MinNativeBinaries = t.Expectations.MinNativeBinaries
+			scanOpts.MinFiles = t.Expectations.MinFiles
+		}
+
+		snap, err := analyze.ScanPath(prep.ScanPath, scanOpts)
 		prep.Cleanup()
 		_ = os.RemoveAll(dlDir)
 
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "[%s] scan failed: %v\n", t.ID, err)
-			failures++
+			failTarget("scan", err)
 			continue
 		}
 		snap.SourcePath = rel.DownloadURL
@@ -385,8 +419,7 @@ func runSync(args []string) {
 
 		prev, err := st.SaveSnapshot(t.ID, snap)
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "[%s] save snapshot failed: %v\n", t.ID, err)
-			failures++
+			failTarget("save snapshot", err)
 			continue
 		}
 
@@ -395,38 +428,51 @@ func runSync(args []string) {
 				line := fmt.Sprintf("- **%s** `%s`: fresh baseline established (%s)", t.Name, snap.Version, reason)
 				fmt.Println(line)
 				summaryLines = append(summaryLines, line)
-				continue
-			}
-			rep := diff.Compare(prev, snap)
-			md := report.RenderDiffMarkdown(rep)
-			slug, err := st.SaveDiff(t.ID, rep, md)
-			if err != nil {
-				fmt.Fprintf(os.Stderr, "[%s] save diff failed: %v\n", t.ID, err)
-				failures++
-				continue
-			}
-			line := fmt.Sprintf("- **%s** `%s` → `%s`: **%s** (status=%s, critical=%d, high=%d, medium=%d) [`%s`]",
-				t.Name, prev.Version, snap.Version, strings.ToUpper(string(rep.RiskLevel)), rep.ScanStatus,
-				rep.Summary.Critical, rep.Summary.High, rep.Summary.Medium, slug)
-			fmt.Println(line)
-			summaryLines = append(summaryLines, line)
-			if rep.RiskLevel == model.SeverityCritical || rep.RiskLevel == model.SeverityHigh {
-				elevated = append(elevated, rep)
-				alertRecords = append(alertRecords, alertRecord{
-					TargetID:    t.ID,
-					TargetName:  t.Name,
-					FromVersion: prev.Version,
-					ToVersion:   snap.Version,
-					RiskLevel:   strings.ToUpper(string(rep.RiskLevel)),
-					Slug:        slug,
-					ReportURL:   fmt.Sprintf("%s/reports/%s/%s.html", strings.TrimRight(cfg.SiteURL, "/"), t.ID, slug),
-					Markdown:    md,
-				})
+			} else {
+				rep := diff.Compare(prev, snap)
+				md := report.RenderDiffMarkdown(rep)
+				slug, err := st.SaveDiff(t.ID, rep, md)
+				if err != nil {
+					failTarget("save diff", err)
+					continue
+				}
+				line := fmt.Sprintf("- **%s** `%s` → `%s`: **%s** (status=%s, critical=%d, high=%d, medium=%d) [`%s`]",
+					t.Name, prev.Version, snap.Version, strings.ToUpper(string(rep.RiskLevel)), rep.ScanStatus,
+					rep.Summary.Critical, rep.Summary.High, rep.Summary.Medium, slug)
+				fmt.Println(line)
+				summaryLines = append(summaryLines, line)
+				if rep.RiskLevel == model.SeverityCritical || rep.RiskLevel == model.SeverityHigh {
+					elevated = append(elevated, rep)
+					alertRecords = append(alertRecords, alertRecord{
+						TargetID:    t.ID,
+						TargetName:  t.Name,
+						FromVersion: prev.Version,
+						ToVersion:   snap.Version,
+						RiskLevel:   strings.ToUpper(string(rep.RiskLevel)),
+						Slug:        slug,
+						ReportURL:   fmt.Sprintf("%s/reports/%s/%s.html", strings.TrimRight(cfg.SiteURL, "/"), t.ID, slug),
+						Markdown:    md,
+					})
+				}
 			}
 		} else {
 			line := fmt.Sprintf("- **%s** `%s`: baseline snapshot saved (status=%s, %d ms)", t.Name, snap.Version, snap.ScanStatus, snap.DurationMS)
 			fmt.Println(line)
 			summaryLines = append(summaryLines, line)
+		}
+
+		// Only mark target healthy after the entire pipeline succeeded
+		if snap.ScanStatus != model.ScanStatusComplete {
+			th.Status = "ERROR"
+			th.LatestVersion = rel.Version
+			th.Error = fmt.Sprintf("incomplete scan (%s): %s", snap.ScanStatus, strings.Join(snap.ScanErrors, "; "))
+			health.Targets[t.ID] = th
+		} else {
+			th.Status = "OK"
+			th.LatestVersion = rel.Version
+			th.LastSuccessAt = now
+			th.Error = ""
+			health.Targets[t.ID] = th
 		}
 	}
 

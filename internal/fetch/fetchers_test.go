@@ -160,3 +160,48 @@ func TestDownloadAndHeadMetadataProvenance(t *testing.T) {
 		t.Fatalf("unexpected download provenance: %+v", dl)
 	}
 }
+
+func TestResolveNPMWithPlatformPackage(t *testing.T) {
+	client := fetch.NewClient()
+	client.HTTP = &http.Client{
+		Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			var body string
+			switch r.URL.Path {
+			case "/@anthropic-ai/claude-code/latest":
+				body = `{"name":"@anthropic-ai/claude-code","version":"2.1.358","dist":{"tarball":"https://registry.npmjs.org/@anthropic-ai/claude-code/-/claude-code-2.1.358.tgz"}}`
+			case "/@anthropic-ai/claude-code-darwin-arm64/2.1.358":
+				body = `{"name":"@anthropic-ai/claude-code-darwin-arm64","version":"2.1.358","dist":{"tarball":"https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-arm64/-/claude-code-darwin-arm64-2.1.358.tgz"}}`
+			default:
+				return &http.Response{StatusCode: http.StatusNotFound, Body: io.NopCloser(bytes.NewReader(nil)), Request: r}, nil
+			}
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header:     make(http.Header),
+				Body:       io.NopCloser(bytes.NewReader([]byte(body))),
+				Request:    r,
+			}, nil
+		}),
+	}
+
+	rel, err := client.ResolveLatest(context.Background(), fetch.TargetConfig{
+		ID:   "claude-code",
+		Name: "Claude Code",
+		Source: fetch.SourceConfig{
+			Type:            "npm",
+			Package:         "@anthropic-ai/claude-code",
+			PlatformPackage: "@anthropic-ai/claude-code-darwin-arm64",
+		},
+	})
+	if err != nil {
+		t.Fatalf("ResolveLatest failed: %v", err)
+	}
+	if rel.Version != "2.1.358" {
+		t.Fatalf("expected version 2.1.358, got %s", rel.Version)
+	}
+	if rel.Filename != "claude-code-darwin-arm64-2.1.358.tgz" {
+		t.Fatalf("expected primary platform package filename, got %s", rel.Filename)
+	}
+	if rel.CompanionFilename != "claude-code-2.1.358.tgz" || rel.CompanionURL == "" {
+		t.Fatalf("expected companion wrapper tarball, got %+v", rel)
+	}
+}

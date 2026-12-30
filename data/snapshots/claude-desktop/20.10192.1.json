@@ -1,12 +1,35 @@
 {
-  "schema_version": "1",
+  "schema_version": "2",
+  "analyzer_version": "0.4.0",
   "target": "Claude Desktop",
   "version": "20.10192.1",
+  "upstream_version": "20.10192.1",
+  "artifact_revision": 1,
   "bundle_id": "com.anthropic.claudefordesktop",
   "source_path": "https://downloads.claude.ai/releases/darwin/universal/20.10192.1/Claude-b81958af7ad0348194b33c2aca8125a96c00cdf9.zip",
+  "source_type": "squirrel_json",
   "kind": "macos_app",
-  "scanned_at": "2026-12-30T03:05:32.369612Z",
-  "duration_ms": 8764,
+  "arch": "universal",
+  "scan_status": "COMPLETE",
+  "provenance": {
+    "artifact_sha256": "7df1e1d02a05d8170906b8cc479861b04e3c0a70118644b841f3d96f7281f3c7",
+    "artifact_size": 432804700,
+    "download_url": "https://downloads.claude.ai/releases/darwin/universal/20.10192.1/Claude-b81958af7ad0348194b33c2aca8125a96c00cdf9.zip",
+    "published_at": "2026-12-29T21:19:27.427Z",
+    "etag": "\"caabdeef80a9c65c3237d2bd70a10acb\"",
+    "last_modified": "Wed, 30 Dec 2026 00:51:01 GMT",
+    "channel": "squirrel_json",
+    "arch": "universal"
+  },
+  "signing": {
+    "team_id": "Q6L2SF6YDW",
+    "authority": "Developer ID Application: Anthropic PBC (Q6L2SF6YDW)",
+    "identifier": "com.anthropic.claudefordesktop",
+    "signature_valid": true,
+    "verify_detail": "valid (codesign --verify --strict)"
+  },
+  "scanned_at": "2026-12-30T03:50:58.596929Z",
+  "duration_ms": 3293,
   "entitlements": {
     "com.apple.application-identifier": "Q6L2SF6YDW.com.anthropic.claudefordesktop",
     "com.apple.developer.associated-domains": "[webcredentials:claude.ai]",
@@ -1496,9 +1519,9 @@
       "files": [
         "Contents/Frameworks/libScriptText.dylib",
         "Contents/Resources/app.asar::.vite/build/frame-local-worker/frameLocalWorker.js",
-        "Contents/Resources/app.asar::.vite/build/index.chunk-6eg53sns.js",
         "Contents/Resources/app.asar::.vite/build/index.chunk-i4k8a0an.js",
-        "Contents/Resources/app.asar::.vite/build/index.chunk-md4c0qml.js"
+        "Contents/Resources/app.asar::.vite/build/index.chunk-md4c0qml.js",
+        "Contents/Resources/app.asar::resources/office365-mcp/pdf.worker.mjs"
       ]
     },
     {
@@ -1515,10 +1538,7 @@
       "signal": "BitLocker",
       "files": [
         "Contents/Resources/app.asar::resources/office365-mcp/office365-mcp-stdio.mjs",
-        "Contents/Resources/ion-dist.asar::assets/v1/c3e34355f-BE0hKDRD.js",
-        "Contents/Resources/ion-dist.asar::i18n/es-419.json",
-        "Contents/Resources/ion-dist.asar::i18n/id-ID.json",
-        "Contents/Resources/ion-dist.asar::i18n/ja-JP.json"
+        "Contents/Resources/ion-dist.asar::assets/v1/c3e34355f-BE0hKDRD.js"
       ]
     },
     {

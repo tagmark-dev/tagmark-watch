@@ -2,17 +2,28 @@
   "target": "ChatGPT / Codex Desktop",
   "from_version": "26.1218.42203",
   "to_version": "26.1218.102019",
-  "generated_at": "2026-12-30T03:27:18.319159Z",
-  "risk_level": "info",
+  "generated_at": "2026-12-30T03:52:59.223466Z",
+  "risk_level": "medium",
   "scan_status": "COMPLETE",
   "summary": {
     "critical": 0,
     "high": 0,
-    "medium": 0,
+    "medium": 1,
     "low": 0,
     "info": 0
   },
-  "findings": null,
+  "findings": [
+    {
+      "severity": "medium",
+      "confidence": "medium",
+      "category": "api_endpoint",
+      "title": "New API/telemetry endpoint path: /backend-api",
+      "evidence": {
+        "evidence_type": "Static path string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    }
+  ],
   "modified_files": [
     {
       "path": "Contents/Frameworks/Sparkle.framework/Versions/B/Autoupdate",
@@ -1084,6 +1095,9 @@
       "old_sha256": "f04021257ee168f138eaf327a37da2ec86663c97db4a6248baafbbc2e2fd2134",
       "new_sha256": "a86afd07a59a80f4f4f2c980f919725d1f862be4206926edbe06f2d278ecbaa1"
     }
+  ],
+  "added_endpoints": [
+    "/backend-api"
   ],
   "removed_endpoints": [
     "/backend-api/a",

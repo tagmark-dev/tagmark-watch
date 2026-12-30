@@ -1,12 +1,35 @@
 {
-  "schema_version": "1",
+  "schema_version": "2",
+  "analyzer_version": "0.4.0",
   "target": "OpenCode Desktop",
   "version": "2.7.0",
+  "upstream_version": "2.7.0",
+  "artifact_revision": 1,
   "bundle_id": "ai.opencode.desktop",
   "source_path": "https://github.com/anomalyco/opencode/releases/download/v2.7.0/opencode-desktop-mac-arm64.dmg",
+  "source_type": "github_release",
   "kind": "macos_app",
-  "scanned_at": "2026-12-29T22:12:58.169454Z",
-  "duration_ms": 993,
+  "arch": "arm64",
+  "scan_status": "COMPLETE",
+  "provenance": {
+    "artifact_sha256": "13206f01848cc72b965d19f7ff93077053b34da128ca3336637c99cdcbf37ab1",
+    "artifact_size": 181792398,
+    "download_url": "https://github.com/anomalyco/opencode/releases/download/v2.7.0/opencode-desktop-mac-arm64.dmg",
+    "published_at": "2026-12-29T08:51:22Z",
+    "etag": "\"0x8DF6588D5C6FBF3\"",
+    "last_modified": "Tue, 29 Dec 2026 08:50:48 GMT",
+    "channel": "github_release",
+    "arch": "arm64"
+  },
+  "signing": {
+    "team_id": "5NZ4Q7NXJ4",
+    "authority": "Developer ID Application: Anomaly Innovations, Inc. (5NZ4Q7NXJ4)",
+    "identifier": "ai.opencode.desktop",
+    "signature_valid": true,
+    "verify_detail": "valid (codesign --verify --strict)"
+  },
+  "scanned_at": "2026-12-30T03:51:45.157053Z",
+  "duration_ms": 1305,
   "entitlements": {
     "com.apple.security.device.audio-input": "true"
   },

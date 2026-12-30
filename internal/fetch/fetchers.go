@@ -57,11 +57,11 @@ func NewClient() *Client {
 func (c *Client) ResolveLatest(ctx context.Context, target TargetConfig) (*Release, error) {
 	switch target.Source.Type {
 	case "npm":
-		return c.resolveNPM(ctx, target.ID, target.Source.Package)
+		return c.resolveNPM(ctx, target.ID, target.Source.Package, target.Source.PlatformPackage)
 	case "github_release":
 		rel, err := c.resolveGitHubRelease(ctx, target.ID, target.Source.Repo, target.Source.AssetPattern)
 		if err != nil && target.Source.FallbackNPM != "" {
-			return c.resolveNPM(ctx, target.ID, target.Source.FallbackNPM)
+			return c.resolveNPM(ctx, target.ID, target.Source.FallbackNPM, target.Source.PlatformPackage)
 		}
 		return rel, err
 	case "squirrel_json":
@@ -198,14 +198,36 @@ func (c *Client) getBytes(ctx context.Context, rawURL string, githubAuth bool) (
 
 // --- 1. npm Registry ---
 
-func (c *Client) resolveNPM(ctx context.Context, targetID, pkg string) (*Release, error) {
+func (c *Client) resolveNPM(ctx context.Context, targetID, pkg, platformPkg string) (*Release, error) {
 	// npm's /latest route requires unescaped "/" in scoped packages (@scope/name/latest)
 	endpoint := "https://registry.npmjs.org/" + strings.TrimPrefix(pkg, "/") + "/latest"
 	body, err := c.getBytes(ctx, endpoint, false)
 	if err != nil {
 		return nil, err
 	}
-	return ParseNPMResponse(targetID, body)
+	wrapperRel, err := ParseNPMResponse(targetID, body)
+	if err != nil {
+		return nil, err
+	}
+	if platformPkg == "" {
+		return wrapperRel, nil
+	}
+
+	// Resolve matching version of the platform-specific binary package (e.g. @anthropic-ai/claude-code-darwin-arm64)
+	platEndpoint := "https://registry.npmjs.org/" + strings.TrimPrefix(platformPkg, "/") + "/" + wrapperRel.Version
+	platBody, err := c.getBytes(ctx, platEndpoint, false)
+	if err != nil {
+		return nil, fmt.Errorf("resolve platform package %s@%s: %w", platformPkg, wrapperRel.Version, err)
+	}
+	platRel, err := ParseNPMResponse(targetID, platBody)
+	if err != nil {
+		return nil, fmt.Errorf("parse platform package %s@%s: %w", platformPkg, wrapperRel.Version, err)
+	}
+	// Make the platform binary tarball primary (for SHA-256 provenance & HEAD checks)
+	// and keep the JS wrapper tarball as a companion so BOTH are scanned together.
+	platRel.CompanionURL = wrapperRel.DownloadURL
+	platRel.CompanionFilename = wrapperRel.Filename
+	return platRel, nil
 }
 
 func ParseNPMResponse(targetID string, body []byte) (*Release, error) {

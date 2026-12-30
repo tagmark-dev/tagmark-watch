@@ -307,6 +307,10 @@ func Plural(n int, singular, plural string) string {
 // ExplainFinding adds a 1-sentence "why this matters" note for diff report findings.
 func ExplainFinding(f model.Finding) string {
 	switch f.Category {
+	case "correlated_alert":
+		return "Multiple high-signal indicators changed together in the same release (e.g. opaque payload + telemetry or host-recon). Compound changes warrant immediate manual review."
+	case "notable_removal":
+		return "A previously flagged capability, opaque binary, telemetry path, or recon signal is no longer present in this release."
 	case "artifact_replaced":
 		return "The upstream vendor replaced the downloadable archive/installer under an already-published version number—always inspect the diff to verify what changed."
 	case "signing_changed":
@@ -421,14 +425,72 @@ func TargetVerdict(ts TargetSummary) Verdict {
 	}
 }
 
+// IsIncompleteDiff returns true when either side of a diff had a PARTIAL or FAILED scan.
+func IsIncompleteDiff(r *model.DiffReport) bool {
+	if r == nil {
+		return false
+	}
+	return r.ScanStatus == model.ScanStatusPartial || r.ScanStatus == model.ScanStatusFailed
+}
+
+// DiffBadgeLabel returns a consistent status label across homepage, target history, RSS, and JSON feeds.
+func DiffBadgeLabel(r *model.DiffReport) string {
+	if IsIncompleteDiff(r) {
+		return "INCOMPLETE"
+	}
+	if r.CorrelatedAlert {
+		return "CRITICAL · CORRELATED"
+	}
+	if len(r.Findings) == 0 && len(r.NotableRemovals) > 0 {
+		return "REMOVALS"
+	}
+	return strings.ToUpper(string(r.RiskLevel))
+}
+
+// DiffBadgeClass maps a DiffReport to its CSS badge class consistently across all pages.
+func DiffBadgeClass(r *model.DiffReport) string {
+	if IsIncompleteDiff(r) {
+		return "badge-high"
+	}
+	if r.CorrelatedAlert || r.RiskLevel == model.SeverityCritical {
+		return "badge-critical"
+	}
+	if r.RiskLevel == model.SeverityHigh {
+		return "badge-high"
+	}
+	if r.RiskLevel == model.SeverityMedium {
+		return "badge-medium"
+	}
+	if len(r.Findings) == 0 && len(r.NotableRemovals) > 0 {
+		return "badge-clean"
+	}
+	return "badge-info"
+}
+
 // DiffVerdict generates a plain-English "What this means for you" callout on a diff report page.
 func DiffVerdict(r *model.DiffReport) Verdict {
-	if r.ScanStatus == model.ScanStatusPartial || r.ScanStatus == model.ScanStatusFailed {
+	if IsIncompleteDiff(r) {
 		return Verdict{
 			Tone:     "high",
 			Badge:    "INCOMPLETE SCAN",
 			Headline: fmt.Sprintf("Comparison for %s → %s is incomplete (%s)", r.FromVersion, r.ToVersion, r.ScanStatus),
 			Body:     "One or more files or archives could not be read cleanly. Missing findings should NOT be treated as a routine-update reassurance—see the scan warnings below.",
+		}
+	}
+	if r.CorrelatedAlert {
+		return Verdict{
+			Tone:     "critical",
+			Badge:    "CORRELATED ALERT — PRIORITY INVESTIGATION",
+			Headline: fmt.Sprintf("Multiple co-occurring security signals changed in %s → %s", r.FromVersion, r.ToVersion),
+			Body:     "This release combined multiple independent risk signals (such as an unknown high-entropy binary paired with new telemetry or host-recon code). Prioritize manual verification against the vendor's disclosure before updating.",
+		}
+	}
+	if len(r.Findings) == 0 && len(r.NotableRemovals) > 0 {
+		return Verdict{
+			Tone:     "clean",
+			Badge:    "NOTABLE REMOVALS",
+			Headline: fmt.Sprintf("%s removed in %s → %s", Plural(len(r.NotableRemovals), "previously flagged item", "previously flagged items"), r.FromVersion, r.ToVersion),
+			Body:     "No new security or telemetry surface was added, and one or more previously flagged binaries, permissions, or recon signals were removed in this release.",
 		}
 	}
 	switch r.RiskLevel {
@@ -465,7 +527,13 @@ func DiffVerdict(r *model.DiffReport) Verdict {
 
 // SummarizeDiffOneLiner creates a concise plain-English summary for Release Diff list rows.
 func SummarizeDiffOneLiner(r *model.DiffReport) string {
+	if IsIncompleteDiff(r) {
+		return "Incomplete scan — one or more artifacts failed to parse; verdict unverified."
+	}
 	if len(r.Findings) == 0 {
+		if len(r.NotableRemovals) > 0 {
+			return fmt.Sprintf("Notable removals (%d): %s", len(r.NotableRemovals), r.NotableRemovals[0].Title)
+		}
 		return "Routine update — no new permissions, opaque payloads, domains, or telemetry endpoints."
 	}
 	parts := make([]string, 0, 3)

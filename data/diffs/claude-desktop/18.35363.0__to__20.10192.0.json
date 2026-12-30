@@ -2,7 +2,7 @@
   "target": "Claude Desktop",
   "from_version": "18.35363.0",
   "to_version": "20.10192.0",
-  "generated_at": "2026-12-30T03:27:18.317016Z",
+  "generated_at": "2026-12-30T03:52:59.220636Z",
   "risk_level": "high",
   "scan_status": "COMPLETE",
   "summary": {
@@ -292,6 +292,44 @@
         "evidence_type": "Static URL string extraction",
         "runtime_status": "Unverified (static analysis)"
       }
+    }
+  ],
+  "notable_removals": [
+    {
+      "severity": "info",
+      "confidence": "medium",
+      "category": "notable_removal",
+      "title": "Sensitive telemetry/device-check endpoint removed: /api/claude_code/metrics_aggs/code_review"
+    },
+    {
+      "severity": "info",
+      "confidence": "medium",
+      "category": "notable_removal",
+      "title": "Sensitive telemetry/device-check endpoint removed: /api/claude_code/metrics_aggs/code_review/prs"
+    },
+    {
+      "severity": "info",
+      "confidence": "medium",
+      "category": "notable_removal",
+      "title": "Sensitive telemetry/device-check endpoint removed: /api/claude_code/metrics_aggs/overview"
+    },
+    {
+      "severity": "info",
+      "confidence": "medium",
+      "category": "notable_removal",
+      "title": "Sensitive telemetry/device-check endpoint removed: /api/claude_code/metrics_aggs/users"
+    },
+    {
+      "severity": "info",
+      "confidence": "medium",
+      "category": "notable_removal",
+      "title": "Sensitive telemetry/device-check endpoint removed: /api/event_logging/batch"
+    },
+    {
+      "severity": "info",
+      "confidence": "medium",
+      "category": "notable_removal",
+      "title": "Sensitive telemetry/device-check endpoint removed: /v1/metrics"
     }
   ],
   "added_entitlements": {

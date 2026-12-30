@@ -1,12 +1,35 @@
 {
-  "schema_version": "1",
+  "schema_version": "2",
+  "analyzer_version": "0.4.0",
   "target": "Cursor",
   "version": "3.36.19",
+  "upstream_version": "3.36.19",
+  "artifact_revision": 1,
   "bundle_id": "com.todesktop.230313mzl4w4u92",
   "source_path": "https://downloads.cursor.com/production/f95ea8356c851019b59cc1c68184dccdb45b10a9/darwin/arm64/GrokBuild-darwin-arm64.dmg",
+  "source_type": "json_api",
   "kind": "macos_app",
-  "scanned_at": "2026-12-29T22:13:34.143683Z",
-  "duration_ms": 12751,
+  "arch": "arm64",
+  "scan_status": "COMPLETE",
+  "provenance": {
+    "artifact_sha256": "16e5fd7f67e9fe9187afde119b650fe882502c23f48db2cd77fa43bef296d118",
+    "artifact_size": 192100014,
+    "download_url": "https://downloads.cursor.com/production/f95ea8356c851019b59cc1c68184dccdb45b10a9/darwin/arm64/GrokBuild-darwin-arm64.dmg",
+    "published_at": "2026-12-30T03:52:21.93547Z",
+    "etag": "\"65f2c1e0ed85547b40d7344b104f6443-23\"",
+    "last_modified": "Tue, 29 Dec 2026 04:36:53 GMT",
+    "channel": "json_api",
+    "arch": "arm64"
+  },
+  "signing": {
+    "team_id": "VDXQ22DGB9",
+    "authority": "Developer ID Application: Hilary Stout (VDXQ22DGB9)",
+    "identifier": "com.todesktop.230313mzl4w4u92",
+    "signature_valid": true,
+    "verify_detail": "valid (codesign --verify --strict)"
+  },
+  "scanned_at": "2026-12-30T03:52:32.137002Z",
+  "duration_ms": 15217,
   "entitlements": {
     "com.apple.security.automation.apple-events": "true",
     "com.apple.security.cs.allow-jit": "true",
@@ -696,12 +719,6 @@
     "xtermjs.org",
     "yaml.org",
     "zod.dev"
-  ],
-  "endpoints": [
-    "/v1/metrics.proto",
-    "/v1/metrics_service.proto",
-    "/v1/telemetry_connect.js",
-    "/v1/telemetry_pb.js"
   ],
   "recon_signals": [
     {

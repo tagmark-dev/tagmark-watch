@@ -151,6 +151,18 @@ func RenderDiffMarkdown(r *model.DiffReport) string {
 		b.WriteString("\n")
 	}
 
+	if len(r.NotableRemovals) > 0 {
+		b.WriteString("## Notable Removals\n\n")
+		for _, rm := range r.NotableRemovals {
+			if rm.Detail != "" {
+				fmt.Fprintf(&b, "- **[REMOVED]** %s *( %s )*\n", rm.Title, rm.Detail)
+			} else {
+				fmt.Fprintf(&b, "- **[REMOVED]** %s\n", rm.Title)
+			}
+		}
+		b.WriteString("\n")
+	}
+
 	if len(r.AddedFiles) > 0 || len(r.RemovedFiles) > 0 || len(r.ModifiedFiles) > 0 {
 		b.WriteString("## Binary & Artifact Changes\n\n")
 		for _, f := range r.AddedFiles {

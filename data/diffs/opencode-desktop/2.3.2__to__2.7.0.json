@@ -2,17 +2,30 @@
   "target": "OpenCode Desktop",
   "from_version": "2.3.2",
   "to_version": "2.7.0",
-  "generated_at": "2026-12-30T03:27:18.320023Z",
+  "generated_at": "2026-12-30T03:52:59.224007Z",
   "risk_level": "critical",
   "scan_status": "COMPLETE",
+  "correlated_alert": true,
   "summary": {
-    "critical": 3,
+    "critical": 4,
     "high": 2,
     "medium": 27,
     "low": 0,
     "info": 1
   },
   "findings": [
+    {
+      "severity": "critical",
+      "confidence": "high",
+      "category": "correlated_alert",
+      "title": "Correlated multi-signal alert: new sensitive OS permission + new high-entropy/opaque binary + new host-recon/fingerprinting signal",
+      "detail": "Multiple co-occurring capability and telemetry/payload signals changed together in this release — warrants priority investigation.",
+      "evidence": {
+        "location": "Contents/Resources/i18n/locales.pack, Contents/Resources/sounds.pack, Contents/MacOS/OpenCode",
+        "evidence_type": "Cross-signal release correlation",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
     {
       "severity": "critical",
       "confidence": "high",
@@ -404,6 +417,50 @@
         "evidence_type": "Embedded code-signing entitlement",
         "runtime_status": "Enforced by macOS"
       }
+    }
+  ],
+  "notable_removals": [
+    {
+      "severity": "info",
+      "confidence": "high",
+      "category": "notable_removal",
+      "title": "macOS privacy permission prompt removed: NSBluetoothPeripheralUsageDescription"
+    },
+    {
+      "severity": "info",
+      "confidence": "high",
+      "category": "notable_removal",
+      "title": "macOS privacy permission prompt removed: NSCameraUsageDescription"
+    },
+    {
+      "severity": "info",
+      "confidence": "high",
+      "category": "notable_removal",
+      "title": "macOS privacy permission prompt removed: NSAudioCaptureUsageDescription"
+    },
+    {
+      "severity": "info",
+      "confidence": "high",
+      "category": "notable_removal",
+      "title": "macOS privacy permission prompt removed: NSBluetoothAlwaysUsageDescription"
+    },
+    {
+      "severity": "info",
+      "confidence": "medium",
+      "category": "notable_removal",
+      "title": "Host-recon signal removed (hardware_fingerprint): /etc/machine-id"
+    },
+    {
+      "severity": "info",
+      "confidence": "medium",
+      "category": "notable_removal",
+      "title": "Host-recon signal removed (hardware_fingerprint): IOPlatformUUID"
+    },
+    {
+      "severity": "info",
+      "confidence": "medium",
+      "category": "notable_removal",
+      "title": "Host-recon signal removed (hardware_fingerprint): ioreg"
     }
   ],
   "removed_entitlements": {
@@ -2820,6 +2877,13 @@
   "removed_recon": [
     {
       "category": "hardware_fingerprint",
+      "signal": "manage-bde (BitLocker)",
+      "files": [
+        "Contents/Resources/app.asar::out/renderer/assets/bat-qdxAdBWQ.js"
+      ]
+    },
+    {
+      "category": "hardware_fingerprint",
       "signal": "/etc/machine-id",
       "files": [
         "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esm/detectors/platform/node/machine-id/getMachineId-linux.js",
@@ -2847,13 +2911,6 @@
         "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esnext/detectors/platform/node/machine-id/getMachineId-darwin.js",
         "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/src/detectors/platform/node/machine-id/getMachineId-darwin.js",
         "Contents/Resources/opencode-cli"
-      ]
-    },
-    {
-      "category": "hardware_fingerprint",
-      "signal": "manage-bde (BitLocker)",
-      "files": [
-        "Contents/Resources/app.asar::out/renderer/assets/bat-qdxAdBWQ.js"
       ]
     }
   ]

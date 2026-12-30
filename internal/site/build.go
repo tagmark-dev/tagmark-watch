@@ -273,15 +273,32 @@ func writeRSS(cfg *fetch.Config, title, description string, diffs []DiffView, ou
 	items := make([]rssItem, 0, len(diffs))
 	for _, d := range diffs {
 		link := base + "/" + d.ReportURL
-		itemTitle := fmt.Sprintf("[%s] %s %s → %s", strings.ToUpper(string(d.Report.RiskLevel)), d.TargetName, d.Report.FromVersion, d.Report.ToVersion)
+		badge := DiffBadgeLabel(d.Report)
+		itemTitle := fmt.Sprintf("[%s] %s %s → %s", badge, d.TargetName, d.Report.FromVersion, d.Report.ToVersion)
 		var desc strings.Builder
-		fmt.Fprintf(&desc, "Risk: %s (Critical: %d, High: %d, Medium: %d).", strings.ToUpper(string(d.Report.RiskLevel)), d.Report.Summary.Critical, d.Report.Summary.High, d.Report.Summary.Medium)
-		for i, f := range d.Report.Findings {
-			if i >= 8 {
-				fmt.Fprintf(&desc, " (+%d more findings)", len(d.Report.Findings)-i)
-				break
+		if IsIncompleteDiff(d.Report) {
+			fmt.Fprintf(&desc, "INCOMPLETE SCAN (%s) — one or more artifacts failed to parse; do not treat as a clean verdict.", d.Report.ScanStatus)
+			for i, w := range d.Report.ScanWarnings {
+				if i >= 3 {
+					break
+				}
+				fmt.Fprintf(&desc, " Warning: %s.", w)
 			}
-			fmt.Fprintf(&desc, " [%s] %s.", strings.ToUpper(string(f.Severity)), f.Title)
+		} else {
+			fmt.Fprintf(&desc, "Risk: %s (Critical: %d, High: %d, Medium: %d).", badge, d.Report.Summary.Critical, d.Report.Summary.High, d.Report.Summary.Medium)
+			for i, f := range d.Report.Findings {
+				if i >= 8 {
+					fmt.Fprintf(&desc, " (+%d more findings)", len(d.Report.Findings)-i)
+					break
+				}
+				fmt.Fprintf(&desc, " [%s] %s.", strings.ToUpper(string(f.Severity)), f.Title)
+			}
+			for i, rm := range d.Report.NotableRemovals {
+				if i >= 3 {
+					break
+				}
+				fmt.Fprintf(&desc, " [REMOVED] %s.", rm.Title)
+			}
 		}
 		items = append(items, rssItem{
 			Title:       itemTitle,
@@ -318,20 +335,38 @@ func writeJSONFeed(cfg *fetch.Config, title, feedFilename, description string, d
 	items := make([]map[string]any, 0, len(diffs))
 	for _, d := range diffs {
 		link := base + "/" + d.ReportURL
+		badge := DiffBadgeLabel(d.Report)
+		riskTag := string(d.Report.RiskLevel)
+		summary := fmt.Sprintf("Critical: %d, High: %d, Medium: %d, Low: %d", d.Report.Summary.Critical, d.Report.Summary.High, d.Report.Summary.Medium, d.Report.Summary.Low)
+		if IsIncompleteDiff(d.Report) {
+			riskTag = "incomplete"
+			summary = fmt.Sprintf("INCOMPLETE SCAN (%s) — one or more artifacts failed to parse", d.Report.ScanStatus)
+		}
+		tags := []string{d.TargetID, riskTag, d.Category}
+		if d.Report.CorrelatedAlert {
+			tags = append(tags, "correlated")
+		}
+		if len(d.Report.NotableRemovals) > 0 {
+			tags = append(tags, "removals")
+		}
 		items = append(items, map[string]any{
 			"id":             fmt.Sprintf("%s:%s", d.TargetID, d.Slug),
 			"url":            link,
-			"title":          fmt.Sprintf("[%s] %s %s → %s", strings.ToUpper(string(d.Report.RiskLevel)), d.TargetName, d.Report.FromVersion, d.Report.ToVersion),
+			"title":          fmt.Sprintf("[%s] %s %s → %s", badge, d.TargetName, d.Report.FromVersion, d.Report.ToVersion),
 			"date_published": d.GeneratedAt.UTC().Format(time.RFC3339),
-			"tags":           []string{d.TargetID, string(d.Report.RiskLevel), d.Category},
-			"summary":        fmt.Sprintf("Critical: %d, High: %d, Medium: %d, Low: %d", d.Report.Summary.Critical, d.Report.Summary.High, d.Report.Summary.Medium, d.Report.Summary.Low),
+			"tags":           tags,
+			"summary":        summary,
 			"_tagmark_watch": map[string]any{
-				"target_id":    d.TargetID,
-				"from_version": d.Report.FromVersion,
-				"to_version":   d.Report.ToVersion,
-				"risk_level":   d.Report.RiskLevel,
-				"summary":      d.Report.Summary,
-				"findings":     d.Report.Findings,
+				"target_id":        d.TargetID,
+				"from_version":     d.Report.FromVersion,
+				"to_version":       d.Report.ToVersion,
+				"risk_level":       riskTag,
+				"scan_status":      d.Report.ScanStatus,
+				"scan_warnings":    d.Report.ScanWarnings,
+				"correlated_alert": d.Report.CorrelatedAlert,
+				"summary":          d.Report.Summary,
+				"findings":         d.Report.Findings,
+				"notable_removals": d.Report.NotableRemovals,
 			},
 		})
 	}
@@ -454,6 +489,9 @@ var funcMap = template.FuncMap{
 	},
 	"explainFinding":        ExplainFinding,
 	"summarizeDiff":         SummarizeDiffOneLiner,
+	"diffBadgeLabel":        DiffBadgeLabel,
+	"diffBadgeClass":        DiffBadgeClass,
+	"isIncompleteDiff":      IsIncompleteDiff,
 	"isSameSizeModified":    IsSameSizeModified,
 	"sameSizeModifiedFiles": SameSizeModifiedFiles,
 	"shortHash":             ShortHash,
@@ -818,10 +856,15 @@ const indexTmpl = `{{define "page"}}<!doctype html>
           <a class="card-title" href="{{.TargetPageURL}}">{{.Config.Name}}</a>
           <div class="vendor">{{.Config.Vendor}} · {{.Config.Category}} · {{.Config.Source.Type}}</div>
         </div>
-        {{if .LatestRisk}}
-          <span class="badge {{riskClass .LatestRisk}}" title="Latest update risk">UPDATE: {{upper (printf "%s" .LatestRisk)}}</span>
+        {{if .Diffs}}
+          {{$latestRep := (index .Diffs 0).Report}}
+          <span class="badge {{diffBadgeClass $latestRep}}" title="Latest update risk">UPDATE: {{diffBadgeLabel $latestRep}}</span>
         {{else if .Snapshot}}
-          <span class="badge badge-info">BASELINE</span>
+          {{if and .Snapshot.ScanStatus (ne .Snapshot.ScanStatus "COMPLETE")}}
+            <span class="badge badge-high">INCOMPLETE</span>
+          {{else}}
+            <span class="badge badge-info">BASELINE</span>
+          {{end}}
         {{else}}
           <span class="badge badge-info">PENDING</span>
         {{end}}
@@ -863,7 +906,7 @@ const indexTmpl = `{{define "page"}}<!doctype html>
           {{fmtTime .GeneratedAt}} · Critical {{.Report.Summary.Critical}} · High {{.Report.Summary.High}} · Medium {{.Report.Summary.Medium}}
         </div>
       </div>
-      <span class="badge {{riskClass .Report.RiskLevel}}">{{upper (printf "%s" .Report.RiskLevel)}}</span>
+      <span class="badge {{diffBadgeClass .Report}}">{{diffBadgeLabel .Report}}</span>
     </div>
     {{end}}
   </div>
@@ -1058,7 +1101,7 @@ const targetTmpl = `{{define "page"}}<!doctype html>
         <div class="diff-summary">{{summarizeDiff .Report}}</div>
         <div class="diff-meta">{{fmtTime .GeneratedAt}} · Critical {{.Report.Summary.Critical}} · High {{.Report.Summary.High}} · Medium {{.Report.Summary.Medium}}</div>
       </div>
-      <span class="badge {{riskClass .Report.RiskLevel}}">{{upper (printf "%s" .Report.RiskLevel)}}</span>
+      <span class="badge {{diffBadgeClass .Report}}">{{diffBadgeLabel .Report}}</span>
     </div>
     {{end}}
   </div>
@@ -1226,7 +1269,7 @@ const diffTmpl = `{{define "page"}}<!doctype html>
   <header class="top">
     <div class="brand">
       <h1>{{.Diff.TargetName}} <code>{{$r.FromVersion}}</code> → <code>{{$r.ToVersion}}</code></h1>
-      <span class="badge {{riskClass $r.RiskLevel}}">{{upper (printf "%s" $r.RiskLevel)}}</span>
+      <span class="badge {{diffBadgeClass $r}}">{{diffBadgeLabel $r}}</span>
     </div>
     <nav class="links">
       <a href="../../index.html">← Dashboard</a>
@@ -1274,6 +1317,22 @@ const diffTmpl = `{{define "page"}}<!doctype html>
   </div>
   {{else}}
   <p class="lead">{{if and $r.ScanStatus (ne $r.ScanStatus "COMPLETE")}}No findings extracted from the portions scanned, but this comparison was incomplete—see scan warnings above.{{else}}No new permissions, opaque binaries, domains, telemetry endpoints, or host-recon indicators detected in this release.{{end}}</p>
+  {{end}}
+
+  {{if $r.NotableRemovals}}
+  <h2>Notable Removals &amp; Remediation ({{len $r.NotableRemovals}})</h2>
+  <p class="section-note">Previously flagged high-entropy binaries, sensitive permissions, host-recon signals, or telemetry endpoints that were removed in this release.</p>
+  <div class="list">
+    {{range $r.NotableRemovals}}
+    <div class="finding-card" style="border-left-color:var(--accent)">
+      <div class="finding-top">
+        <span class="badge badge-clean">REMOVED</span>
+        <strong>{{.Title}}</strong>
+      </div>
+      {{if .Detail}}<div class="diff-meta">{{.Detail}}</div>{{end}}
+    </div>
+    {{end}}
+  </div>
   {{end}}
 
   {{if or $r.AddedFiles $r.RemovedFiles $r.ModifiedFiles}}

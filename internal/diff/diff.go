@@ -93,17 +93,25 @@ func Compare(from, to *model.Snapshot) *model.DiffReport {
 	}
 
 	// 0. Artifact provenance & code-signing integrity checks
+	// Compare clean upstream versions (independent of any #rN or +replaced suffix) so
+	// repeated same-version replacements (1st, 2nd, Nth) are ALWAYS caught as CRITICAL.
+	baseFromVer := canonicalUpstreamVersion(from)
+	baseToVer := canonicalUpstreamVersion(to)
 	if from.Provenance != nil && to.Provenance != nil &&
 		from.Provenance.ArtifactSHA256 != "" && to.Provenance.ArtifactSHA256 != "" &&
 		from.Provenance.ArtifactSHA256 != to.Provenance.ArtifactSHA256 &&
-		(from.Version == to.Version || strings.HasPrefix(to.Version, from.Version+"+replaced-")) {
+		baseFromVer != "" && baseFromVer == baseToVer {
 		rep.ArtifactReplaced = true
+		revDetail := fmt.Sprintf("artifact SHA-256 changed: %s -> %s", shortSHA(from.Provenance.ArtifactSHA256), shortSHA(to.Provenance.ArtifactSHA256))
+		if to.ArtifactRevision > 1 {
+			revDetail = fmt.Sprintf("revision #%d -> #%d; %s", maxInt(from.ArtifactRevision, 1), to.ArtifactRevision, revDetail)
+		}
 		rep.Findings = append(rep.Findings, model.Finding{
 			Severity:   model.SeverityCritical,
 			Confidence: model.ConfidenceHigh,
 			Category:   "artifact_replaced",
-			Title:      fmt.Sprintf("Same-version upstream artifact silently replaced for v%s", from.Version),
-			Detail:     fmt.Sprintf("artifact SHA-256 changed: %s -> %s", shortSHA(from.Provenance.ArtifactSHA256), shortSHA(to.Provenance.ArtifactSHA256)),
+			Title:      fmt.Sprintf("Same-version upstream artifact silently replaced for v%s", baseFromVer),
+			Detail:     revDetail,
 			Evidence: &model.FindingEvidence{
 				Location:      to.Provenance.DownloadURL,
 				EvidenceType:  "Upstream archive SHA-256 mismatch under identical version tag",
@@ -539,8 +547,17 @@ func Compare(from, to *model.Snapshot) *model.DiffReport {
 		}
 	}
 
-	// Sort findings by severity desc, confidence desc, category, title
+	// 7. Correlated multi-signal detection (escalates compound incidents above single-signal noise)
+	applyCorrelatedAlert(rep)
+
+	// 8. Prominent notable removals (surface when previously concerning components disappear)
+	collectNotableRemovals(rep)
+
+	// Sort findings by severity desc, confidence desc, correlated_alert first, category, title
 	sort.Slice(rep.Findings, func(i, j int) bool {
+		if (rep.Findings[i].Category == "correlated_alert") != (rep.Findings[j].Category == "correlated_alert") {
+			return rep.Findings[i].Category == "correlated_alert"
+		}
 		ri, rj := severityRank(rep.Findings[i].Severity), severityRank(rep.Findings[j].Severity)
 		if ri != rj {
 			return ri > rj
@@ -697,6 +714,163 @@ func confidenceRank(c string) int {
 		return 1
 	default:
 		return 0
+	}
+}
+
+func canonicalUpstreamVersion(s *model.Snapshot) string {
+	if s == nil {
+		return ""
+	}
+	if s.UpstreamVersion != "" {
+		return s.UpstreamVersion
+	}
+	v := s.Version
+	if idx := strings.Index(v, "+replaced-"); idx > 0 {
+		return v[:idx]
+	}
+	if idx := strings.Index(v, "#r"); idx > 0 {
+		return v[:idx]
+	}
+	return v
+}
+
+func maxInt(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
+}
+
+// applyCorrelatedAlert synthesizes a top-priority alert when multiple independent
+// security signals co-occur in the same release (e.g., new high-entropy binary +
+// telemetry endpoint + host fingerprinting).
+func applyCorrelatedAlert(rep *model.DiffReport) {
+	var hasOpaque, hasTelemetry, hasRecon, hasSensitivePerm, hasNewExec bool
+	var components []string
+	var locations []string
+	seenLoc := map[string]bool{}
+	addLoc := func(p string) {
+		if p != "" && !seenLoc[p] && len(locations) < 4 {
+			seenLoc[p] = true
+			locations = append(locations, p)
+		}
+	}
+
+	for _, f := range rep.Findings {
+		switch f.Category {
+		case "opaque_payload":
+			if !hasOpaque {
+				hasOpaque = true
+				components = append(components, "new high-entropy/opaque binary")
+			}
+			addLoc(f.Path)
+		case "api_endpoint", "network_domain":
+			if f.Severity == model.SeverityHigh {
+				if !hasTelemetry {
+					hasTelemetry = true
+					components = append(components, "new telemetry/device-check endpoint")
+				}
+			}
+		case "host_recon":
+			if !hasRecon {
+				hasRecon = true
+				components = append(components, "new host-recon/fingerprinting signal")
+			}
+			if f.Evidence != nil {
+				addLoc(f.Evidence.Location)
+			}
+		case "entitlements", "privacy_permissions":
+			if f.Severity == model.SeverityCritical {
+				if !hasSensitivePerm {
+					hasSensitivePerm = true
+					components = append(components, "new sensitive OS permission")
+				}
+			}
+		case "native_binary", "wasm_module":
+			if !hasNewExec {
+				hasNewExec = true
+			}
+		}
+	}
+
+	// Trigger correlation on high-signal compound combinations:
+	// 1. Opaque/encrypted binary + (telemetry endpoint OR host-recon)
+	// 2. Sensitive OS permission + host-recon + (new executable OR telemetry)
+	correlated := (hasOpaque && (hasTelemetry || hasRecon)) ||
+		(hasSensitivePerm && hasRecon && (hasNewExec || hasTelemetry))
+	if !correlated {
+		return
+	}
+
+	rep.CorrelatedAlert = true
+	rep.Findings = append([]model.Finding{{
+		Severity:   model.SeverityCritical,
+		Confidence: model.ConfidenceHigh,
+		Category:   "correlated_alert",
+		Title:      fmt.Sprintf("Correlated multi-signal alert: %s", strings.Join(components, " + ")),
+		Detail:     "Multiple co-occurring capability and telemetry/payload signals changed together in this release — warrants priority investigation.",
+		Evidence: &model.FindingEvidence{
+			Location:      strings.Join(locations, ", "),
+			EvidenceType:  "Cross-signal release correlation",
+			RuntimeStatus: "Unverified (static analysis)",
+		},
+	}}, rep.Findings...)
+}
+
+// collectNotableRemovals surfaces when previously flagged high-entropy binaries,
+// sensitive permissions, executable host-recon signals, or sensitive telemetry
+// endpoints disappear in a subsequent release.
+func collectNotableRemovals(rep *model.DiffReport) {
+	for _, f := range rep.RemovedFiles {
+		if f.HighEntropy {
+			rep.NotableRemovals = append(rep.NotableRemovals, model.Finding{
+				Severity:   model.SeverityInfo,
+				Confidence: model.ConfidenceHigh,
+				Category:   "notable_removal",
+				Title:      fmt.Sprintf("Previously flagged high-entropy binary removed: %s", f.Path),
+				Detail:     fmt.Sprintf("kind=%s previous_size=%s entropy=%.3f", f.Kind, humanBytes(f.Size), f.Entropy),
+				Path:       f.Path,
+			})
+		}
+	}
+	for k := range rep.RemovedEntitlements {
+		if isSensitiveEntitlement(k) {
+			rep.NotableRemovals = append(rep.NotableRemovals, model.Finding{
+				Severity:   model.SeverityInfo,
+				Confidence: model.ConfidenceHigh,
+				Category:   "notable_removal",
+				Title:      fmt.Sprintf("Sensitive macOS entitlement removed/disabled: %s", k),
+			})
+		}
+	}
+	for k := range rep.RemovedPrivacyKeys {
+		rep.NotableRemovals = append(rep.NotableRemovals, model.Finding{
+			Severity:   model.SeverityInfo,
+			Confidence: model.ConfidenceHigh,
+			Category:   "notable_removal",
+			Title:      fmt.Sprintf("macOS privacy permission prompt removed: %s", k),
+		})
+	}
+	for _, r := range rep.RemovedRecon {
+		if isNoise, _ := analyze.ClassifyReconNoise(r.Files); isNoise {
+			continue
+		}
+		rep.NotableRemovals = append(rep.NotableRemovals, model.Finding{
+			Severity:   model.SeverityInfo,
+			Confidence: model.ConfidenceMedium,
+			Category:   "notable_removal",
+			Title:      fmt.Sprintf("Host-recon signal removed (%s): %s", r.Category, r.Signal),
+		})
+	}
+	for _, ep := range rep.RemovedEndpoints {
+		if isSensitiveEndpoint(ep) {
+			rep.NotableRemovals = append(rep.NotableRemovals, model.Finding{
+				Severity:   model.SeverityInfo,
+				Confidence: model.ConfidenceMedium,
+				Category:   "notable_removal",
+				Title:      fmt.Sprintf("Sensitive telemetry/device-check endpoint removed: %s", ep),
+			})
+		}
 	}
 }
 

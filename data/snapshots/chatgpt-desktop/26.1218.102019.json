@@ -1,12 +1,35 @@
 {
-  "schema_version": "1",
+  "schema_version": "2",
+  "analyzer_version": "0.4.0",
   "target": "ChatGPT / Codex Desktop",
   "version": "26.1218.102019",
+  "upstream_version": "26.1218.102019",
+  "artifact_revision": 1,
   "bundle_id": "com.openai.codex",
   "source_path": "https://persistent.oaistatic.com/codex-app-prod/ChatGPT-darwin-arm64-26.1218.102019.zip",
+  "source_type": "sparkle_appcast",
   "kind": "macos_app",
-  "scanned_at": "2026-12-29T22:12:47.450261Z",
-  "duration_ms": 4630,
+  "arch": "arm64",
+  "scan_status": "COMPLETE",
+  "provenance": {
+    "artifact_sha256": "83c14e62bf4930b4bdc5b4c9898b6d4db389dbd9c1c976a88b4837afef9372cd",
+    "artifact_size": 746945049,
+    "download_url": "https://persistent.oaistatic.com/codex-app-prod/ChatGPT-darwin-arm64-26.1218.102019.zip",
+    "published_at": "2026-12-28T16:15:30Z",
+    "etag": "\"0x8DF64FE26558396\"",
+    "last_modified": "Mon, 28 Dec 2026 16:18:03 GMT",
+    "channel": "sparkle_appcast",
+    "arch": "arm64"
+  },
+  "signing": {
+    "team_id": "2DC432GLL2",
+    "authority": "Developer ID Application: OpenAI OpCo, LLC (2DC432GLL2)",
+    "identifier": "com.openai.codex",
+    "signature_valid": true,
+    "verify_detail": "valid (codesign --verify --strict)"
+  },
+  "scanned_at": "2026-12-30T03:51:23.429311Z",
+  "duration_ms": 4812,
   "entitlements": {
     "com.apple.application-identifier": "2DC432GLL2.com.openai.codex",
     "com.apple.developer.aps-environment": "production",
@@ -1559,6 +1582,7 @@
     "yaml.org"
   ],
   "endpoints": [
+    "/backend-api",
     "/backend-api/accounts/check/v4-2023-04-27",
     "/backend-api/aip/connectors",
     "/backend-api/aip/ledger/credit/connection",
@@ -1593,16 +1617,12 @@
     "/backend-api/pages/realtime-broker/u0s/ws",
     "/backend-api/persimmon/evaluate",
     "/backend-api/persimmon/reminders/opened",
-    "/backend-api/sentinel/sdk.js",
     "/backend-api/subscriptions/update",
     "/backend-api/telemetry/sentry",
     "/backend-api/wham",
     "/backend-api/wham/shared_threads",
     "/backend-api/widget_server_action",
     "/backend-api/widget_server_action/public",
-    "/v1/metricsCUA_REPL_BROWSER_ENVTransport",
-    "/v1/responsesDirectory",
-    "/v1/responsesworkload",
     "/v1/telemetry/intake"
   ],
   "recon_signals": [
@@ -1614,7 +1634,7 @@
         "Contents/Resources/cua_node/bin/node",
         "Contents/Resources/cua_node/lib/node_modules/@oai/browser-desktop/scripts/browser-service-core.mjs",
         "Contents/Resources/plugins/openai-bundled/plugins/browser/scripts/browser-service.mjs",
-        "Contents/Resources/webview.asar::webview/assets/dotnet.native.nkx7lyg3eq.js"
+        "Contents/Resources/webview.asar::webview/assets/pdf.worker.min.d29b389ea8.mjs"
       ]
     },
     {
