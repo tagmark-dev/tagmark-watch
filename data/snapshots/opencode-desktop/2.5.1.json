@@ -1,15 +1,26 @@
 {
   "schema_version": "2",
-  "analyzer_version": "0.4.0",
+  "analyzer_version": "0.5.0",
   "target": "OpenCode Desktop",
   "version": "2.5.1",
   "upstream_version": "2.5.1",
   "artifact_revision": 1,
   "bundle_id": "ai.opencode.desktop",
   "source_path": "https://github.com/anomalyco/opencode/releases/download/v2.5.1/opencode-desktop-mac-arm64.dmg",
+  "source_type": "github_release",
   "kind": "macos_app",
   "arch": "arm64",
   "scan_status": "COMPLETE",
+  "provenance": {
+    "artifact_sha256": "a0c5b7981a1b026d828ba0967e16af62df78311c4cb1ce20cd5206ee8972636c",
+    "artifact_size": 348380860,
+    "download_url": "https://github.com/anomalyco/opencode/releases/download/v2.5.1/opencode-desktop-mac-arm64.dmg",
+    "published_at": "2026-12-09T20:39:51Z",
+    "etag": "\"0x8DF56347F6A6DF5\"",
+    "last_modified": "Wed, 09 Dec 2026 20:39:18 GMT",
+    "channel": "github_release",
+    "arch": "arm64"
+  },
   "signing": {
     "team_id": "5NZ4Q7NXJ4",
     "authority": "Developer ID Application: Anomaly Innovations, Inc. (5NZ4Q7NXJ4)",
@@ -17,8 +28,9 @@
     "signature_valid": true,
     "verify_detail": "valid (codesign --verify --strict)"
   },
-  "scanned_at": "2026-12-30T04:38:56Z",
-  "duration_ms": 2833,
+  "scanned_at": "2026-12-31T04:50:58.144256Z",
+  "retrospective": true,
+  "duration_ms": 3005,
   "entitlements": {
     "com.apple.security.cs.allow-jit": "true",
     "com.apple.security.device.audio-input": "true",
@@ -181,7 +193,8 @@
     "asar_entries": 11883,
     "native_binaries": 9,
     "wasm_modules": 4,
-    "opaque_high_entropy": 0
+    "opaque_high_entropy": 0,
+    "content_check_only": 249
   },
   "domains": [
     "0.gravatar.com",
@@ -657,7 +670,6 @@
     "downloads.mailchimp.com",
     "dpm.demdex.net",
     "drafts.css-houdini.org",
-    "drafts.csswg.org",
     "ds-4047.kxcdn.com",
     "ds.uncn.jp",
     "dsp.adfarm1.adition.com",
@@ -1915,33 +1927,33 @@
       "category": "dynamic_loader",
       "signal": "WebAssembly.compile",
       "files": [
+        "Contents/Resources/app.asar::node_modules/@sentry/server-utils/build/cjs/vendored/@apm-js-collab/code-transformer-bundler-plugins/dist/esm/core-dC9TN3Ev.js",
+        "Contents/Resources/app.asar::node_modules/@sentry/server-utils/build/esm/vendored/@apm-js-collab/code-transformer-bundler-plugins/dist/esm/core-dC9TN3Ev.js",
         "Contents/Resources/app.asar::node_modules/cjs-module-lexer/dist/lexer.js",
         "Contents/Resources/app.asar::node_modules/cjs-module-lexer/dist/lexer.mjs",
-        "Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.cjs",
-        "Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.minimal.cjs",
-        "Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.minimal.js"
+        "Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.minimal.cjs"
       ]
     },
     {
       "category": "dynamic_loader",
       "signal": "WebAssembly.instantiate",
       "files": [
+        "Contents/Resources/app.asar::node_modules/@sentry/server-utils/build/cjs/vendored/@apm-js-collab/code-transformer-bundler-plugins/dist/esm/core-dC9TN3Ev.js",
+        "Contents/Resources/app.asar::node_modules/@sentry/server-utils/build/esm/vendored/@apm-js-collab/code-transformer-bundler-plugins/dist/esm/core-dC9TN3Ev.js",
         "Contents/Resources/app.asar::node_modules/cjs-module-lexer/dist/lexer.js",
         "Contents/Resources/app.asar::node_modules/cjs-module-lexer/dist/lexer.mjs",
-        "Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.cjs",
-        "Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.minimal.cjs",
-        "Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.minimal.js"
+        "Contents/Resources/app.asar::node_modules/web-features/data.json"
       ]
     },
     {
       "category": "hardware_fingerprint",
       "signal": "/etc/machine-id",
       "files": [
+        "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esm/detectors/platform/node/machine-id/getMachineId-linux.js",
+        "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esm/semconv.js",
         "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esnext/detectors/platform/node/machine-id/getMachineId-linux.js",
         "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esnext/semconv.js",
-        "Contents/Resources/app.asar::node_modules/@opentelemetry/semantic-conventions/build/esm/stable_attributes.js",
-        "Contents/Resources/app.asar::node_modules/@opentelemetry/semantic-conventions/build/esnext/stable_attributes.js",
-        "Contents/Resources/app.asar::node_modules/@opentelemetry/semantic-conventions/build/src/stable_attributes.js"
+        "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/src/semconv.js"
       ]
     },
     {
@@ -1969,17 +1981,5 @@
         "Contents/Resources/app.asar::out/renderer/assets/bat-qdxAdBWQ.js"
       ]
     }
-  ],
-  "source_type": "github_release",
-  "retrospective": true,
-  "provenance": {
-    "artifact_sha256": "a0c5b7981a1b026d828ba0967e16af62df78311c4cb1ce20cd5206ee8972636c",
-    "artifact_size": 348380860,
-    "download_url": "https://github.com/anomalyco/opencode/releases/download/v2.5.1/opencode-desktop-mac-arm64.dmg",
-    "published_at": "2026-12-09T20:39:51Z",
-    "etag": "\"0x8DF56347F6A6DF5\"",
-    "last_modified": "Wed, 09 Dec 2026 20:39:18 GMT",
-    "channel": "github_release",
-    "arch": "arm64"
-  }
+  ]
 }

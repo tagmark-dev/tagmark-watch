@@ -1,6 +1,6 @@
 {
   "schema_version": "2",
-  "analyzer_version": "0.4.0",
+  "analyzer_version": "0.5.0",
   "target": "Claude Code",
   "version": "2.1.358",
   "upstream_version": "2.1.358",
@@ -14,7 +14,7 @@
     "artifact_sha256": "bb345530426aaeb2bf1b40647c33735f4f14af0ba16f0ff03e4e618aa07310ee",
     "artifact_size": 160566728,
     "download_url": "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-arm64/-/claude-code-darwin-arm64-2.1.358.tgz",
-    "published_at": "2026-12-30T03:50:31.397903Z",
+    "published_at": "2026-12-24T03:45:46.127Z",
     "etag": "\"1e4b2158a749b3b3ac6626d9935e14c9\"",
     "last_modified": "Thu, 24 Dec 2026 03:45:02 GMT",
     "channel": "npm",
@@ -27,8 +27,8 @@
     "signature_valid": true,
     "verify_detail": "valid (codesign --verify --strict)"
   },
-  "scanned_at": "2026-12-30T03:50:35.226246Z",
-  "duration_ms": 1007,
+  "scanned_at": "2026-12-31T04:44:26.418336Z",
+  "duration_ms": 939,
   "entitlements": {
     "com.apple.security.automation.apple-events": "true",
     "com.apple.security.cs.allow-jit": "true",
@@ -148,6 +148,13 @@
     "/v1/metrics"
   ],
   "recon_signals": [
+    {
+      "category": "dynamic_loader",
+      "signal": "WebAssembly.compile",
+      "files": [
+        "platform/claude"
+      ]
+    },
     {
       "category": "dynamic_loader",
       "signal": "WebAssembly.instantiate",

@@ -1,15 +1,26 @@
 {
   "schema_version": "2",
-  "analyzer_version": "0.4.0",
+  "analyzer_version": "0.5.0",
   "target": "OpenCode Desktop",
   "version": "2.6.7",
   "upstream_version": "2.6.7",
   "artifact_revision": 1,
   "bundle_id": "ai.opencode.desktop",
   "source_path": "https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-desktop-mac-arm64.dmg",
+  "source_type": "github_release",
   "kind": "macos_app",
   "arch": "arm64",
   "scan_status": "COMPLETE",
+  "provenance": {
+    "artifact_sha256": "b2a4ae8edd7df5692b5a5550aed2f7fd7307be54ec7cff7daf91d3514c3afdb6",
+    "artifact_size": 177564091,
+    "download_url": "https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-desktop-mac-arm64.dmg",
+    "published_at": "2026-12-22T10:06:34Z",
+    "etag": "\"0x8DF60133CAD076E\"",
+    "last_modified": "Tue, 22 Dec 2026 10:06:24 GMT",
+    "channel": "github_release",
+    "arch": "arm64"
+  },
   "signing": {
     "team_id": "5NZ4Q7NXJ4",
     "authority": "Developer ID Application: Anomaly Innovations, Inc. (5NZ4Q7NXJ4)",
@@ -17,8 +28,9 @@
     "signature_valid": true,
     "verify_detail": "valid (codesign --verify --strict)"
   },
-  "scanned_at": "2026-12-30T04:44:49Z",
-  "duration_ms": 1266,
+  "scanned_at": "2026-12-31T04:51:45.17828Z",
+  "retrospective": true,
+  "duration_ms": 1261,
   "entitlements": {
     "com.apple.security.device.audio-input": "true"
   },
@@ -192,7 +204,8 @@
     "asar_entries": 0,
     "native_binaries": 2,
     "wasm_modules": 0,
-    "opaque_high_entropy": 2
+    "opaque_high_entropy": 2,
+    "content_check_only": 5
   },
   "domains": [
     "a.co",
@@ -242,7 +255,6 @@
     "babeljs.io",
     "beacon.claude-ai.staging.ant.dev",
     "bit.ly",
-    "blog.example.dev",
     "bun.com",
     "cdn.jsdelivr.net",
     "chatgpt.com",
@@ -262,7 +274,6 @@
     "dns.iroh.link",
     "docs.anthropic.com",
     "docs.aws.amazon.com",
-    "docs.example.dev",
     "docs.expo.dev",
     "eslint.org",
     "feross.org",
@@ -345,17 +356,5 @@
         "Contents/MacOS/OpenCode"
       ]
     }
-  ],
-  "source_type": "github_release",
-  "retrospective": true,
-  "provenance": {
-    "artifact_sha256": "b2a4ae8edd7df5692b5a5550aed2f7fd7307be54ec7cff7daf91d3514c3afdb6",
-    "artifact_size": 177564091,
-    "download_url": "https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-desktop-mac-arm64.dmg",
-    "published_at": "2026-12-22T10:06:34Z",
-    "etag": "\"0x8DF60133CAD076E\"",
-    "last_modified": "Tue, 22 Dec 2026 10:06:24 GMT",
-    "channel": "github_release",
-    "arch": "arm64"
-  }
+  ]
 }

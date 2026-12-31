@@ -1,12 +1,36 @@
 {
-  "schema_version": "1",
+  "schema_version": "2",
+  "analyzer_version": "0.5.0",
   "target": "T3 Code",
   "version": "0.1.16",
+  "upstream_version": "0.1.16",
+  "artifact_revision": 1,
   "bundle_id": "com.t3tools.t3code",
-  "source_path": "T3 Code (Beta).app",
+  "source_path": "https://github.com/pingdotgg/t3code/releases/download/v0.1.16/T3-Code-0.1.16-arm64.dmg",
+  "source_type": "github_release",
   "kind": "macos_app",
-  "scanned_at": "2026-12-29T21:24:38.145733Z",
-  "duration_ms": 1887,
+  "arch": "arm64",
+  "scan_status": "COMPLETE",
+  "provenance": {
+    "artifact_sha256": "d4225bddd776ae8bb5fa1bde427b5289a15313f2bda5cba86378a24942c3a9e6",
+    "artifact_size": 261412566,
+    "download_url": "https://github.com/pingdotgg/t3code/releases/download/v0.1.16/T3-Code-0.1.16-arm64.dmg",
+    "published_at": "2026-12-12T12:02:00Z",
+    "etag": "\"0x8DF5847AE196C01\"",
+    "last_modified": "Sat, 12 Dec 2026 12:01:39 GMT",
+    "channel": "github_release",
+    "arch": "arm64"
+  },
+  "signing": {
+    "team_id": "ARK85ZXQ4Z",
+    "authority": "Developer ID Application: T3 Tools, Inc. (ARK85ZXQ4Z)",
+    "identifier": "com.t3tools.t3code",
+    "signature_valid": true,
+    "verify_detail": "valid (codesign --verify --strict)"
+  },
+  "scanned_at": "2026-12-31T04:50:02.145627Z",
+  "retrospective": true,
+  "duration_ms": 2541,
   "entitlements": {
     "com.apple.application-identifier": "ARK85ZXQ4Z.com.t3tools.t3code",
     "com.apple.developer.associated-domains": "[webcredentials:clerk.t3.codes]",
@@ -447,7 +471,8 @@
     "asar_entries": 3241,
     "native_binaries": 35,
     "wasm_modules": 16,
-    "opaque_high_entropy": 0
+    "opaque_high_entropy": 0,
+    "content_check_only": 30
   },
   "domains": [
     "101arrowz.github.io",
@@ -700,13 +725,22 @@
   "recon_signals": [
     {
       "category": "dynamic_loader",
+      "signal": "WebAssembly.compile",
+      "files": [
+        "Contents/Resources/app.asar::apps/server/dist/client/assets/document.worker-NE-9k9f1.js",
+        "Contents/Resources/app.asar::apps/server/dist/client/assets/docxWorker-JFQixB6U.js",
+        "Contents/Resources/app.asar::apps/server/dist/client/assets/spreadsheet.worker-BdUxZFw8.js"
+      ]
+    },
+    {
+      "category": "dynamic_loader",
       "signal": "WebAssembly.instantiate",
       "files": [
         "Contents/Resources/app.asar::apps/server/dist/client/assets/chunk-MWMN7JD7-Bimv0jTc.js",
-        "Contents/Resources/app.asar::apps/server/dist/client/assets/chunk-Z6FYQ34A-Dv9i42cu.js",
-        "Contents/Resources/app.asar::apps/server/dist/client/assets/docxWorker-JFQixB6U.js",
-        "Contents/Resources/app.asar::apps/server/dist/client/assets/pdf.worker.min-CjEcRF4W.mjs",
-        "Contents/Resources/app.asar::apps/server/dist/client/assets/presentation.worker-DXtwGjQf.js"
+        "Contents/Resources/app.asar::apps/server/dist/client/assets/document.worker-NE-9k9f1.js",
+        "Contents/Resources/app.asar::apps/server/dist/client/assets/engine-oniguruma-DzGftIh0.js",
+        "Contents/Resources/app.asar::apps/server/dist/client/assets/spreadsheet.worker-BdUxZFw8.js",
+        "Contents/Resources/app.asar::apps/server/dist/client/assets/sql-wasm-browser-D-JBtTmD.js"
       ]
     },
     {

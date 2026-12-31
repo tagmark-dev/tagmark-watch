@@ -2,7 +2,7 @@ package model
 
 import "time"
 
-const AnalyzerVersion = "0.4.0"
+const AnalyzerVersion = "0.5.0"
 
 const (
 	ScanStatusComplete = "COMPLETE"
@@ -22,7 +22,7 @@ type ArtifactProvenance struct {
 	ArtifactSHA256 string    `json:"artifact_sha256,omitempty"`
 	ArtifactSize   int64     `json:"artifact_size,omitempty"`
 	DownloadURL    string    `json:"download_url,omitempty"`
-	PublishedAt    time.Time `json:"published_at,omitempty"`
+	PublishedAt    time.Time `json:"published_at,omitzero"`
 	ETag           string    `json:"etag,omitempty"`
 	LastModified   string    `json:"last_modified,omitempty"`
 	Channel        string    `json:"channel,omitempty"`
@@ -81,6 +81,9 @@ type ScanStats struct {
 	NativeBinaries int   `json:"native_binaries"`
 	WasmModules    int   `json:"wasm_modules"`
 	OpaqueHighEnt  int   `json:"opaque_high_entropy"`
+	// Files in stock runtime frameworks and localization bundles: hashed and entropy-checked,
+	// but not listed or searched for strings, and not counted in TotalFiles.
+	ContentCheckOnly int `json:"content_check_only,omitempty"`
 }
 
 type FileEntry struct {
@@ -128,7 +131,7 @@ type DiffReport struct {
 	Target              string    `json:"target"`
 	FromVersion         string    `json:"from_version"`
 	ToVersion           string    `json:"to_version"`
-	PublishedAt         time.Time `json:"published_at,omitempty"`  // when vendor released ToVersion
+	PublishedAt         time.Time `json:"published_at,omitzero"`  // when vendor released ToVersion
 	GeneratedAt         time.Time `json:"generated_at"`            // when Tagmark Watch actually analyzed this diff
 	Retrospective       bool      `json:"retrospective,omitempty"` // true when ToVersion was backfilled after release
 	RiskLevel           Severity  `json:"risk_level"`

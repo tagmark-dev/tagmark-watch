@@ -1,6 +1,6 @@
 {
   "schema_version": "2",
-  "analyzer_version": "0.4.0",
+  "analyzer_version": "0.5.0",
   "target": "ChatGPT / Codex Desktop",
   "version": "26.1218.102019",
   "upstream_version": "26.1218.102019",
@@ -28,8 +28,8 @@
     "signature_valid": true,
     "verify_detail": "valid (codesign --verify --strict)"
   },
-  "scanned_at": "2026-12-30T03:51:23.429311Z",
-  "duration_ms": 4812,
+  "scanned_at": "2026-12-31T04:44:57.038816Z",
+  "duration_ms": 5248,
   "entitlements": {
     "com.apple.application-identifier": "2DC432GLL2.com.openai.codex",
     "com.apple.developer.aps-environment": "production",
@@ -611,6 +611,14 @@
       "entropy": 6.788
     },
     {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/browser-desktop/scripts/browser-accessibility.wasm.br",
+      "kind": "opaque_bin",
+      "size": 3518837,
+      "sha256": "7c259605202ba9a460d76823044039c863c70ae4d6241fa79f5c7f3d01a38027",
+      "entropy": 8,
+      "high_entropy": true
+    },
+    {
       "path": "Contents/Resources/cua_node/lib/node_modules/@oai/browser-desktop/scripts/zxing_reader.wasm",
       "kind": "wasm",
       "size": 1065866,
@@ -905,6 +913,14 @@
       "entropy": 6.334
     },
     {
+      "path": "Contents/Resources/plugins/openai-bundled/plugins/browser/scripts/browser-accessibility.wasm.br",
+      "kind": "opaque_bin",
+      "size": 3518837,
+      "sha256": "7c259605202ba9a460d76823044039c863c70ae4d6241fa79f5c7f3d01a38027",
+      "entropy": 8,
+      "high_entropy": true
+    },
+    {
       "path": "Contents/Resources/plugins/openai-bundled/plugins/browser/scripts/zxing_reader.wasm",
       "kind": "wasm",
       "size": 1065866,
@@ -1179,6 +1195,14 @@
       "entropy": 5.896
     },
     {
+      "path": "Contents/Resources/webview.asar::webview/assets/orbit-character-0c00b3b7469cd4fd/runtime/orbit-characters.data",
+      "kind": "opaque_bin",
+      "size": 1826737,
+      "sha256": "788d0a82d45c53fb2f5e020fcac0f5dc0b3c619e553a1a25d4ee42d273fd2ddb",
+      "entropy": 7.958,
+      "high_entropy": true
+    },
+    {
       "path": "Contents/Resources/webview.asar::webview/assets/orbit-character-0c00b3b7469cd4fd/runtime/orbit-characters.wasm",
       "kind": "wasm",
       "size": 6425015,
@@ -1207,7 +1231,8 @@
     "asar_entries": 15858,
     "native_binaries": 77,
     "wasm_modules": 41,
-    "opaque_high_entropy": 1
+    "opaque_high_entropy": 4,
+    "content_check_only": 433
   },
   "domains": [
     "ab.chatgpt.com",
@@ -1321,7 +1346,6 @@
     "dotenvx.com",
     "download.gnome.org",
     "downloads.xiph.org",
-    "drafts.csswg.org",
     "drive.google.com",
     "dropbox.com",
     "ecpat.se",
@@ -1628,13 +1652,24 @@
   "recon_signals": [
     {
       "category": "dynamic_loader",
+      "signal": "WebAssembly.compile",
+      "files": [
+        "Contents/Resources/codex-cli/bin/codex-code-mode-host",
+        "Contents/Resources/cua_node/bin/node",
+        "Contents/Resources/cua_node/lib/node_modules/@oai/browser-desktop/scripts/browser-service-core.mjs",
+        "Contents/Resources/plugins/openai-bundled/plugins/browser/scripts/browser-service.mjs",
+        "Contents/Resources/webview.asar::webview/assets/dotnet.js"
+      ]
+    },
+    {
+      "category": "dynamic_loader",
       "signal": "WebAssembly.instantiate",
       "files": [
         "Contents/Resources/codex-cli/bin/codex-code-mode-host",
         "Contents/Resources/cua_node/bin/node",
         "Contents/Resources/cua_node/lib/node_modules/@oai/browser-desktop/scripts/browser-service-core.mjs",
         "Contents/Resources/plugins/openai-bundled/plugins/browser/scripts/browser-service.mjs",
-        "Contents/Resources/webview.asar::webview/assets/pdf.worker.min.d29b389ea8.mjs"
+        "Contents/Resources/webview.asar::webview/assets/dotnet.runtime.33y5wagaqd.js"
       ]
     },
     {

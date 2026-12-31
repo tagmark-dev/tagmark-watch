@@ -1,6 +1,6 @@
 {
   "schema_version": "2",
-  "analyzer_version": "0.4.0",
+  "analyzer_version": "0.5.0",
   "target": "Claude Desktop",
   "version": "20.10192.1",
   "upstream_version": "20.10192.1",
@@ -28,8 +28,8 @@
     "signature_valid": true,
     "verify_detail": "valid (codesign --verify --strict)"
   },
-  "scanned_at": "2026-12-30T03:50:58.596929Z",
-  "duration_ms": 3293,
+  "scanned_at": "2026-12-31T04:46:06.436045Z",
+  "duration_ms": 3456,
   "entitlements": {
     "com.apple.application-identifier": "Q6L2SF6YDW.com.anthropic.claudefordesktop",
     "com.apple.developer.associated-domains": "[webcredentials:claude.ai]",
@@ -1263,7 +1263,8 @@
     "asar_entries": 9802,
     "native_binaries": 29,
     "wasm_modules": 128,
-    "opaque_high_entropy": 0
+    "opaque_high_entropy": 0,
+    "content_check_only": 262
   },
   "domains": [
     "academy.claude.com",
@@ -1515,11 +1516,22 @@
   "recon_signals": [
     {
       "category": "dynamic_loader",
+      "signal": "WebAssembly.compile",
+      "files": [
+        "Contents/Frameworks/libScriptText.dylib",
+        "Contents/Resources/app.asar::.vite/build/index.chunk-ff2j44fz.js",
+        "Contents/Resources/app.asar::.vite/build/index.chunk-l5t0pxec.js",
+        "Contents/Resources/ion-dist.asar::assets/v1/38ecea76a6e3b1a4a6fff4e45e1fb713064a0903b565db89-Bk3aZ1v4.js",
+        "Contents/Resources/ion-dist.asar::assets/v1/c2a6d07ee-MwWadL3p.js"
+      ]
+    },
+    {
+      "category": "dynamic_loader",
       "signal": "WebAssembly.instantiate",
       "files": [
         "Contents/Frameworks/libScriptText.dylib",
         "Contents/Resources/app.asar::.vite/build/frame-local-worker/frameLocalWorker.js",
-        "Contents/Resources/app.asar::.vite/build/index.chunk-i4k8a0an.js",
+        "Contents/Resources/app.asar::.vite/build/index.chunk-6eg53sns.js",
         "Contents/Resources/app.asar::.vite/build/index.chunk-md4c0qml.js",
         "Contents/Resources/app.asar::resources/office365-mcp/pdf.worker.mjs"
       ]

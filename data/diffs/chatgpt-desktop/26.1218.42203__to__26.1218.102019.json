@@ -3,28 +3,17 @@
   "from_version": "26.1218.42203",
   "to_version": "26.1218.102019",
   "published_at": "2026-12-28T16:15:30Z",
-  "generated_at": "2026-12-30T04:54:51.400071Z",
-  "risk_level": "medium",
+  "generated_at": "2026-12-31T04:52:09.466705Z",
+  "risk_level": "info",
   "scan_status": "COMPLETE",
   "summary": {
     "critical": 0,
     "high": 0,
-    "medium": 1,
+    "medium": 0,
     "low": 0,
     "info": 0
   },
-  "findings": [
-    {
-      "severity": "medium",
-      "confidence": "medium",
-      "category": "api_endpoint",
-      "title": "New API/telemetry endpoint path: /backend-api",
-      "evidence": {
-        "evidence_type": "Static path string extraction",
-        "runtime_status": "Unverified (static analysis)"
-      }
-    }
-  ],
+  "findings": null,
   "modified_files": [
     {
       "path": "Contents/Frameworks/Sparkle.framework/Versions/B/Autoupdate",
@@ -1096,25 +1085,5 @@
       "old_sha256": "f04021257ee168f138eaf327a37da2ec86663c97db4a6248baafbbc2e2fd2134",
       "new_sha256": "a86afd07a59a80f4f4f2c980f919725d1f862be4206926edbe06f2d278ecbaa1"
     }
-  ],
-  "added_endpoints": [
-    "/backend-api"
-  ],
-  "removed_endpoints": [
-    "/backend-api/a",
-    "/backend-api/aura/browser-use-metadataturn",
-    "/backend-api/client_requestfailed",
-    "/backend-api/codex",
-    "/backend-api/codexmodel",
-    "/backend-api/conversation/voice/skydive/feedback/complete",
-    "/backend-api/could",
-    "/backend-api/event",
-    "/backend-api/events/stream",
-    "/backend-api/failed",
-    "/backend-api/internal",
-    "/backend-api/plugins/export/curated.tmp/pluginsgit",
-    "/backend-api/tbo/primary",
-    "/backend-api/tungstenite",
-    "/backend-api/wham/usage"
   ]
 }

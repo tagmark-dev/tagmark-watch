@@ -1,15 +1,26 @@
 {
   "schema_version": "2",
-  "analyzer_version": "0.4.0",
+  "analyzer_version": "0.5.0",
   "target": "Claude Desktop",
   "version": "19.56994.1",
   "upstream_version": "19.56994.1",
   "artifact_revision": 1,
   "bundle_id": "com.anthropic.claudefordesktop",
   "source_path": "https://downloads.claude.ai/releases/darwin/universal/19.56994.1/Claude-2725f49e33ce3f892f8eaae5d66e86c1209260b5.zip",
+  "source_type": "squirrel_json",
   "kind": "macos_app",
   "arch": "universal",
   "scan_status": "COMPLETE",
+  "provenance": {
+    "artifact_sha256": "078c6bf89f18f7174b26f31be14d6e5671c6d6ffc8ff56f40f096a74af9126d2",
+    "artifact_size": 415996499,
+    "download_url": "https://downloads.claude.ai/releases/darwin/universal/19.56994.1/Claude-2725f49e33ce3f892f8eaae5d66e86c1209260b5.zip",
+    "published_at": "2026-12-22T18:15:41Z",
+    "etag": "\"e693b17ecafc2f9e5fc4b37410f3d660\"",
+    "last_modified": "Tue, 22 Dec 2026 18:15:41 GMT",
+    "channel": "squirrel_json",
+    "arch": "universal"
+  },
   "signing": {
     "team_id": "Q6L2SF6YDW",
     "authority": "Developer ID Application: Anthropic PBC (Q6L2SF6YDW)",
@@ -17,8 +28,9 @@
     "signature_valid": true,
     "verify_detail": "valid (codesign --verify --strict)"
   },
-  "scanned_at": "2026-12-30T04:19:40Z",
-  "duration_ms": 3361,
+  "scanned_at": "2026-12-31T04:45:28.585582Z",
+  "retrospective": true,
+  "duration_ms": 3280,
   "entitlements": {
     "com.apple.application-identifier": "Q6L2SF6YDW.com.anthropic.claudefordesktop",
     "com.apple.developer.associated-domains": "[webcredentials:claude.ai]",
@@ -1260,7 +1272,8 @@
     "asar_entries": 9166,
     "native_binaries": 29,
     "wasm_modules": 128,
-    "opaque_high_entropy": 1
+    "opaque_high_entropy": 1,
+    "content_check_only": 262
   },
   "domains": [
     "academy.claude.com",
@@ -1517,7 +1530,7 @@
         "Contents/Resources/app.asar::.vite/build/heavy-work-worker/heavyWorkWorker.js",
         "Contents/Resources/app.asar::.vite/build/index.chunk-e6djxt7l.js",
         "Contents/Resources/app.asar::.vite/build/index.chunk-i4pmpaju.js",
-        "Contents/Resources/ion-dist.asar::assets/v1/cf926b3e2-IalLOfWQ.js"
+        "Contents/Resources/ion-dist.asar::assets/v1/c2a6d07ee-DGPZb6yb.js"
       ]
     },
     {
@@ -1617,17 +1630,5 @@
         "Contents/Resources/ion-dist.asar::assets/v1/c221f58f5-DlO2iTZH.js"
       ]
     }
-  ],
-  "source_type": "squirrel_json",
-  "provenance": {
-    "artifact_sha256": "078c6bf89f18f7174b26f31be14d6e5671c6d6ffc8ff56f40f096a74af9126d2",
-    "artifact_size": 415996499,
-    "download_url": "https://downloads.claude.ai/releases/darwin/universal/19.56994.1/Claude-2725f49e33ce3f892f8eaae5d66e86c1209260b5.zip",
-    "published_at": "2026-12-22T18:15:41Z",
-    "channel": "squirrel_json",
-    "arch": "universal",
-    "last_modified": "Tue, 22 Dec 2026 18:15:41 GMT",
-    "etag": "\"e693b17ecafc2f9e5fc4b37410f3d660\""
-  },
-  "retrospective": true
+  ]
 }

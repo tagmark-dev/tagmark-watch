@@ -1,6 +1,6 @@
 {
   "schema_version": "2",
-  "analyzer_version": "0.4.0",
+  "analyzer_version": "0.5.0",
   "target": "T3 Code",
   "version": "0.1.18",
   "upstream_version": "0.1.18",
@@ -28,8 +28,8 @@
     "signature_valid": true,
     "verify_detail": "valid (codesign --verify --strict)"
   },
-  "scanned_at": "2026-12-30T03:52:19.142729Z",
-  "duration_ms": 2276,
+  "scanned_at": "2026-12-31T04:50:20.151704Z",
+  "duration_ms": 2431,
   "entitlements": {
     "com.apple.application-identifier": "ARK85ZXQ4Z.com.t3tools.t3code",
     "com.apple.developer.associated-domains": "[webcredentials:clerk.t3.codes]",
@@ -456,7 +456,8 @@
     "asar_entries": 3735,
     "native_binaries": 34,
     "wasm_modules": 15,
-    "opaque_high_entropy": 0
+    "opaque_high_entropy": 0,
+    "content_check_only": 30
   },
   "domains": [
     "101arrowz.github.io",
@@ -550,7 +551,6 @@
     "docs.x.ai",
     "downloads.claude.ai",
     "downloads.cursor.com",
-    "drafts.csswg.org",
     "duckduckgo.com",
     "eemeli.org",
     "emscripten.org",
@@ -559,7 +559,6 @@
     "feross.org",
     "floating-ui.com",
     "fontsource.org",
-    "foo.com",
     "force-color.org",
     "freesound.org",
     "fsf.org",
@@ -713,13 +712,24 @@
   "recon_signals": [
     {
       "category": "dynamic_loader",
-      "signal": "WebAssembly.instantiate",
+      "signal": "WebAssembly.compile",
       "files": [
         "Contents/Resources/app.asar::apps/server/dist/client/assets/ThreadTerminalDrawer-CGWzE4yf.js",
-        "Contents/Resources/app.asar::apps/server/dist/client/assets/engine-oniguruma-DzGftIh0.js",
-        "Contents/Resources/app.asar::apps/server/dist/client/assets/presentation.worker-D1JxNCWr.js",
+        "Contents/Resources/app.asar::apps/server/dist/client/assets/document.worker-BGiyaI-g.js",
+        "Contents/Resources/app.asar::apps/server/dist/client/assets/spreadsheet.worker-DymHprIY.js",
         "Contents/Resources/app.asar::apps/server/dist/dist-B6tLvokb.mjs",
         "Contents/Resources/app.asar::apps/server/dist/wasm-edit-DMAh-GH3.mjs"
+      ]
+    },
+    {
+      "category": "dynamic_loader",
+      "signal": "WebAssembly.instantiate",
+      "files": [
+        "Contents/Resources/app.asar::apps/server/dist/client/assets/engine-oniguruma-BKxMPX5h.js",
+        "Contents/Resources/app.asar::apps/server/dist/client/assets/presentation.worker-D1JxNCWr.js",
+        "Contents/Resources/app.asar::apps/server/dist/client/assets/wasm-BIsO-97Z.js",
+        "Contents/Resources/app.asar::apps/server/dist/client/assets/wasm-Qg7ALq3X.js",
+        "Contents/Resources/app.asar::apps/server/dist/dist-B6tLvokb.mjs"
       ]
     },
     {

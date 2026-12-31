@@ -1,15 +1,26 @@
 {
   "schema_version": "2",
-  "analyzer_version": "0.4.0",
+  "analyzer_version": "0.5.0",
   "target": "Claude Desktop",
   "version": "20.10192.0",
   "upstream_version": "20.10192.0",
   "artifact_revision": 1,
   "bundle_id": "com.anthropic.claudefordesktop",
   "source_path": "https://downloads.claude.ai/releases/darwin/universal/20.10192.0/Claude-35bae62d8dfb7e99f3f7794e6d95be862c94a78d.zip",
+  "source_type": "squirrel_json",
   "kind": "macos_app",
   "arch": "universal",
   "scan_status": "COMPLETE",
+  "provenance": {
+    "artifact_sha256": "dce5a9a374fbfee39200322bb0d0381e0b398ff8f1d1828a4792c87dc38283ca",
+    "artifact_size": 432764198,
+    "download_url": "https://downloads.claude.ai/releases/darwin/universal/20.10192.0/Claude-35bae62d8dfb7e99f3f7794e6d95be862c94a78d.zip",
+    "published_at": "2026-12-29T19:36:31Z",
+    "etag": "\"ac845283b9fa29d505627e2624063bc0\"",
+    "last_modified": "Tue, 29 Dec 2026 19:36:31 GMT",
+    "channel": "squirrel_json",
+    "arch": "universal"
+  },
   "signing": {
     "team_id": "Q6L2SF6YDW",
     "authority": "Developer ID Application: Anthropic PBC (Q6L2SF6YDW)",
@@ -17,8 +28,9 @@
     "signature_valid": true,
     "verify_detail": "valid (codesign --verify --strict)"
   },
-  "scanned_at": "2026-12-30T04:19:40Z",
-  "duration_ms": 3191,
+  "scanned_at": "2026-12-31T04:45:53.445376Z",
+  "retrospective": true,
+  "duration_ms": 3473,
   "entitlements": {
     "com.apple.application-identifier": "Q6L2SF6YDW.com.anthropic.claudefordesktop",
     "com.apple.developer.associated-domains": "[webcredentials:claude.ai]",
@@ -1252,7 +1264,8 @@
     "asar_entries": 9802,
     "native_binaries": 29,
     "wasm_modules": 128,
-    "opaque_high_entropy": 0
+    "opaque_high_entropy": 0,
+    "content_check_only": 262
   },
   "domains": [
     "academy.claude.com",
@@ -1509,8 +1522,8 @@
         "Contents/Frameworks/libScriptText.dylib",
         "Contents/Resources/app.asar::.vite/build/index.chunk-ff2j44fz.js",
         "Contents/Resources/app.asar::.vite/build/index.chunk-l5t0pxec.js",
-        "Contents/Resources/ion-dist.asar::assets/v1/ca18442af-CaR_bpWa.js",
-        "Contents/Resources/ion-dist.asar::assets/v1/ccb048cf2-BP6YITd4.js"
+        "Contents/Resources/ion-dist.asar::assets/engineWorker-8LzaP-5N.js",
+        "Contents/Resources/ion-dist.asar::assets/v1/b9f8983416cde3de7e900c24fcd3063a7c4b7c2db396c843-rO7uS7oM.js"
       ]
     },
     {
@@ -1518,10 +1531,10 @@
       "signal": "WebAssembly.instantiate",
       "files": [
         "Contents/Frameworks/libScriptText.dylib",
+        "Contents/Resources/app.asar::.vite/build/frame-local-worker/frameLocalWorker.js",
         "Contents/Resources/app.asar::.vite/build/index.chunk-6eg53sns.js",
         "Contents/Resources/app.asar::.vite/build/index.chunk-i4k8a0an.js",
-        "Contents/Resources/app.asar::.vite/build/index.chunk-md4c0qml.js",
-        "Contents/Resources/app.asar::resources/office365-mcp/pdf.worker.mjs"
+        "Contents/Resources/app.asar::.vite/build/index.chunk-md4c0qml.js"
       ]
     },
     {
@@ -1601,17 +1614,5 @@
         "Contents/Resources/ion-dist.asar::assets/v1/c221f58f5-ftvn1BUJ.js"
       ]
     }
-  ],
-  "source_type": "squirrel_json",
-  "provenance": {
-    "artifact_sha256": "dce5a9a374fbfee39200322bb0d0381e0b398ff8f1d1828a4792c87dc38283ca",
-    "artifact_size": 432764198,
-    "download_url": "https://downloads.claude.ai/releases/darwin/universal/20.10192.0/Claude-35bae62d8dfb7e99f3f7794e6d95be862c94a78d.zip",
-    "published_at": "2026-12-29T19:36:31Z",
-    "channel": "squirrel_json",
-    "arch": "universal",
-    "last_modified": "Tue, 29 Dec 2026 19:36:31 GMT",
-    "etag": "\"ac845283b9fa29d505627e2624063bc0\""
-  },
-  "retrospective": true
+  ]
 }

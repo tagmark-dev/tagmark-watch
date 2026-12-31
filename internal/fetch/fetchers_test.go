@@ -7,7 +7,10 @@ import (
 	"encoding/hex"
 	"io"
 	"net/http"
+	"net/http/httptest"
+	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/tagmark-dev/tagmark-watch/internal/fetch"
 )
@@ -203,5 +206,75 @@ func TestResolveNPMWithPlatformPackage(t *testing.T) {
 	}
 	if rel.CompanionFilename != "claude-code-2.1.358.tgz" || rel.CompanionURL == "" {
 		t.Fatalf("expected companion wrapper tarball, got %+v", rel)
+	}
+}
+
+func TestNPMReleaseDateIsPublishTimeNotCheckTime(t *testing.T) {
+	const pkg = "/@anthropic-ai/claude-code"
+	serve := func(withTime bool) *fetch.Client {
+		client := fetch.NewClient()
+		client.HTTP = &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			code, body := http.StatusOK, ""
+			switch {
+			case r.URL.Path == pkg+"/latest":
+				body = `{"version":"2.1.358","dist":{"tarball":"https://registry.npmjs.org/x/-/x-2.1.358.tgz"}}`
+			case r.URL.Path == pkg && withTime:
+				body = `{"time":{"2.1.357":"2026-12-23T00:00:00.000Z","2.1.358":"2026-12-24T03:45:46.127Z"}}`
+			default:
+				code = http.StatusNotFound
+			}
+			return &http.Response{StatusCode: code, Header: make(http.Header), Body: io.NopCloser(bytes.NewReader([]byte(body))), Request: r}, nil
+		})}
+		return client
+	}
+	target := fetch.TargetConfig{ID: "claude-code", Source: fetch.SourceConfig{Type: "npm", Package: "@anthropic-ai/claude-code"}}
+
+	rel, err := serve(true).ResolveLatest(context.Background(), target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := time.Date(2026, 12, 24, 3, 45, 46, 127e6, time.UTC); !rel.PublishedAt.Equal(want) {
+		t.Fatalf("PublishedAt = %v, want %v", rel.PublishedAt, want)
+	}
+
+	rel, err = serve(false).ResolveLatest(context.Background(), target)
+	if err != nil {
+		t.Fatalf("a missing publish time must not fail the release: %v", err)
+	}
+	if !rel.PublishedAt.IsZero() {
+		t.Fatalf("unknown publish time must stay empty, got %v", rel.PublishedAt)
+	}
+}
+
+func TestFeedsWithoutDatesLeaveReleaseDateEmpty(t *testing.T) {
+	cask, err := fetch.ParseHomebrewCask("x", []byte(`{"version":"1.0","url":"https://example.com/a.dmg"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	api, err := fetch.ParseJSONAPI("x", []byte(`{"version":"1.0","url":"https://example.com/a.dmg"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !cask.PublishedAt.IsZero() || !api.PublishedAt.IsZero() {
+		t.Fatalf("expected empty release dates, got cask=%v json_api=%v", cask.PublishedAt, api.PublishedAt)
+	}
+}
+
+func TestDownloadKeepsRequestedNameAcrossRedirect(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/v1/app.dmg" {
+			http.Redirect(w, r, "/storage/63557dad-6dcb-4b8a", http.StatusFound)
+			return
+		}
+		_, _ = w.Write([]byte("image"))
+	}))
+	defer srv.Close()
+
+	dl, err := fetch.NewClient().Download(context.Background(), &fetch.Release{DownloadURL: srv.URL + "/v1/app.dmg"}, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := filepath.Base(dl.Path); got != "app.dmg" {
+		t.Fatalf("expected app.dmg, got %s", got)
 	}
 }

@@ -3,7 +3,7 @@
   "from_version": "2.6.7",
   "to_version": "2.7.0",
   "published_at": "2026-12-29T08:51:22Z",
-  "generated_at": "2026-12-30T04:54:51.411464Z",
+  "generated_at": "2026-12-31T04:52:09.474779Z",
   "risk_level": "info",
   "scan_status": "COMPLETE",
   "summary": {
@@ -14,14 +14,6 @@
     "info": 0
   },
   "findings": null,
-  "notable_removals": [
-    {
-      "severity": "info",
-      "confidence": "medium",
-      "category": "notable_removal",
-      "title": "Host-recon signal removed (dynamic_loader): WebAssembly.compile"
-    }
-  ],
   "modified_files": [
     {
       "path": "Contents/Info.plist",
@@ -72,15 +64,6 @@
       "new_entropy": 5.163,
       "old_sha256": "1cbcad5376ee398a2fbcde797aceff590eb4347af061ba352fa6398b944f4bbf",
       "new_sha256": "75f193ccda9821dd16658ea860d7f2af2aa381c02a0b4afe548c4a9470fedef4"
-    }
-  ],
-  "removed_recon": [
-    {
-      "category": "dynamic_loader",
-      "signal": "WebAssembly.compile",
-      "files": [
-        "Contents/Resources/opencode-cli"
-      ]
     }
   ]
 }

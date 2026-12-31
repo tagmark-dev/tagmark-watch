@@ -343,3 +343,32 @@ func writeFile(t *testing.T, p string, data []byte) {
 		t.Fatal(err)
 	}
 }
+
+func TestBareParentOfKnownEndpointsIsNotANewEndpoint(t *testing.T) {
+	from := &model.Snapshot{Version: "1", Endpoints: []string{"/backend-api/codex/models", "/v1/messages"}}
+	to := &model.Snapshot{Version: "2", Endpoints: []string{"/backend-api", "/backend-api/codex/models", "/v1/messages", "/v1/mess", "/api/newthing"}}
+	var titles []string
+	for _, f := range diff.Compare(from, to).Findings {
+		if f.Category == "api_endpoint" {
+			titles = append(titles, f.Title)
+		}
+	}
+	joined := strings.Join(titles, "\n")
+	if strings.Contains(joined, "/backend-api") {
+		t.Fatalf("parent of already-known paths reported as new: %v", titles)
+	}
+	if !strings.Contains(joined, "/api/newthing") {
+		t.Fatalf("genuinely new endpoint missing: %v", titles)
+	}
+}
+
+func TestDifferentAnalyzerVersionsRefuseDiff(t *testing.T) {
+	from := &model.Snapshot{Version: "1", AnalyzerVersion: "0.4.0"}
+	to := &model.Snapshot{Version: "2", AnalyzerVersion: "0.5.0", Domains: []string{"new.example.io"}}
+	if ok, reason := diff.CompatibleForDiff(from, to); ok || !strings.Contains(reason, "analyzer changed") {
+		t.Fatalf("expected analyzer mismatch to refuse the diff, got ok=%v reason=%q", ok, reason)
+	}
+	if rep := diff.Compare(from, to); !rep.BaselineReset || len(rep.Findings) != 0 {
+		t.Fatalf("expected a fresh baseline with no findings, got %+v", rep)
+	}
+}

@@ -1575,7 +1575,7 @@ const targetTmpl = `{{define "page"}}<!doctype html>
 
   {{if .OpaqueFiles}}
   <h2 id="opaque-files">Flagged high-entropy files ({{len .OpaqueFiles}})</h2>
-  <p class="section-note">Files with Shannon entropy &ge; 7.5 that do not match standard ZIP, GZIP, media, font, or 3D archive headers. High entropy can indicate encryption, custom compression, or packed assets.</p>
+  <p class="section-note">Files with Shannon entropy &ge; 7.5 whose content does not start with a recognized archive, media, font, native-code, or Apple format header. High entropy can indicate encryption, custom compression (Brotli files have no header to recognize), or packed assets.</p>
   <div class="table-shell">
     <div class="clients-wrap" tabindex="0" role="region" aria-labelledby="opaque-files">
       <table class="clients-table data-table">
@@ -2073,7 +2073,7 @@ const aboutTmpl = `{{define "page"}}<!doctype html>
     <tbody>
       <tr>
         <th>1. Fetch</th>
-        <td>Polls vendor update feeds (Squirrel JSON, Sparkle appcasts, GitHub Releases, npm registries including platform-specific binary packages, and direct vendor APIs). Records original artifact SHA-256, byte size, channel, architecture, and vendor release timestamp.</td>
+        <td>Polls vendor update feeds (Squirrel JSON, Sparkle appcasts, GitHub Releases, npm registries including platform-specific binary packages, and direct vendor APIs). Records original artifact SHA-256, byte size, channel, architecture, and the vendor's release date where the feed provides one.</td>
       </tr>
       <tr>
         <th>2. Unpack</th>
@@ -2095,7 +2095,7 @@ const aboutTmpl = `{{define "page"}}<!doctype html>
     <tbody>
       <tr>
         <th>Opaque &amp; encrypted payloads</th>
-        <td>Flags newly added or modified high-entropy unknown binaries (Shannon entropy &ge; 7.5) while filtering standard ZIP, GZIP, media, font, and 3D assets by magic bytes.</td>
+        <td>Flags newly added or modified high-entropy unknown binaries (Shannon entropy &ge; 7.5) of 4 KB or more. Files are judged by content, never by name: only a recognized archive, media, font, native-code, or Apple format header exempts one.</td>
       </tr>
       <tr>
         <th>WebAssembly &amp; native modules</th>
@@ -2151,9 +2151,15 @@ const aboutTmpl = `{{define "page"}}<!doctype html>
   <ul class="doc-list">
     <li><strong>Structural changes only, not runtime proof:</strong> Static binary strings, entitlements, and high-entropy files establish what shipped inside the vendor package—not whether a code path executed or transmitted data at runtime.</li>
     <li><strong>Absence is not a guarantee:</strong> A dash (<code>—</code>) in the comparison matrix means no matching entitlement or <code>Info.plist</code> declaration was found. Actual access depends on macOS permissions, runtime behavior, and execution context (CLIs inherit permissions granted to their host terminal).</li>
+    <li><strong>What the high-entropy check can miss:</strong> Data given a fake header of a recognized format; data inside a recognized file, such as an encrypted ZIP entry or a blob in a native binary; files under 4 KB; and encrypted data stored in a low-entropy form such as Base64.</li>
+    <li><strong>Reduced checks in stock components:</strong> Electron/Chromium frameworks, <code>.lproj</code> folders, and <code>_CodeSignature</code> get the high-entropy check only. Their files are not listed or searched for strings, and new native binaries there are not reported. Media and font files are not searched for strings.</li>
+    <li><strong>Gaps between releases:</strong> Feeds are polled every 6 hours, so a build that a vendor replaces between polls may not be recorded.</li>
     <li><strong>Retrospective vs. live scans:</strong> Every release distinguishes the vendor's release date (<code>Released</code>) from when Tagmark Watch inspected it (<code>Scanned</code>). Historical backfills are labeled <code>RETROSPECTIVE</code> and excluded from live alert feeds.</li>
     <li><strong>Metadata only:</strong> Stored snapshots contain hashes, sizes, entropy scores, permission keys, and indicator strings—never proprietary vendor source code or user data.</li>
   </ul>
+
+  <h2>Credit</h2>
+  <p class="doc-p">The December 2026 <code>umber-finch.bin</code> payload in Claude Desktop was discovered and publicly disclosed by <a href="https://github.com/LiteLoaderCC" rel="noopener">LiteLoaderCC</a> on December 26, 2026. Tagmark Watch was started on December 29, after that disclosure. Its Claude Desktop reports for earlier builds are a retrospective check of whether generic static rules would flag the file, not an independent discovery.</p>
 
   <h2>Alerts and feeds</h2>
   <div class="feeds-list">
@@ -2254,7 +2260,7 @@ const matrixTmpl = `{{define "page"}}<!doctype html>
   <div class="page-head">
     <h1 class="page-title" id="matrix-heading">Compare clients</h1>
   </div>
-  <p class="lead">Declared macOS entitlements, privacy permissions, and unrecognized high-entropy files across every tracked AI client's latest verified release.</p>
+  <p class="lead">Declared macOS entitlements, privacy permissions, and unrecognized high-entropy files across every tracked AI client's latest recorded release.</p>
 
   <div class="matrix-legend">
     <div class="matrix-legend-items">

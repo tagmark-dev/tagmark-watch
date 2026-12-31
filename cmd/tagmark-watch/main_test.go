@@ -90,3 +90,13 @@ func TestResolveSkippedHealthPreservesDownloadFailureBeforeRescan(t *testing.T) 
 		t.Fatalf("expected LastSuccessAt unchanged, got %v", got.LastSuccessAt)
 	}
 }
+
+func TestSyncExitCodeSeparatesPartialFromTotalFailure(t *testing.T) {
+	for _, c := range []struct{ attempted, failures, want int }{
+		{6, 0, 0}, {6, 1, exitPartialFailure}, {6, 5, exitPartialFailure}, {6, 6, 1}, {1, 1, 1},
+	} {
+		if got := syncExitCode(c.attempted, c.failures); got != c.want {
+			t.Errorf("syncExitCode(%d, %d) = %d, want %d", c.attempted, c.failures, got, c.want)
+		}
+	}
+}

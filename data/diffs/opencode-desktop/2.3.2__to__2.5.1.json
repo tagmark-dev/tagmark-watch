@@ -3,14 +3,14 @@
   "from_version": "2.3.2",
   "to_version": "2.5.1",
   "published_at": "2026-12-09T20:39:51Z",
-  "generated_at": "2026-12-30T04:54:51.402061Z",
+  "generated_at": "2026-12-31T04:52:09.467907Z",
   "retrospective": true,
   "risk_level": "critical",
   "scan_status": "COMPLETE",
   "summary": {
     "critical": 1,
     "high": 1,
-    "medium": 11,
+    "medium": 10,
     "low": 0,
     "info": 0
   },
@@ -37,18 +37,6 @@
       "evidence": {
         "location": "Contents/Resources/app.asar.unpacked/node_modules/@yuuang/ffi-rs-darwin-arm64/ffi-rs.darwin-arm64.node",
         "evidence_type": "Executable binary magic-byte detection",
-        "runtime_status": "Unverified (static analysis)"
-      }
-    },
-    {
-      "severity": "medium",
-      "confidence": "medium",
-      "category": "host_recon",
-      "title": "New dynamic_loader indicator: WebAssembly.compile",
-      "detail": "files: Contents/Resources/app.asar::node_modules/cjs-module-lexer/dist/lexer.js, Contents/Resources/app.asar::node_modules/cjs-module-lexer/dist/lexer.mjs, Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.cjs, Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.minimal.cjs, Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.minimal.js",
-      "evidence": {
-        "location": "Contents/Resources/app.asar::node_modules/cjs-module-lexer/dist/lexer.js, Contents/Resources/app.asar::node_modules/cjs-module-lexer/dist/lexer.mjs, Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.cjs, Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.minimal.cjs, Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.minimal.js",
-        "evidence_type": "Static binary/script string reference",
         "runtime_status": "Unverified (static analysis)"
       }
     },
@@ -810,21 +798,5 @@
     "www.xpersona.co",
     "xxapi.ai",
     "zro.moonmath.ai"
-  ],
-  "removed_endpoints": [
-    "/backend-api/codex"
-  ],
-  "added_recon": [
-    {
-      "category": "dynamic_loader",
-      "signal": "WebAssembly.compile",
-      "files": [
-        "Contents/Resources/app.asar::node_modules/cjs-module-lexer/dist/lexer.js",
-        "Contents/Resources/app.asar::node_modules/cjs-module-lexer/dist/lexer.mjs",
-        "Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.cjs",
-        "Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.minimal.cjs",
-        "Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.minimal.js"
-      ]
-    }
   ]
 }

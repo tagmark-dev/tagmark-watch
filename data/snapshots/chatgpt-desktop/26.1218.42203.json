@@ -1,12 +1,36 @@
 {
-  "schema_version": "1",
+  "schema_version": "2",
+  "analyzer_version": "0.5.0",
   "target": "ChatGPT / Codex Desktop",
   "version": "26.1218.42203",
+  "upstream_version": "26.1218.42203",
+  "artifact_revision": 1,
   "bundle_id": "com.openai.codex",
-  "source_path": "ChatGPT.app",
+  "source_path": "https://persistent.oaistatic.com/codex-app-prod/ChatGPT-darwin-arm64-26.1218.42203.zip",
+  "source_type": "sparkle_appcast",
   "kind": "macos_app",
-  "scanned_at": "2026-12-29T21:24:30.180556Z",
-  "duration_ms": 5584,
+  "arch": "arm64",
+  "scan_status": "COMPLETE",
+  "provenance": {
+    "artifact_sha256": "c29daddbbfee77613fb01fd17740d09a851e10795064a6216086036274f81f6b",
+    "artifact_size": 746923703,
+    "download_url": "https://persistent.oaistatic.com/codex-app-prod/ChatGPT-darwin-arm64-26.1218.42203.zip",
+    "published_at": "2026-12-22T16:42:45Z",
+    "etag": "\"0x8DF604AEAC7CF3F\"",
+    "last_modified": "Tue, 22 Dec 2026 16:44:59 GMT",
+    "channel": "sparkle_appcast",
+    "arch": "arm64"
+  },
+  "signing": {
+    "team_id": "2DC432GLL2",
+    "authority": "Developer ID Application: OpenAI OpCo, LLC (2DC432GLL2)",
+    "identifier": "com.openai.codex",
+    "signature_valid": true,
+    "verify_detail": "valid (codesign --verify --strict)"
+  },
+  "scanned_at": "2026-12-31T04:44:37.988056Z",
+  "retrospective": true,
+  "duration_ms": 5144,
   "entitlements": {
     "com.apple.application-identifier": "2DC432GLL2.com.openai.codex",
     "com.apple.developer.aps-environment": "production",
@@ -588,6 +612,14 @@
       "entropy": 6.788
     },
     {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@oai/browser-desktop/scripts/browser-accessibility.wasm.br",
+      "kind": "opaque_bin",
+      "size": 3518837,
+      "sha256": "7c259605202ba9a460d76823044039c863c70ae4d6241fa79f5c7f3d01a38027",
+      "entropy": 8,
+      "high_entropy": true
+    },
+    {
       "path": "Contents/Resources/cua_node/lib/node_modules/@oai/browser-desktop/scripts/zxing_reader.wasm",
       "kind": "wasm",
       "size": 1065866,
@@ -882,6 +914,14 @@
       "entropy": 6.334
     },
     {
+      "path": "Contents/Resources/plugins/openai-bundled/plugins/browser/scripts/browser-accessibility.wasm.br",
+      "kind": "opaque_bin",
+      "size": 3518837,
+      "sha256": "7c259605202ba9a460d76823044039c863c70ae4d6241fa79f5c7f3d01a38027",
+      "entropy": 8,
+      "high_entropy": true
+    },
+    {
       "path": "Contents/Resources/plugins/openai-bundled/plugins/browser/scripts/zxing_reader.wasm",
       "kind": "wasm",
       "size": 1065866,
@@ -1156,6 +1196,14 @@
       "entropy": 5.896
     },
     {
+      "path": "Contents/Resources/webview.asar::webview/assets/orbit-character-0c00b3b7469cd4fd/runtime/orbit-characters.data",
+      "kind": "opaque_bin",
+      "size": 1826737,
+      "sha256": "788d0a82d45c53fb2f5e020fcac0f5dc0b3c619e553a1a25d4ee42d273fd2ddb",
+      "entropy": 7.958,
+      "high_entropy": true
+    },
+    {
       "path": "Contents/Resources/webview.asar::webview/assets/orbit-character-0c00b3b7469cd4fd/runtime/orbit-characters.wasm",
       "kind": "wasm",
       "size": 6425015,
@@ -1184,7 +1232,8 @@
     "asar_entries": 15858,
     "native_binaries": 77,
     "wasm_modules": 41,
-    "opaque_high_entropy": 1
+    "opaque_high_entropy": 4,
+    "content_check_only": 433
   },
   "domains": [
     "ab.chatgpt.com",
@@ -1298,7 +1347,6 @@
     "dotenvx.com",
     "download.gnome.org",
     "downloads.xiph.org",
-    "drafts.csswg.org",
     "drive.google.com",
     "dropbox.com",
     "ecpat.se",
@@ -1559,9 +1607,7 @@
     "yaml.org"
   ],
   "endpoints": [
-    "/backend-api/Invalid",
-    "/backend-api/User",
-    "/backend-api/a",
+    "/backend-api",
     "/backend-api/accounts/check/v4-2023-04-27",
     "/backend-api/aip/connectors",
     "/backend-api/aip/ledger/credit/connection",
@@ -1579,26 +1625,15 @@
     "/backend-api/aip/ledger/tax_documents",
     "/backend-api/aip/ledger/tax_prep",
     "/backend-api/aip/ledger/widgets",
-    "/backend-api/aura/browser-use-metadataturn",
-    "/backend-api/client_requestfailed",
-    "/backend-api/codex",
     "/backend-api/codex/sites/git",
-    "/backend-api/codexmodel",
     "/backend-api/conversation",
-    "/backend-api/conversation/voice/skydive/feedback/complete",
-    "/backend-api/could",
     "/backend-api/ecosystem/call_mcp",
     "/backend-api/estuary/content",
     "/backend-api/estuary/public_content/enc",
-    "/backend-api/event",
-    "/backend-api/events/stream",
     "/backend-api/explore/feed/dil",
     "/backend-api/explore/interactions",
     "/backend-api/explore/interactions/batch",
-    "/backend-api/failed",
-    "/backend-api/internal",
     "/backend-api/learning/courses",
-    "/backend-api/loggoals.max_goal_token_budget",
     "/backend-api/me",
     "/backend-api/messaging/personal-cyber/onboarding",
     "/backend-api/music/play",
@@ -1607,24 +1642,26 @@
     "/backend-api/pages/realtime-broker/u0s/ws",
     "/backend-api/persimmon/evaluate",
     "/backend-api/persimmon/reminders/opened",
-    "/backend-api/plugins/export/curated.tmp/pluginsgit",
-    "/backend-api/sentinel/sdk.js",
     "/backend-api/subscriptions/update",
-    "/backend-api/tbo/primary",
     "/backend-api/telemetry/sentry",
-    "/backend-api/tungstenite",
     "/backend-api/wham",
-    "/backend-api/wham/app/appcastarm64app_versionos-versionplan_typeversion",
     "/backend-api/wham/shared_threads",
-    "/backend-api/wham/usage",
     "/backend-api/widget_server_action",
     "/backend-api/widget_server_action/public",
-    "/v1/metricsCUA_REPL_BROWSER_ENVTransport",
-    "/v1/responsesDirectory",
-    "/v1/responsesworkload",
     "/v1/telemetry/intake"
   ],
   "recon_signals": [
+    {
+      "category": "dynamic_loader",
+      "signal": "WebAssembly.compile",
+      "files": [
+        "Contents/Resources/codex-cli/bin/codex-code-mode-host",
+        "Contents/Resources/cua_node/bin/node",
+        "Contents/Resources/cua_node/lib/node_modules/@oai/browser-desktop/scripts/browser-service-core.mjs",
+        "Contents/Resources/plugins/openai-bundled/plugins/browser/scripts/browser-service.mjs",
+        "Contents/Resources/webview.asar::webview/assets/async/643520.96a4ad0aa9.js"
+      ]
+    },
     {
       "category": "dynamic_loader",
       "signal": "WebAssembly.instantiate",

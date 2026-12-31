@@ -10,6 +10,11 @@ import (
 	"strings"
 )
 
+const (
+	highEntropyMinSize   = 4096
+	highEntropyThreshold = 7.5
+)
+
 // FileDigest holds streaming hash, byte size, entropy, and magic classification.
 type FileDigest struct {
 	Kind        string
@@ -40,15 +45,16 @@ var opaqueExts = map[string]bool{
 	".payload": true,
 }
 
-// Known benign Chromium/Electron/macOS runtime data files.
+// Known Chromium/Electron/macOS runtime data files, listed so ordinary builds don't report
+// them as unknown data. The name does not exempt them from the high-entropy check.
 var ignoredKnownFiles = map[string]bool{
-	"coderesources":                true,
-	"icudtl.dat":                   true,
-	"snapshot_blob.bin":            true,
-	"v8_context_snapshot.bin":      true,
-	"v8_context_snapshot.arm64.bin": true,
+	"coderesources":                  true,
+	"icudtl.dat":                     true,
+	"snapshot_blob.bin":              true,
+	"v8_context_snapshot.bin":        true,
+	"v8_context_snapshot.arm64.bin":  true,
 	"v8_context_snapshot.x86_64.bin": true,
-	"gpu_shader_cache.bin":         true,
+	"gpu_shader_cache.bin":           true,
 }
 
 // ClassifyAndDigest streams a reader once to compute SHA-256, Shannon entropy,
@@ -88,15 +94,24 @@ func ClassifyAndDigest(name string, r io.Reader, onChunk func(chunk []byte)) (Fi
 	}
 
 	ent := shannonEntropy(counts, total)
-	kind := classifyFile(name, header[:headerLen], ent)
-	ext := strings.ToLower(filepath.Ext(name))
+	hdr := header[:headerLen]
+	kind := classifyFile(name, hdr, ent)
 
-	// Flag opaque/unknown/encrypted payloads with high Shannon entropy (>= 7.5)
-	// that are NOT standard compressed media/font/archive formats.
+	// Flag unexplained high-entropy content. A filename or extension is never enough to
+	// explain it: only recognized content (native code, or a known media/font/archive
+	// header) is exempt, so an encrypted payload named "logo.png" is flagged like any other.
 	highEnt := false
-	if total >= 4096 && ent >= 7.5 && !compressedAssetExts[ext] {
-		if kind == "opaque_bin" || kind == "binary" || kind == "wasm" {
+	if total >= highEntropyMinSize && ent >= highEntropyThreshold {
+		switch kind {
+		case "wasm":
 			highEnt = true
+		case "asar":
+			// Entries are classified individually; an unparseable archive marks the scan PARTIAL.
+		default:
+			if !isNativeCode(hdr) && !isStandardArchiveOrMedia(hdr) && !matchesDeclaredFormat(name, hdr) {
+				kind = "opaque_bin"
+				highEnt = true
+			}
 		}
 	}
 
@@ -173,22 +188,82 @@ func classifyFile(name string, hdr []byte, entropy float64) string {
 	return "other"
 }
 
+// isStandardArchiveOrMedia recognizes formats whose header is distinctive enough to trust
+// whatever the file is called.
 func isStandardArchiveOrMedia(hdr []byte) bool {
-	if len(hdr) < 4 {
-		return false
+	for _, magic := range standardMagics {
+		if bytes.HasPrefix(hdr, magic) {
+			return true
+		}
 	}
 	if len(hdr) >= 8 && bytes.Equal(hdr[4:8], []byte("ftyp")) {
 		return true // MP4 / M4A / MOV / HEIC
 	}
-	return bytes.Equal(hdr[:4], []byte{'P', 'K', 0x03, 0x04}) || // ZIP (.skill, .docx, .xlsx, .pptx)
-		bytes.Equal(hdr[:2], []byte{0x1f, 0x8b}) || // GZIP
-		bytes.Equal(hdr[:4], []byte{0x28, 0xb5, 0x2f, 0xfd}) || // ZSTD
-		bytes.Equal(hdr[:4], []byte{0x89, 'P', 'N', 'G'}) || // PNG
-		bytes.Equal(hdr[:3], []byte{0xff, 0xd8, 0xff}) || // JPEG
-		bytes.Equal(hdr[:4], []byte{'%', 'P', 'D', 'F'}) || // PDF
-		bytes.Equal(hdr[:4], []byte{'w', 'O', 'F', '2'}) || // WOFF2
-		bytes.Equal(hdr[:4], []byte{'w', 'O', 'F', 'F'}) || // WOFF
-		bytes.Equal(hdr[:4], []byte("glTF")) // GLB 3D model
+	if len(hdr) >= 12 && bytes.Equal(hdr[:4], []byte("RIFF")) {
+		switch string(hdr[8:12]) {
+		case "WEBP", "WAVE", "AVI ":
+			return true
+		}
+	}
+	return false
+}
+
+var standardMagics = [][]byte{
+	{'P', 'K', 0x03, 0x04},             // ZIP (.skill, .docx, .xlsx, .pptx, .usdz)
+	{0x1f, 0x8b},                       // GZIP
+	{0x28, 0xb5, 0x2f, 0xfd},           // ZSTD
+	{0xfd, '7', 'z', 'X', 'Z', 0x00},   // XZ
+	{'7', 'z', 0xbc, 0xaf, 0x27, 0x1c}, // 7z
+	[]byte("BZh"),                      // BZIP2
+	{0x89, 'P', 'N', 'G', '\r', '\n'},  // PNG
+	{0xff, 0xd8, 0xff},                 // JPEG
+	[]byte("GIF87a"), []byte("GIF89a"), // GIF
+	[]byte("icns"),     // Apple icon
+	[]byte("BOMStore"), // Apple asset catalog (.car)
+	[]byte("bplist00"),
+	[]byte("%PDF"),                 // PDF
+	[]byte("wOF2"), []byte("wOFF"), // WOFF2 / WOFF
+	[]byte("OTTO"), []byte("ttcf"), // OpenType / TrueType collection
+	[]byte("glTF"),                 // GLB 3D model
+	[]byte("ID3"),                  // MP3 with tags
+	[]byte("OggS"), []byte("fLaC"), // OGG / Opus / FLAC
+	{0x1a, 0x45, 0xdf, 0xa3}, // WebM / Matroska
+}
+
+// matchesDeclaredFormat covers formats whose header is too short or generic to trust on its
+// own: the extension and the header must agree.
+func matchesDeclaredFormat(name string, hdr []byte) bool {
+	has := func(magics ...[]byte) bool {
+		for _, m := range magics {
+			if bytes.HasPrefix(hdr, m) {
+				return true
+			}
+		}
+		return false
+	}
+	if filepath.Base(name) == "CodeResources" {
+		return has([]byte("s8ch")) // Apple notarization ticket stapled to the bundle
+	}
+	switch strings.ToLower(filepath.Ext(name)) {
+	case ".ttf":
+		return has([]byte{0x00, 0x01, 0x00, 0x00}, []byte("true"))
+	case ".ico":
+		return has([]byte{0x00, 0x00, 0x01, 0x00})
+	case ".mp3":
+		return has([]byte{0xff, 0xfb}, []byte{0xff, 0xfa}, []byte{0xff, 0xf3}, []byte{0xff, 0xf2})
+	case ".aac":
+		return has([]byte{0xff, 0xf1}, []byte{0xff, 0xf9}, []byte("ADIF"))
+	case ".pfb":
+		return has([]byte{0x80, 0x01})
+	case ".pak":
+		return has([]byte{4, 0, 0, 0}, []byte{5, 0, 0, 0}) // Chromium resource pack v4 / v5
+	}
+	return false
+}
+
+// isNativeCode reports whether the header is a Mach-O, ELF, or PE executable.
+func isNativeCode(hdr []byte) bool {
+	return isMachO(hdr) || bytes.HasPrefix(hdr, []byte{0x7f, 'E', 'L', 'F'}) || bytes.HasPrefix(hdr, []byte{'M', 'Z'})
 }
 
 func isMachO(hdr []byte) bool {

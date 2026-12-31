@@ -137,8 +137,13 @@ func (c *Client) Download(ctx context.Context, rel *Release, destDir string) (*D
 
 	filename := rel.Filename
 	if filename == "" {
-		if u, err := url.Parse(finalURL); err == nil {
-			filename = path.Base(u.Path)
+		// Prefer the requested URL: GitHub redirects to storage URLs named by a random ID, and
+		// unpacking depends on the file extension.
+		filename = path.Base(req.URL.Path)
+		if path.Ext(filename) == "" {
+			if u, err := url.Parse(finalURL); err == nil {
+				filename = path.Base(u.Path)
+			}
 		}
 	}
 	if filename == "" || filename == "/" || filename == "." {
@@ -199,8 +204,18 @@ func (c *Client) getBytes(ctx context.Context, rawURL string, githubAuth bool) (
 // --- 1. npm Registry ---
 
 func (c *Client) resolveNPM(ctx context.Context, targetID, pkg, platformPkg string) (*Release, error) {
-	// npm's /latest route requires unescaped "/" in scoped packages (@scope/name/latest)
-	endpoint := "https://registry.npmjs.org/" + strings.TrimPrefix(pkg, "/") + "/latest"
+	return c.resolveNPMVersion(ctx, targetID, pkg, platformPkg, "latest")
+}
+
+// ResolveNPMVersion resolves one specific published version (rather than the latest) of an
+// npm-distributed target, including its companion wrapper tarball.
+func (c *Client) ResolveNPMVersion(ctx context.Context, target TargetConfig, version string) (*Release, error) {
+	return c.resolveNPMVersion(ctx, target.ID, target.Source.Package, target.Source.PlatformPackage, version)
+}
+
+func (c *Client) resolveNPMVersion(ctx context.Context, targetID, pkg, platformPkg, version string) (*Release, error) {
+	// npm's version routes require unescaped "/" in scoped packages (@scope/name/latest)
+	endpoint := "https://registry.npmjs.org/" + strings.TrimPrefix(pkg, "/") + "/" + version
 	body, err := c.getBytes(ctx, endpoint, false)
 	if err != nil {
 		return nil, err
@@ -209,6 +224,7 @@ func (c *Client) resolveNPM(ctx context.Context, targetID, pkg, platformPkg stri
 	if err != nil {
 		return nil, err
 	}
+	wrapperRel.PublishedAt = c.npmPublishTime(ctx, pkg, wrapperRel.Version)
 	if platformPkg == "" {
 		return wrapperRel, nil
 	}
@@ -227,7 +243,26 @@ func (c *Client) resolveNPM(ctx context.Context, targetID, pkg, platformPkg stri
 	// and keep the JS wrapper tarball as a companion so BOTH are scanned together.
 	platRel.CompanionURL = wrapperRel.DownloadURL
 	platRel.CompanionFilename = wrapperRel.Filename
+	// The wrapper is what users install, so its publish time is the release time.
+	platRel.PublishedAt = wrapperRel.PublishedAt
 	return platRel, nil
+}
+
+// npmPublishTime looks up when a version was published. The per-version routes don't carry
+// it, only the full package document does. Returns the zero time when it can't be determined:
+// an unknown release date must never be filled in with the time of our check.
+func (c *Client) npmPublishTime(ctx context.Context, pkg, version string) time.Time {
+	body, err := c.getBytes(ctx, "https://registry.npmjs.org/"+strings.TrimPrefix(pkg, "/"), false)
+	if err != nil {
+		return time.Time{}
+	}
+	var data struct {
+		Time map[string]string `json:"time"`
+	}
+	if err := json.Unmarshal(body, &data); err != nil {
+		return time.Time{}
+	}
+	return parsePubDate(data.Time[version])
 }
 
 func ParseNPMResponse(targetID string, body []byte) (*Release, error) {
@@ -248,7 +283,6 @@ func ParseNPMResponse(targetID string, body []byte) (*Release, error) {
 		Version:     data.Version,
 		DownloadURL: data.Dist.Tarball,
 		Filename:    path.Base(data.Dist.Tarball),
-		PublishedAt: time.Now().UTC(),
 		SourceType:  "npm",
 	}, nil
 }
@@ -329,10 +363,6 @@ func ParseSquirrelJSON(targetID string, body []byte) (*Release, error) {
 			if r.UpdateTo.URL == "" {
 				continue
 			}
-			pub, _ := time.Parse(time.RFC3339, r.UpdateTo.PubDate)
-			if pub.IsZero() {
-				pub = time.Now().UTC()
-			}
 			u, _ := url.Parse(r.UpdateTo.URL)
 			fname := ""
 			if u != nil {
@@ -343,7 +373,7 @@ func ParseSquirrelJSON(targetID string, body []byte) (*Release, error) {
 				Version:     data.CurrentRelease,
 				DownloadURL: r.UpdateTo.URL,
 				Filename:    fname,
-				PublishedAt: pub,
+				PublishedAt: parsePubDate(r.UpdateTo.PubDate),
 				SourceType:  "squirrel_json",
 			}, nil
 		}
@@ -461,7 +491,6 @@ func ParseHomebrewCask(targetID string, body []byte) (*Release, error) {
 		Version:     ver,
 		DownloadURL: dlURL,
 		Filename:    fname,
-		PublishedAt: time.Now().UTC(),
 		SourceType:  "homebrew_cask",
 	}, nil
 }
@@ -492,10 +521,6 @@ func ParseJSONAPI(targetID string, body []byte) (*Release, error) {
 	if ver == "" || dlURL == "" {
 		return nil, fmt.Errorf("json_api missing version/name or downloadUrl/url")
 	}
-	pub := time.Now().UTC()
-	if data.PubDate != "" {
-		pub = parsePubDate(data.PubDate)
-	}
 	u, _ := url.Parse(dlURL)
 	fname := ""
 	if u != nil {
@@ -506,7 +531,7 @@ func ParseJSONAPI(targetID string, body []byte) (*Release, error) {
 		Version:     strings.TrimSpace(ver),
 		DownloadURL: dlURL,
 		Filename:    fname,
-		PublishedAt: pub,
+		PublishedAt: parsePubDate(data.PubDate),
 		SourceType:  "json_api",
 	}, nil
 }
@@ -520,11 +545,12 @@ func firstNonEmpty(vals ...string) string {
 	return ""
 }
 
+// parsePubDate returns the zero time when the vendor gives no usable date.
 func parsePubDate(raw string) time.Time {
 	for _, layout := range []string{time.RFC1123Z, time.RFC1123, time.RFC3339, "Mon, 2 Jan 2006 15:04:05 -0700"} {
 		if t, err := time.Parse(layout, strings.TrimSpace(raw)); err == nil {
 			return t.UTC()
 		}
 	}
-	return time.Now().UTC()
+	return time.Time{}
 }

@@ -1,12 +1,36 @@
 {
-  "schema_version": "1",
+  "schema_version": "2",
+  "analyzer_version": "0.5.0",
   "target": "OpenCode Desktop",
   "version": "2.3.2",
+  "upstream_version": "2.3.2",
+  "artifact_revision": 1,
   "bundle_id": "ai.opencode.desktop",
-  "source_path": "OpenCode.app",
+  "source_path": "https://github.com/anomalyco/opencode/releases/download/v2.3.2/opencode-desktop-mac-arm64.dmg",
+  "source_type": "github_release",
   "kind": "macos_app",
-  "scanned_at": "2026-12-29T21:24:35.771869Z",
-  "duration_ms": 2366,
+  "arch": "arm64",
+  "scan_status": "COMPLETE",
+  "provenance": {
+    "artifact_sha256": "2c46269132d2acbd8a73ed931bb61fa39fd17e80facd815193c536c3ae4e052c",
+    "artifact_size": 337657175,
+    "download_url": "https://github.com/anomalyco/opencode/releases/download/v2.3.2/opencode-desktop-mac-arm64.dmg",
+    "published_at": "2026-11-18T01:35:12Z",
+    "etag": "\"0x8DF4514271BAB5B\"",
+    "last_modified": "Wed, 18 Nov 2026 01:34:56 GMT",
+    "channel": "github_release",
+    "arch": "arm64"
+  },
+  "signing": {
+    "team_id": "5NZ4Q7NXJ4",
+    "authority": "Developer ID Application: Anomaly Innovations, Inc. (5NZ4Q7NXJ4)",
+    "identifier": "ai.opencode.desktop",
+    "signature_valid": true,
+    "verify_detail": "valid (codesign --verify --strict)"
+  },
+  "scanned_at": "2026-12-31T04:50:10.15017Z",
+  "retrospective": true,
+  "duration_ms": 2946,
   "entitlements": {
     "com.apple.security.cs.allow-jit": "true",
     "com.apple.security.device.audio-input": "true"
@@ -161,7 +185,8 @@
     "asar_entries": 11823,
     "native_binaries": 8,
     "wasm_modules": 4,
-    "opaque_high_entropy": 0
+    "opaque_high_entropy": 0,
+    "content_check_only": 249
   },
   "domains": [
     "0.gravatar.com",
@@ -942,7 +967,6 @@
     "downloads.mailchimp.com",
     "dpm.demdex.net",
     "drafts.css-houdini.org",
-    "drafts.csswg.org",
     "ds-4047.kxcdn.com",
     "ds.uncn.jp",
     "dsp.adfarm1.adition.com",
@@ -2364,7 +2388,6 @@
     "zro.moonmath.ai"
   ],
   "endpoints": [
-    "/backend-api/codex",
     "/v1/messages",
     "/v1/messages/batches",
     "/v1/messages/count_tokens",
@@ -2374,13 +2397,24 @@
   "recon_signals": [
     {
       "category": "dynamic_loader",
+      "signal": "WebAssembly.compile",
+      "files": [
+        "Contents/Resources/app.asar::node_modules/cjs-module-lexer/dist/lexer.js",
+        "Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.cjs",
+        "Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.js",
+        "Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.minimal.cjs",
+        "Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.minimal.js"
+      ]
+    },
+    {
+      "category": "dynamic_loader",
       "signal": "WebAssembly.instantiate",
       "files": [
-        "Contents/Resources/app.asar::out/renderer/assets/engine-oniguruma-BO8SA_1o.js",
-        "Contents/Resources/app.asar::out/renderer/assets/engine-oniguruma-rfGhwmra.js",
-        "Contents/Resources/app.asar::out/renderer/assets/spreadsheet.worker-D7FsNl6i.js",
-        "Contents/Resources/app.asar::out/renderer/assets/wasm-BnjxR4X6.js",
-        "Contents/Resources/app.asar::out/renderer/assets/wasm-S0UXjx1m.js"
+        "Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.cjs",
+        "Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.js",
+        "Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.minimal.cjs",
+        "Contents/Resources/app.asar::node_modules/es-module-lexer/dist/lexer.minimal.js",
+        "Contents/Resources/app.asar::node_modules/web-features/data.json"
       ]
     },
     {
@@ -2389,9 +2423,9 @@
       "files": [
         "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esm/detectors/platform/node/machine-id/getMachineId-linux.js",
         "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esm/semconv.js",
-        "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esnext/detectors/platform/node/machine-id/getMachineId-linux.js",
         "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esnext/semconv.js",
-        "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/src/detectors/platform/node/machine-id/getMachineId-linux.js"
+        "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/src/detectors/platform/node/machine-id/getMachineId-linux.js",
+        "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/src/semconv.js"
       ]
     },
     {

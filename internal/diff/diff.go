@@ -56,6 +56,11 @@ func CompatibleForDiff(from, to *model.Snapshot) (bool, string) {
 	if from.Arch != "" && to.Arch != "" && from.Arch != to.Arch {
 		return false, fmt.Sprintf("architecture changed (%s -> %s)", from.Arch, to.Arch)
 	}
+	// Different detection rules see different things in identical files, so a diff across
+	// analyzer versions would report our rule changes as vendor changes.
+	if from.AnalyzerVersion != "" && to.AnalyzerVersion != "" && from.AnalyzerVersion != to.AnalyzerVersion {
+		return false, fmt.Sprintf("analyzer changed (%s -> %s); rescan the older snapshot to compare", from.AnalyzerVersion, to.AnalyzerVersion)
+	}
 	return true, ""
 }
 
@@ -533,6 +538,10 @@ func Compare(from, to *model.Snapshot) *model.DiffReport {
 	newCleanEPs := filterCleanEndpoints(to.Endpoints)
 	rep.AddedEndpoints, rep.RemovedEndpoints = diffStringSets(oldCleanEPs, newCleanEPs)
 	for _, ep := range rep.AddedEndpoints {
+		// A bare prefix is not a new surface when the older build already called paths under it.
+		if hasPathBeneath(oldCleanEPs, ep) {
+			continue
+		}
 		sev := model.SeverityMedium
 		if isSensitiveEndpoint(ep) {
 			sev = model.SeverityHigh
@@ -712,6 +721,17 @@ func filterCleanEndpoints(eps []string) []string {
 		}
 	}
 	return out
+}
+
+// hasPathBeneath reports whether any endpoint in eps is a sub-path of parent.
+func hasPathBeneath(eps []string, parent string) bool {
+	prefix := strings.TrimSuffix(parent, "/") + "/"
+	for _, ep := range eps {
+		if len(ep) > len(prefix) && strings.HasPrefix(ep, prefix) {
+			return true
+		}
+	}
+	return false
 }
 
 func diffStringSets(oldSlice, newSlice []string) (added, removed []string) {

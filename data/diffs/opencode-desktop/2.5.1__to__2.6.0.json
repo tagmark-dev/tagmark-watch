@@ -3,7 +3,7 @@
   "from_version": "2.5.1",
   "to_version": "2.6.0",
   "published_at": "2026-12-17T08:44:52Z",
-  "generated_at": "2026-12-30T04:54:51.40775Z",
+  "generated_at": "2026-12-31T04:52:09.471975Z",
   "retrospective": true,
   "risk_level": "high",
   "scan_status": "COMPLETE",
@@ -148,18 +148,6 @@
       "severity": "info",
       "confidence": "high",
       "category": "notable_removal",
-      "title": "macOS privacy permission prompt removed: NSCameraUsageDescription"
-    },
-    {
-      "severity": "info",
-      "confidence": "high",
-      "category": "notable_removal",
-      "title": "macOS privacy permission prompt removed: NSAudioCaptureUsageDescription"
-    },
-    {
-      "severity": "info",
-      "confidence": "high",
-      "category": "notable_removal",
       "title": "macOS privacy permission prompt removed: NSBluetoothAlwaysUsageDescription"
     },
     {
@@ -167,6 +155,18 @@
       "confidence": "high",
       "category": "notable_removal",
       "title": "macOS privacy permission prompt removed: NSBluetoothPeripheralUsageDescription"
+    },
+    {
+      "severity": "info",
+      "confidence": "high",
+      "category": "notable_removal",
+      "title": "macOS privacy permission prompt removed: NSCameraUsageDescription"
+    },
+    {
+      "severity": "info",
+      "confidence": "high",
+      "category": "notable_removal",
+      "title": "macOS privacy permission prompt removed: NSAudioCaptureUsageDescription"
     },
     {
       "severity": "info",
@@ -1982,11 +1982,11 @@
       "category": "hardware_fingerprint",
       "signal": "/etc/machine-id",
       "files": [
+        "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esm/detectors/platform/node/machine-id/getMachineId-linux.js",
+        "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esm/semconv.js",
         "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esnext/detectors/platform/node/machine-id/getMachineId-linux.js",
         "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/esnext/semconv.js",
-        "Contents/Resources/app.asar::node_modules/@opentelemetry/semantic-conventions/build/esm/stable_attributes.js",
-        "Contents/Resources/app.asar::node_modules/@opentelemetry/semantic-conventions/build/esnext/stable_attributes.js",
-        "Contents/Resources/app.asar::node_modules/@opentelemetry/semantic-conventions/build/src/stable_attributes.js"
+        "Contents/Resources/app.asar::node_modules/@opentelemetry/resources/build/src/semconv.js"
       ]
     },
     {

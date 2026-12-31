@@ -1,6 +1,6 @@
 {
   "schema_version": "2",
-  "analyzer_version": "0.4.0",
+  "analyzer_version": "0.5.0",
   "target": "Codex CLI",
   "version": "0.180.0",
   "upstream_version": "0.180.0",
@@ -27,8 +27,8 @@
     "signature_valid": true,
     "verify_detail": "valid (codesign --verify --strict)"
   },
-  "scanned_at": "2026-12-30T03:50:43.414557Z",
-  "duration_ms": 2138,
+  "scanned_at": "2026-12-31T04:49:56.080044Z",
+  "duration_ms": 2011,
   "entitlements": {
     "com.apple.security.cs.allow-jit": "true",
     "com.apple.security.cs.allow-unsigned-executable-memory": "true"

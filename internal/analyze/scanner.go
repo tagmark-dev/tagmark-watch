@@ -284,16 +284,6 @@ func scanDirectory(root string, snap *model.Snapshot, sc *SignalCollector) error
 			return nil
 		}
 		if d.IsDir() {
-			name := d.Name()
-			// Skip macOS localization bundles & Electron Chromium framework noise
-			if strings.HasSuffix(name, ".lproj") || name == "_CodeSignature" {
-				return filepath.SkipDir
-			}
-			// Skip huge stock Electron/Chromium framework internals (including vendor-renamed ones like "Codex Framework.framework")
-			if name == "Electron Framework.framework" || name == "Squirrel.framework" || name == "ReactiveObjC.framework" || name == "Mantle.framework" ||
-				(strings.HasSuffix(name, " Framework.framework") && filepath.Base(filepath.Dir(p)) == "Frameworks") {
-				return filepath.SkipDir
-			}
 			return nil
 		}
 		if d.Type()&os.ModeSymlink != 0 {
@@ -308,8 +298,30 @@ func scanDirectory(root string, snap *model.Snapshot, sc *SignalCollector) error
 
 		info, err := d.Info()
 		if err != nil {
+			addScanError(snap, "failed reading metadata for %s: %v", rel, err)
 			return nil
 		}
+
+		// Stock runtime frameworks and localization bundles get the content check only.
+		if isContentCheckOnly(rel) && !strings.HasSuffix(strings.ToLower(rel), ".asar") {
+			snap.Stats.ContentCheckOnly++
+			f, err := os.Open(p)
+			if err != nil {
+				addScanError(snap, "failed opening %s: %v", rel, err)
+				return nil
+			}
+			defer f.Close()
+			digest, err := ClassifyAndDigest(rel, f, nil)
+			if err != nil {
+				addScanError(snap, "failed scanning %s: %v", rel, err)
+				return nil
+			}
+			if digest.HighEntropy {
+				recordFile(snap, rel, digest)
+			}
+			return nil
+		}
+
 		snap.Stats.TotalFiles++
 		snap.Stats.TotalBytes += info.Size()
 
@@ -332,12 +344,6 @@ func scanDirectory(root string, snap *model.Snapshot, sc *SignalCollector) error
 			} else {
 				addScanError(snap, "failed opening ASAR %s: %v", rel, ferr)
 			}
-			return nil
-		}
-
-		// Skip inspecting tiny/irrelevant static assets to stay fast
-		ext := strings.ToLower(filepath.Ext(rel))
-		if compressedAssetExts[ext] && ext != ".asar" {
 			return nil
 		}
 
@@ -382,6 +388,28 @@ func scanDirectory(root string, snap *model.Snapshot, sc *SignalCollector) error
 	})
 }
 
+// isContentCheckOnly reports whether a file sits in a stock Electron/Chromium framework
+// (including vendor-renamed ones like "Codex Framework.framework"), a localization bundle, or
+// the code-signature directory. Listing every file and string in there would bury vendor
+// changes in upstream Chromium noise, so these files are hashed and entropy-checked but only
+// reported when they hold unexplained high-entropy content.
+func isContentCheckOnly(rel string) bool {
+	parts := strings.Split(rel, "/")
+	for i, name := range parts[:len(parts)-1] {
+		switch name {
+		case "_CodeSignature", "Electron Framework.framework", "Squirrel.framework", "ReactiveObjC.framework", "Mantle.framework":
+			return true
+		}
+		if strings.HasSuffix(name, ".lproj") {
+			return true
+		}
+		if i > 0 && parts[i-1] == "Frameworks" && strings.HasSuffix(name, " Framework.framework") {
+			return true
+		}
+	}
+	return false
+}
+
 func scanAsarArchive(asarPath, relAsar string, snap *model.Snapshot, sc *SignalCollector) error {
 	arc, err := asar.Open(asarPath)
 	if err != nil {
@@ -395,11 +423,6 @@ func scanAsarArchive(asarPath, relAsar string, snap *model.Snapshot, sc *SignalC
 			continue
 		}
 		virtualPath := relAsar + "::" + entry.Path
-		ext := strings.ToLower(filepath.Ext(entry.Path))
-		if compressedAssetExts[ext] {
-			continue
-		}
-
 		var chunkCB func([]byte)
 		if ShouldScanStrings(entry.Path, entry.Size) {
 			chunkCB = sc.NewFileScanner(virtualPath)

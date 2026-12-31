@@ -30,6 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       has_updates: ${{ steps.dryrun.outputs.has_updates }}
+      feeds_failing: ${{ steps.dryrun.outputs.feeds_failing }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -51,9 +52,16 @@ jobs:
           if [ -n "${{ github.event.inputs.target }}" ]; then
             ARGS="$ARGS --target ${{ github.event.inputs.target }}"
           fi
-          set -o pipefail
-          OUTPUT=$(./tagmark-watch sync $ARGS)
+          # Exit 2 means some feeds failed while others worked: carry on so the healthy
+          # clients still publish. The report-failing-feeds job fails the run afterwards.
+          CODE=0
+          OUTPUT=$(./tagmark-watch sync $ARGS) || CODE=$?
           echo "$OUTPUT"
+          if [ "$CODE" -eq 2 ]; then
+            echo "feeds_failing=true" >> "$GITHUB_OUTPUT"
+          elif [ "$CODE" -ne 0 ]; then
+            exit "$CODE"
+          fi
           if [ "${{ github.event.inputs.force }}" = "true" ] || echo "$OUTPUT" | grep -qE '\((NEW|REPLACED|INCOMPLETE)\)'; then
             echo "has_updates=true" >> "$GITHUB_OUTPUT"
           else
@@ -74,6 +82,8 @@ jobs:
     needs: check
     if: needs.check.outputs.has_updates == 'true'
     runs-on: macos-latest
+    outputs:
+      feeds_failing: ${{ steps.sync.outputs.feeds_failing }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -87,6 +97,7 @@ jobs:
         run: go build -o ./tagmark-watch ./cmd/tagmark-watch
 
       - name: Sync upstream AI client releases
+        id: sync
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -97,7 +108,13 @@ jobs:
           if [ "${{ github.event.inputs.force }}" = "true" ]; then
             ARGS="$ARGS --force"
           fi
-          ./tagmark-watch sync $ARGS
+          CODE=0
+          ./tagmark-watch sync $ARGS || CODE=$?
+          if [ "$CODE" -eq 2 ]; then
+            echo "feeds_failing=true" >> "$GITHUB_OUTPUT"
+          elif [ "$CODE" -ne 0 ]; then
+            exit "$CODE"
+          fi
 
       - name: Open alert issues for HIGH/CRITICAL diffs
         if: hashFiles('alerts-out.json') != ''
@@ -138,3 +155,13 @@ jobs:
       - name: Deploy to GitHub Pages (watch.tagmark.dev)
         id: deployment
         uses: actions/deploy-pages@v4
+
+  report-failing-feeds:
+    needs: [check, sync, deploy]
+    if: always() && (needs.check.outputs.feeds_failing == 'true' || needs.sync.outputs.feeds_failing == 'true')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail the run so a broken feed is noticed
+        run: |
+          echo "::error::At least one tracked client could not be checked or scanned. Healthy clients were still processed; see the check and sync logs."
+          exit 1

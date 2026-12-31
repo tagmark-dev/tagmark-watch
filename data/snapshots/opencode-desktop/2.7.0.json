@@ -1,6 +1,6 @@
 {
   "schema_version": "2",
-  "analyzer_version": "0.4.0",
+  "analyzer_version": "0.5.0",
   "target": "OpenCode Desktop",
   "version": "2.7.0",
   "upstream_version": "2.7.0",
@@ -28,8 +28,8 @@
     "signature_valid": true,
     "verify_detail": "valid (codesign --verify --strict)"
   },
-  "scanned_at": "2026-12-30T03:51:45.157053Z",
-  "duration_ms": 1305,
+  "scanned_at": "2026-12-31T04:51:59.165603Z",
+  "duration_ms": 1301,
   "entitlements": {
     "com.apple.security.device.audio-input": "true"
   },
@@ -203,7 +203,8 @@
     "asar_entries": 0,
     "native_binaries": 2,
     "wasm_modules": 0,
-    "opaque_high_entropy": 2
+    "opaque_high_entropy": 2,
+    "content_check_only": 5
   },
   "domains": [
     "a.co",
@@ -253,7 +254,6 @@
     "babeljs.io",
     "beacon.claude-ai.staging.ant.dev",
     "bit.ly",
-    "blog.example.dev",
     "bun.com",
     "cdn.jsdelivr.net",
     "chatgpt.com",
@@ -273,7 +273,6 @@
     "dns.iroh.link",
     "docs.anthropic.com",
     "docs.aws.amazon.com",
-    "docs.example.dev",
     "docs.expo.dev",
     "eslint.org",
     "feross.org",
@@ -328,6 +327,13 @@
     "/v1/responses"
   ],
   "recon_signals": [
+    {
+      "category": "dynamic_loader",
+      "signal": "WebAssembly.compile",
+      "files": [
+        "Contents/Resources/opencode-cli"
+      ]
+    },
     {
       "category": "dynamic_loader",
       "signal": "WebAssembly.instantiate",
