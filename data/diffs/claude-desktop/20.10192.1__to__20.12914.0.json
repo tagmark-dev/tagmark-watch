@@ -1,0 +1,456 @@
+{
+  "target": "Claude Desktop",
+  "from_version": "20.10192.1",
+  "to_version": "20.12914.0",
+  "published_at": "2026-12-31T07:14:16.764Z",
+  "generated_at": "2026-12-31T23:00:47.429703Z",
+  "risk_level": "high",
+  "scan_status": "COMPLETE",
+  "summary": {
+    "critical": 0,
+    "high": 1,
+    "medium": 1,
+    "low": 0,
+    "info": 0
+  },
+  "findings": [
+    {
+      "severity": "high",
+      "confidence": "medium",
+      "category": "api_endpoint",
+      "title": "New API/telemetry endpoint path: /v1/metrics",
+      "evidence": {
+        "evidence_type": "Static path string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    },
+    {
+      "severity": "medium",
+      "confidence": "medium",
+      "category": "network_domain",
+      "title": "New external domain referenced: app.box.com",
+      "evidence": {
+        "evidence_type": "Static URL string extraction",
+        "runtime_status": "Unverified (static analysis)"
+      }
+    }
+  ],
+  "modified_files": [
+    {
+      "path": "Contents/Frameworks/Claude Helper (GPU).app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 2157,
+      "new_size": 2157,
+      "old_entropy": 4.999,
+      "new_entropy": 5.001,
+      "old_sha256": "61010a0d90a6cf55f3212081e90b69765948f9a0e42294640a89ea4b62c06bf2",
+      "new_sha256": "65eb884cb6987d9258c8c35c89ac177293d8a237829720c72bab86d25f273fbb"
+    },
+    {
+      "path": "Contents/Frameworks/Claude Helper (GPU).app/Contents/MacOS/Claude Helper (GPU)",
+      "kind": "macho",
+      "old_size": 483392,
+      "new_size": 483392,
+      "old_entropy": 5.732,
+      "new_entropy": 5.733,
+      "old_sha256": "7833f9b99b7f03903c8321ffcd076a66f203547f2199ed5b17c4125b1831c535",
+      "new_sha256": "7801d3f5e6b77d133176dcd86ab5c41335515d7324f9c48813a217fa8dc8dcc8"
+    },
+    {
+      "path": "Contents/Frameworks/Claude Helper (Plugin).app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 2166,
+      "new_size": 2166,
+      "old_entropy": 4.991,
+      "new_entropy": 4.993,
+      "old_sha256": "bde694b748b9cba9bedae47fb9595919064ef186e1d18d91d9929228f9a86f1b",
+      "new_sha256": "0ccca5bd88ec816d7f07b788d364c5a3c850b1fd0825b0edd854708a069d85af"
+    },
+    {
+      "path": "Contents/Frameworks/Claude Helper (Plugin).app/Contents/MacOS/Claude Helper (Plugin)",
+      "kind": "macho",
+      "old_size": 483664,
+      "new_size": 483664,
+      "old_entropy": 5.738,
+      "new_entropy": 5.738,
+      "old_sha256": "c84ad08ace7545a1666d3e4ebabd0ce55c4bad07378b5f7ba5703dab9f5184e2",
+      "new_sha256": "804be6ca56db3f77b1fa405326eedfe3aedd52feb9e5e7cde0ab50a65eb3e3e5"
+    },
+    {
+      "path": "Contents/Frameworks/Claude Helper (Renderer).app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 2172,
+      "new_size": 2172,
+      "old_entropy": 4.984,
+      "new_entropy": 4.986,
+      "old_sha256": "008f97e6dbecca9d7e0ad4b45f55fcf7ee5d699a6a178837db0c96864e92bfe9",
+      "new_sha256": "e97332ac190009eef872514fcd3eeca459dd925a0668f7664494419872a00540"
+    },
+    {
+      "path": "Contents/Frameworks/Claude Helper (Renderer).app/Contents/MacOS/Claude Helper (Renderer)",
+      "kind": "macho",
+      "old_size": 483392,
+      "new_size": 483392,
+      "old_entropy": 5.732,
+      "new_entropy": 5.732,
+      "old_sha256": "5b4d500f5887538257fc2e6cb05c71f80059dd475ed242d749ebad5f4f533bbd",
+      "new_sha256": "2a193bbb3749c3e177be0c3d1bb57389cb08cdf6bdb9fa7dacf640f31f73fa19"
+    },
+    {
+      "path": "Contents/Frameworks/Claude Helper.app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 2132,
+      "new_size": 2132,
+      "old_entropy": 4.97,
+      "new_entropy": 4.972,
+      "old_sha256": "7bdc3376d04e1b7ffba214232199d0bc875820c9c7023d33167d2aca91706c9c",
+      "new_sha256": "cbb345e6f5fd453f9b543fb94aaa5a028cce83e8183b90bd802ed6aa25087d56"
+    },
+    {
+      "path": "Contents/Frameworks/Claude Helper.app/Contents/MacOS/Claude Helper",
+      "kind": "macho",
+      "old_size": 485248,
+      "new_size": 485248,
+      "old_entropy": 5.768,
+      "new_entropy": 5.768,
+      "old_sha256": "33a7373500179ff1fe6ab5c6b8eaa21c409145c6a09282bd74543349633927d0",
+      "new_sha256": "8e017a95e34cb80b83b112edbc5ef3ff586f29ec249e42d6ab2044ce9c0ea157"
+    },
+    {
+      "path": "Contents/Frameworks/libPointerGuard.dylib",
+      "kind": "dylib",
+      "old_size": 118272,
+      "new_size": 118272,
+      "old_entropy": 2.147,
+      "new_entropy": 2.147,
+      "old_sha256": "6c478a6254e8ac30bcfda86e7ee3d8f1a618d7d049ed2692b9fd16272722647f",
+      "new_sha256": "d32c38e330c5ec1448704a82958eca2a24814db7d464b19236fea6fa00809ef6"
+    },
+    {
+      "path": "Contents/Frameworks/libScriptText.dylib",
+      "kind": "dylib",
+      "old_size": 87069456,
+      "new_size": 89726256,
+      "old_entropy": 5.567,
+      "new_entropy": 5.553,
+      "old_sha256": "896a6faa29f8b8a2d7179a112f8fc20a02fb2e366f3157b2c383e077e2a05ad8",
+      "new_sha256": "0d3a2a6e5307fa2ca124d7c294ad2800a4442a6b12853f350947ce6a7653510e"
+    },
+    {
+      "path": "Contents/Helpers/Claude Opal Newt.app/Contents/Helpers/Claude Opal Newt Preview.app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1609,
+      "new_size": 1609,
+      "old_entropy": 5.08,
+      "new_entropy": 5.08,
+      "old_sha256": "74bccdf526226771c790493fc5236c81a380016a337531479f977a1daff1b1e5",
+      "new_sha256": "9aa73d6152bd3019027c8bd4156709112d3d3fe63c67c6eb5a8fa0742b66de43"
+    },
+    {
+      "path": "Contents/Helpers/Claude Opal Newt.app/Contents/Helpers/Claude Opal Newt Preview.app/Contents/MacOS/opal-newt",
+      "kind": "macho",
+      "old_size": 57952,
+      "new_size": 57952,
+      "old_entropy": 2.847,
+      "new_entropy": 2.847,
+      "old_sha256": "417945840a6eb3342f2d3d59c98511051a8a5dbbc6ee9f26999ef7a0adfe6a00",
+      "new_sha256": "3437dc3efded5b6d1c9341184ee4b4077f5584fb827170461b90a8d60648bebe"
+    },
+    {
+      "path": "Contents/Helpers/Claude Opal Newt.app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1585,
+      "new_size": 1585,
+      "old_entropy": 5.072,
+      "new_entropy": 5.072,
+      "old_sha256": "9714663d53a790a3a33e47bebbc120ef817a41a058bc827908ea1df5798c031b",
+      "new_sha256": "148e3e48d63aeb6e61a04310ffdb27a25d8c9c1ad8c7ade0a2b905bf0e4a4223"
+    },
+    {
+      "path": "Contents/Helpers/Claude Opal Newt.app/Contents/MacOS/opal-newt",
+      "kind": "macho",
+      "old_size": 55808,
+      "new_size": 55808,
+      "old_entropy": 2.651,
+      "new_entropy": 2.651,
+      "old_sha256": "e1a42b705ef10e9a720370f6f1022f29475a4cc6dcbd25a4244942ccf45aa7df",
+      "new_sha256": "d90de8704836c590ae4bd54c8d6e693f8f5545dcb2a33c8d423ce98ffab09352"
+    },
+    {
+      "path": "Contents/Helpers/Claude iOS Sim.app/Contents/Info.plist",
+      "kind": "other",
+      "old_size": 1119,
+      "new_size": 1119,
+      "old_entropy": 5.087,
+      "new_entropy": 5.086,
+      "old_sha256": "1c760f19311d7366d3eae3dcaa779e0f477662b61b07821016bbae49d8e9c9b2",
+      "new_sha256": "6c732d3618bed260859161df7775c69e5a9870a96488e6fab12d6491c8d2628f"
+    },
+    {
+      "path": "Contents/Helpers/Claude iOS Sim.app/Contents/MacOS/claude-ios-sim",
+      "kind": "macho",
+      "old_size": 14829408,
+      "new_size": 14829408,
+      "old_entropy": 6.653,
+      "new_entropy": 6.653,
+      "old_sha256": "df3c59be358ab93c79c5d2ee860081d1c9d77de5875a8d8f773e13cd89eb7e7f",
+      "new_sha256": "d045b2262d78171cf7ed80ce0ff7ad812b66d90b132436152c138583882e0e90"
+    },
+    {
+      "path": "Contents/Helpers/Claude iOS Sim.app/Contents/Resources/SimulatorFrameworkBridge-iOS",
+      "kind": "macho",
+      "old_size": 5127184,
+      "new_size": 5127184,
+      "old_entropy": 6.384,
+      "new_entropy": 6.384,
+      "old_sha256": "02162d92ce253aa1b9a1056b2040210a62aa3457d0757fc69cf552ccf7e574ec",
+      "new_sha256": "08147c12c92f83bde89e3a3e056dd3ff579723fa1494fb55861e9f141de5dc06"
+    },
+    {
+      "path": "Contents/Helpers/alt-tool-runner",
+      "kind": "macho",
+      "old_size": 3217360,
+      "new_size": 3217360,
+      "old_entropy": 6.758,
+      "new_entropy": 6.758,
+      "old_sha256": "177230f30aec97833b5322f1b891ad2007156deaaa28292d67272afb6ee646d5",
+      "new_sha256": "cf8ab8a8bf7d8cf2a97b2ffc4313b468d5f7c28b75fc764f96049c244a8bec75"
+    },
+    {
+      "path": "Contents/Helpers/app-cu-helper",
+      "kind": "macho",
+      "old_size": 2068032,
+      "new_size": 2068032,
+      "old_entropy": 6.596,
+      "new_entropy": 6.596,
+      "old_sha256": "312d0e8d4e102eb9d279d5c32f678416833f79ffddd30dcd87af17cd862bad7e",
+      "new_sha256": "25d4194678b1de098ecd3b2dfebe86ac3e4d5740dc0133b7a1e65b25d5902d2c"
+    },
+    {
+      "path": "Contents/Helpers/artifact-app-installer",
+      "kind": "macho",
+      "old_size": 138176,
+      "new_size": 138176,
+      "old_entropy": 3.403,
+      "new_entropy": 3.403,
+      "old_sha256": "81eaa2c43d2c1872bc8f73ce3eb6fb497523d6f353936b7151f463de4cc660d8",
+      "new_sha256": "e1dbd39885f49f28bb1c9e023b9c1b7073e04e7db88ba8992d97a89c45796d00"
+    },
+    {
+      "path": "Contents/Helpers/artifact-app-notifier",
+      "kind": "macho",
+      "old_size": 180624,
+      "new_size": 180624,
+      "old_entropy": 3.547,
+      "new_entropy": 3.547,
+      "old_sha256": "7df57c9eed78fce1f0a617a8f872ccf614292b75634e46f307dff95e6395df10",
+      "new_sha256": "ea0aa4e0c2271b8ff9e78fab161081797cef0a99479b16e549593cad2e70343d"
+    },
+    {
+      "path": "Contents/Helpers/chrome-native-host",
+      "kind": "macho",
+      "old_size": 2311088,
+      "new_size": 2311088,
+      "old_entropy": 6.589,
+      "new_entropy": 6.589,
+      "old_sha256": "d92f3340821ab2f63f772ae87010e5ee3096bc4ac5368f669266cda5d582043b",
+      "new_sha256": "a007136d8810c03c6647534b14d65e4d7b8e26c034d80f1c1c19f37b5caa3c38"
+    },
+    {
+      "path": "Contents/Helpers/claude-ssh-askpass",
+      "kind": "macho",
+      "old_size": 4972384,
+      "new_size": 4972384,
+      "old_entropy": 6.34,
+      "new_entropy": 6.34,
+      "old_sha256": "e836438c3d5c11596db3fddb5277984f2c8f486d6fce5290f664a2997171ad6e",
+      "new_sha256": "9312e6b0b7cab5762fd26cae6625a5e66cd9ac39e90e8b43ebc58e996ffbd783"
+    },
+    {
+      "path": "Contents/Helpers/disclaimer",
+      "kind": "macho",
+      "old_size": 138096,
+      "new_size": 138096,
+      "old_entropy": 2.906,
+      "new_entropy": 2.906,
+      "old_sha256": "fce02ce9c3534aaff5107730720a55e8e750cefb0057cec353659eeac2afb481",
+      "new_sha256": "fbc883b20221c29c34ed238bba285b87d83e333c2a8aba1eafef28ace6c2ea00"
+    },
+    {
+      "path": "Contents/Helpers/permission-fixer",
+      "kind": "macho",
+      "old_size": 204912,
+      "new_size": 204912,
+      "old_entropy": 4.143,
+      "new_entropy": 4.145,
+      "old_sha256": "b989a6d28bc069cb08c83c015fedec5ec0aa26e490e559d5aedf2a732cf82adf",
+      "new_sha256": "24867e1dfdffc06965cd855748be41db040b0367479fef71455343e420a7a757"
+    },
+    {
+      "path": "Contents/Helpers/post-update-check",
+      "kind": "macho",
+      "old_size": 136480,
+      "new_size": 136480,
+      "old_entropy": 2.505,
+      "new_entropy": 2.505,
+      "old_sha256": "3a4754381fe71f0632e40bcbaf3b1590315d393f4872790d868601547aa7be20",
+      "new_sha256": "cefc0b5fcfa04391fe149d530b77eeb189db95f7c1632f3ef8f9f53c71ffc133"
+    },
+    {
+      "path": "Contents/Info.plist",
+      "kind": "other",
+      "old_size": 12935,
+      "new_size": 12935,
+      "old_entropy": 4.541,
+      "new_entropy": 4.54,
+      "old_sha256": "3d3429ddb8c7e1e9668006f1cfcf90f04c4ec0cd74dd51b506accff11bc93f9f",
+      "new_sha256": "324bbb4574be9fd08130459335d18d6c1af8790c33b654d4875afbed0e3b588b"
+    },
+    {
+      "path": "Contents/MacOS/Claude",
+      "kind": "macho",
+      "old_size": 120272,
+      "new_size": 120272,
+      "old_entropy": 2.324,
+      "new_entropy": 2.324,
+      "old_sha256": "a650098ade35090072ed032b600ddb0fc6f558ba1d176eff6feffd6e0ce5fa87",
+      "new_sha256": "350a1101e6f0046042ee63f6693d2d6162672e36cc3b6e44ba4056149307446f"
+    },
+    {
+      "path": "Contents/Resources/app.asar",
+      "kind": "asar",
+      "old_size": 188774381,
+      "new_size": 191127205,
+      "old_entropy": 6.595,
+      "new_entropy": 6.59,
+      "old_sha256": "044fb02a8cfef1cf0acb2e85ac2a782c5be7f6e1a62bcbf0cd828e5bcf7694bb",
+      "new_sha256": "dc92ec10abf6977b865ae7424111501c1555f798c38b7b621c788c79f3c24b9b"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@ant/claude-native/claude-native-binding.node",
+      "kind": "node_addon",
+      "old_size": 15869248,
+      "new_size": 15869248,
+      "old_entropy": 6.756,
+      "new_entropy": 6.756,
+      "old_sha256": "6d320895c7e5b7b0588658dd1eea3a31a045d0c5d598a83759ef2375eaf99ebf",
+      "new_sha256": "4942699f2ab9b32454c93b292386737bf633262629c04266acbfe6636eff6100"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@ant/claude-swift/build/Release/computer_use.node",
+      "kind": "node_addon",
+      "old_size": 3428768,
+      "new_size": 3428768,
+      "old_entropy": 6.57,
+      "new_entropy": 6.57,
+      "old_sha256": "e759f60d88250437923b7f424054831c7e884f74ba713632e2212933dd1ceddb",
+      "new_sha256": "d30432857caedaee999168508380a2929aadcac76f01cffab589111cbd72ac11"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@ant/claude-swift/build/Release/swift_addon.node",
+      "kind": "node_addon",
+      "old_size": 6676608,
+      "new_size": 6676224,
+      "old_entropy": 6.655,
+      "new_entropy": 6.649,
+      "old_sha256": "a9395e567701480986e285527df4898967b634da85dd2ba3232f0e242df73a43",
+      "new_sha256": "80a54de2d49c1cd58364e71df73f3f9bd97750d6c7857afbb134086e5685572e"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@ant/claude-swift/build/Release/usernet.node",
+      "kind": "node_addon",
+      "old_size": 18952720,
+      "new_size": 18952720,
+      "old_entropy": 6.297,
+      "new_entropy": 6.297,
+      "old_sha256": "d477f3aa32b23df9b277982027062c71dd3ed78094e87a3821bafab390f865de",
+      "new_sha256": "24259b8d0c00ec7e96ea6fc1dc119954dbd8c3894c4ae9cad9f49535422e4487"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/node-pty/build/Release/pty.node",
+      "kind": "node_addon",
+      "old_size": 203232,
+      "new_size": 203232,
+      "old_entropy": 4.443,
+      "new_entropy": 4.443,
+      "old_sha256": "4a951d69f1764d40b74955f6ef581343e5af20fcd8cba4d9c5d5913735ab69a7",
+      "new_sha256": "048dd45c705564456583f353f666c1dae0139c16b75c82c9a7c1fd42637053ca"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/node-pty/build/Release/spawn-helper",
+      "kind": "macho",
+      "old_size": 120304,
+      "new_size": 120304,
+      "old_entropy": 2.303,
+      "new_entropy": 2.303,
+      "old_sha256": "ba74327e6e3de26ccdac0f142190b6e53b832d1bfa3dfddaf74cc55a6cd7fef6",
+      "new_sha256": "14eedbae4061ba6026c5bdf82702fd33d0fb7b0fcc63c7c845fe0384720e9249"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/resources/github-mcp/github-mcp-server",
+      "kind": "macho",
+      "old_size": 51443312,
+      "new_size": 51443312,
+      "old_entropy": 6.478,
+      "new_entropy": 6.478,
+      "old_sha256": "64e35f029459db7f2f98fc89ed6c57427819046100ee8229f359978674a1029a",
+      "new_sha256": "520faccbf54562eb35e506db46ec2836603759a3fc5de817295ead9079bd1ee3"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/resources/office365-mcp/libmsalruntime_arm64.dylib",
+      "kind": "dylib",
+      "old_size": 7348896,
+      "new_size": 7348896,
+      "old_entropy": 6.539,
+      "new_entropy": 6.539,
+      "old_sha256": "b2c08542e1a7013250bb9a3d481b2836ff25e2e864ca1e27693d5fedc9ea1a55",
+      "new_sha256": "1ccf0aa68ac089a023dd0fe4b804fac523ca53dcb793c058369966f4fbfff73d"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/resources/office365-mcp/msal-node-runtime.node",
+      "kind": "node_addon",
+      "old_size": 342736,
+      "new_size": 342736,
+      "old_entropy": 5.812,
+      "new_entropy": 5.812,
+      "old_sha256": "b936b3fb627dbfa22b138a4382a5944492e557d100788566a7c2b36b315ac15d",
+      "new_sha256": "39c0c977fc2c50e1594c5d9b5e5309215c239ef98ee187e29aaa9c3665bddf42"
+    },
+    {
+      "path": "Contents/Resources/ion-dist.asar",
+      "kind": "asar",
+      "old_size": 187623066,
+      "new_size": 188486777,
+      "old_entropy": 6.227,
+      "new_entropy": 6.226,
+      "old_sha256": "874cf58e927b5332a20292d0ad4385eec82f40ffbf331e457c42d6fa71f7a728",
+      "new_sha256": "758ad862a044be363c5103c3c83da977e921dc17058138d140f850a78ee40148"
+    },
+    {
+      "path": "Contents/Resources/smol-bin.arm64.img",
+      "kind": "opaque_bin",
+      "old_size": 32505856,
+      "new_size": 32505856,
+      "old_entropy": 5.387,
+      "new_entropy": 5.398,
+      "old_sha256": "e935d08384f86326ba6165a20f7cf9880d564d2a5dfd75ebd55d916617e7eaf0",
+      "new_sha256": "40bc5653911a57ab3795dc3a72956e2a20b8ddf204ceb081e0852dbe286112ee"
+    },
+    {
+      "path": "Contents/Resources/smol-bin.x64.img",
+      "kind": "opaque_bin",
+      "old_size": 33554432,
+      "new_size": 33554432,
+      "old_entropy": 5.533,
+      "new_entropy": 5.537,
+      "old_sha256": "b59f333a26548ee39bacb7e8fd7ed5010a75fca593282e4ebc74c507a73dbb29",
+      "new_sha256": "d02d460ee5523a2ad3f776cae4235645f794cd912619fb166e16088f38c5b432"
+    }
+  ],
+  "added_domains": [
+    "app.box.com"
+  ],
+  "added_endpoints": [
+    "/v1/metrics"
+  ]
+}
