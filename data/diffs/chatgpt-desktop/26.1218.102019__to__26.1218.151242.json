@@ -1,0 +1,409 @@
+{
+  "target": "ChatGPT / Codex Desktop",
+  "from_version": "26.1218.102019",
+  "to_version": "26.1218.151242",
+  "published_at": "2027-01-01T22:45:53Z",
+  "generated_at": "2027-01-01T23:14:22.837226Z",
+  "risk_level": "info",
+  "scan_status": "COMPLETE",
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "findings": null,
+  "modified_files": [
+    {
+      "path": "Contents/Frameworks/Sparkle.framework/Versions/B/Autoupdate",
+      "kind": "macho",
+      "old_size": 709808,
+      "new_size": 709808,
+      "old_entropy": 5.997,
+      "new_entropy": 5.997,
+      "old_sha256": "ab5bf1d496dbaddfe6b4addfd3d7a9d6d68b5db95ea44f4076045a108f33d3fc",
+      "new_sha256": "a2ad72f2675977be78466fd7b3eea4f9e2e90e0e9dff888f9f59b7656a1f2176"
+    },
+    {
+      "path": "Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle",
+      "kind": "macho",
+      "old_size": 976080,
+      "new_size": 976080,
+      "old_entropy": 6.184,
+      "new_entropy": 6.184,
+      "old_sha256": "360bb68e6d973f3031f12c30e015ba5fb647aefe3ce28f259b96cc080e4f5759",
+      "new_sha256": "9188b5b3257e07015b6010f5db673907047ba4ee8ff7c5b613ac49dfd0223ca0"
+    },
+    {
+      "path": "Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app/Contents/MacOS/Updater",
+      "kind": "macho",
+      "old_size": 289520,
+      "new_size": 289520,
+      "old_entropy": 5.158,
+      "new_entropy": 5.158,
+      "old_sha256": "7773f80d67820e570eac079c352161661cc7c1ba6c89b43f6b5fb7c97c3bfee9",
+      "new_sha256": "9b153af9ccac25604d3733a6ce56ddd693c4c15f2a0a87fb810851a702917af0"
+    },
+    {
+      "path": "Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices/Downloader.xpc/Contents/MacOS/Downloader",
+      "kind": "macho",
+      "old_size": 188208,
+      "new_size": 188208,
+      "old_entropy": 4.095,
+      "new_entropy": 4.095,
+      "old_sha256": "3477a8e146574805cce6e8c5f257fa0c44080cca72cffe7260e8aa73de7a93d1",
+      "new_sha256": "3bbef301400d4ead854e92d390aa3337ca192fa5070ac7024c6bc344d8f9ff74"
+    },
+    {
+      "path": "Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices/Installer.xpc/Contents/MacOS/Installer",
+      "kind": "macho",
+      "old_size": 223328,
+      "new_size": 223328,
+      "old_entropy": 4.461,
+      "new_entropy": 4.462,
+      "old_sha256": "da8fbb814d75ddcdf6dd98468006464cf16cf14bbafed9d09ecee807ca1773d5",
+      "new_sha256": "d772792c11093e9b1453e0a3eede5736a8cd5aef3180675368eec6ba0be7234b"
+    },
+    {
+      "path": "Contents/Info.plist",
+      "kind": "other",
+      "old_size": 21249,
+      "new_size": 21249,
+      "old_entropy": 4.893,
+      "new_entropy": 4.893,
+      "old_sha256": "6f41a9899a5de009b1891eb3ad96678fffaad558d9efa62cc1b1f8609de9cf2b",
+      "new_sha256": "c04d85737797c3939ee66d74ca01e3313f705e2befbf87283046a5676b10326c"
+    },
+    {
+      "path": "Contents/MacOS/ChatGPT",
+      "kind": "macho",
+      "old_size": 52592,
+      "new_size": 52592,
+      "old_entropy": 2.55,
+      "new_entropy": 2.549,
+      "old_sha256": "aa966b9a351ecb6aecfa31ae6dc4c54c1dff5829ea7f1435d143368594dcce57",
+      "new_sha256": "1c9d5acaabfea58d3b0868b4ae3ef407387d24f9918d1b44304eea81fec2caa5"
+    },
+    {
+      "path": "Contents/PlugIns/CodexDockTilePlugin.docktileplugin/Contents/MacOS/CodexDockTilePlugin",
+      "kind": "macho",
+      "old_size": 98880,
+      "new_size": 98880,
+      "old_entropy": 4.192,
+      "new_entropy": 4.192,
+      "old_sha256": "785bf665afb40ca229b45132462a39a142ab32bee310a821cb734f0be48e8c5f",
+      "new_sha256": "6b44600db51502516f0db6ebf2f923b295bce7bce565b1ca7f6a2c72286f664d"
+    },
+    {
+      "path": "Contents/Resources/app.asar",
+      "kind": "asar",
+      "old_size": 29407003,
+      "new_size": 29393683,
+      "old_entropy": 6.133,
+      "new_entropy": 6.133,
+      "old_sha256": "ae9f7458936080367bfb1f6f1f371cf8651557f06545f0c1fd0e5c03086eb5f9",
+      "new_sha256": "f269f23cb75e3468e53f619578c471394494be22df21313d11aacb0a66ec9770"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@worklouder/device-kit-oai/node_modules/@worklouder/wl-device-kit/dist/native/darwin/permissions.node",
+      "kind": "node_addon",
+      "old_size": 136656,
+      "new_size": 136656,
+      "old_entropy": 2.665,
+      "new_entropy": 2.664,
+      "old_sha256": "ea8f22507cea06d0f45a6e4ae14a150d169dddfe62f051790fbe92970ee4d34c",
+      "new_sha256": "3c6b0216c2bbe67625d509ec34dbfff7867f15d257114257acacb15457874ac5"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@worklouder/device-kit-oai/node_modules/@worklouder/wl-device-kit/node_modules/node-hid/prebuilds/HID-darwin-arm64/node-napi-v4.node",
+      "kind": "node_addon",
+      "old_size": 239584,
+      "new_size": 239584,
+      "old_entropy": 5.582,
+      "new_entropy": 5.582,
+      "old_sha256": "89572fd90c1e6ec12b6c48637c059b2324173f71fe6d08674e2aa30a8dc5c10f",
+      "new_sha256": "f33d8eb4ce02769dcfaf1903208c626f03596e53b88ff2efd02b24e9894d7f28"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/@worklouder/device-kit-oai/node_modules/@worklouder/wl-device-kit/node_modules/serialport/node_modules/@serialport/bindings-cpp/prebuilds/darwin-x64+arm64/node.napi.node",
+      "kind": "node_addon",
+      "old_size": 323648,
+      "new_size": 323648,
+      "old_entropy": 5.152,
+      "new_entropy": 5.152,
+      "old_sha256": "e4da2f606756bcbfca7fff2a5cd654ba62ae007542f6d7b444800fc63940d8df",
+      "new_sha256": "caea25da762df068e7e87e90c3570e582db83559f15bf4651f84bed6202ceec1"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node",
+      "kind": "node_addon",
+      "old_size": 1880064,
+      "new_size": 1880064,
+      "old_entropy": 6.608,
+      "new_entropy": 6.608,
+      "old_sha256": "dcaf5fc1401c15669fe55e8faab058fee3ce851b2583623c4a93595ff5dcc161",
+      "new_sha256": "90b9cbcee6b38815301c6abb5471b360cab257dfe1a27c8610ff86e9f2f89d4f"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/node-pty/build/Release/pty.node",
+      "kind": "node_addon",
+      "old_size": 101344,
+      "new_size": 101344,
+      "old_entropy": 3.987,
+      "new_entropy": 3.986,
+      "old_sha256": "423e6c65831091e67bc246a67c6e75bf72de0cf3020f09ebbc3debc3b6b8dc72",
+      "new_sha256": "4c076f60c76e88ce1e22ccaddb236332f8bf5b1aa3c396ca861a07e21c4977fb"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/node-pty/build/Release/spawn-helper",
+      "kind": "macho",
+      "old_size": 68448,
+      "new_size": 68448,
+      "old_entropy": 1.989,
+      "new_entropy": 1.989,
+      "old_sha256": "8482ca02d4134b747d2dbf16c9cbea0af23e48f608e72631287c6e27f348ae34",
+      "new_sha256": "abbe6612c17992fd5d55668ae24da86bf4159a80b7ca903e645ce0c07477cad0"
+    },
+    {
+      "path": "Contents/Resources/app.asar.unpacked/node_modules/objc-js/prebuilds/darwin-arm64/node.napi.armv8.node",
+      "kind": "node_addon",
+      "old_size": 641040,
+      "new_size": 641040,
+      "old_entropy": 6.383,
+      "new_entropy": 6.383,
+      "old_sha256": "4ee3fe0929e0bd1bcd1d0efb617007af49f5cff26649a4d533130db6f1ec4508",
+      "new_sha256": "e7fa7b4f140865258f0ec0bfb321e339d41fc99edc446f30b9d390d0cadc6cec"
+    },
+    {
+      "path": "Contents/Resources/cua_node/bin/node",
+      "kind": "macho",
+      "old_size": 116549200,
+      "new_size": 116549200,
+      "old_entropy": 6.763,
+      "new_entropy": 6.763,
+      "old_sha256": "0f200ec1414e3598e977628298aec8bc4a1ab6f44b53cdb626d5cee42f0c976d",
+      "new_sha256": "eb151bcc7c98f42462a706670cbce9437edb1bc2338f5309d6a46842b0e446bb"
+    },
+    {
+      "path": "Contents/Resources/cua_node/bin/node_repl",
+      "kind": "macho",
+      "old_size": 22638592,
+      "new_size": 22638592,
+      "old_entropy": 6.953,
+      "new_entropy": 6.953,
+      "old_sha256": "291a4adcfe2469440eec4b6aa0f9af16dfadc927fd05f4d3025c4544fc02ae19",
+      "new_sha256": "5beb745f7dcde02085857ce81cb14879ed55750a0124ce8de06ef99cd03a9744"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@img/sharp-darwin-arm64/lib/sharp-darwin-arm64-0.35.6.node",
+      "kind": "node_addon",
+      "old_size": 296384,
+      "new_size": 296384,
+      "old_entropy": 5.85,
+      "new_entropy": 5.85,
+      "old_sha256": "3e9f0b5248e043f5aeb0aa7b600a363ad907594598e994ae090d2ef03497b5d0",
+      "new_sha256": "5241fb52eab611e2778cd2824d59e9b5f99c495c81add18da88b5fc2a1a15cc7"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/@img/sharp-libvips-darwin-arm64/lib/libvips-cpp.8.18.8.dylib",
+      "kind": "dylib",
+      "old_size": 18397824,
+      "new_size": 18397824,
+      "old_entropy": 6.788,
+      "new_entropy": 6.788,
+      "old_sha256": "e57bcc690215183e540f88e2c1e04ae234cb743285cd46fc1eb56268d108cc43",
+      "new_sha256": "1f3ec8997bb7a554389fb9f67f03f7b8e8f93d1c9f9fc7503cf0ca21e83cdd18"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/classic-level/prebuilds/darwin-x64+arm64/classic-level.node",
+      "kind": "node_addon",
+      "old_size": 764016,
+      "new_size": 764016,
+      "old_entropy": 6.334,
+      "new_entropy": 6.334,
+      "old_sha256": "9b57484bf501977dede05f5372c33054d7b79810a2b17f94acbe0e9984920622",
+      "new_sha256": "6559f4086c82f9b4c3952a15dfdd1f01f0909f81d3e5c09b95c738ce5ec0c4f6"
+    },
+    {
+      "path": "Contents/Resources/cua_node/lib/node_modules/fsevents/fsevents.node",
+      "kind": "node_addon",
+      "old_size": 197696,
+      "new_size": 197696,
+      "old_entropy": 3.179,
+      "new_entropy": 3.179,
+      "old_sha256": "9b8a1e2753c1324356e4e0358386b259a246ca1c66b4597da4353d7a99e48744",
+      "new_sha256": "863c97b5b89b59eb216f5c097d1ae745cddb4b74a0ce305a264d0035b0d7f29f"
+    },
+    {
+      "path": "Contents/Resources/native/airpods-mute.node",
+      "kind": "node_addon",
+      "old_size": 113376,
+      "new_size": 113376,
+      "old_entropy": 4.141,
+      "new_entropy": 4.14,
+      "old_sha256": "81fc6c1cc2be5041efd9a27a1a7b8da7c5c7a0e30c015a801b737bc9d5b553f8",
+      "new_sha256": "1163b68062d3f0e44f7ba8d6f1bf18858d9b8f9ce3e5f5f8ffab2df023dbf110"
+    },
+    {
+      "path": "Contents/Resources/native/bare-modifier-monitor",
+      "kind": "macho",
+      "old_size": 285968,
+      "new_size": 285968,
+      "old_entropy": 5.735,
+      "new_entropy": 5.735,
+      "old_sha256": "c48958a08d2b9e9989bde03464ff7c82365b51d1cf549831b4d8b14298c3f209",
+      "new_sha256": "410694174fbe2a3b4007205b0a757db3b4a7efda7bbb589fa610348781788fac"
+    },
+    {
+      "path": "Contents/Resources/native/browser-use-peer-authorization.node",
+      "kind": "node_addon",
+      "old_size": 106288,
+      "new_size": 106288,
+      "old_entropy": 4.007,
+      "new_entropy": 4.007,
+      "old_sha256": "6d97b8479c21d6a037ee433919da11d0285ef0748366bbbbe2fe2d57ff59334c",
+      "new_sha256": "d76df663e25bf1044b0d00ab66e7fe5f692eb5e0bbfe4149b451b5a2c99df680"
+    },
+    {
+      "path": "Contents/Resources/native/dictation-ducking",
+      "kind": "macho",
+      "old_size": 70720,
+      "new_size": 70720,
+      "old_entropy": 2.712,
+      "new_entropy": 2.712,
+      "old_sha256": "bd5fa83d8072b891e2a4f8c304480ba7acf68001b759256e38aa640d24b362ff",
+      "new_sha256": "4c7fd323c5cae2536ad25bd644dbffb327eb8e4aad78dbe882fb3e97fbff4e65"
+    },
+    {
+      "path": "Contents/Resources/native/hid-topology-watcher.node",
+      "kind": "node_addon",
+      "old_size": 132496,
+      "new_size": 132496,
+      "old_entropy": 4.21,
+      "new_entropy": 4.211,
+      "old_sha256": "0d904e28a183b9831d27185043b0a3b6964890f56cbeb6c950c98aa1348c2624",
+      "new_sha256": "259b6b68460b07db0e76c3ad765b73eebd7ba32331f68fd8418f3adf87bf5037"
+    },
+    {
+      "path": "Contents/Resources/native/input-monitoring-permission.node",
+      "kind": "node_addon",
+      "old_size": 77552,
+      "new_size": 77552,
+      "old_entropy": 3.174,
+      "new_entropy": 3.172,
+      "old_sha256": "7ba782b5a0381234791a8656b3d81562cba0b6fd188053003c6972af0bcda010",
+      "new_sha256": "d87639b813f65d0a509a04e9c1d35d66afc26781ac82acbaa7fb67473b46193f"
+    },
+    {
+      "path": "Contents/Resources/native/launch-services-helper",
+      "kind": "macho",
+      "old_size": 267312,
+      "new_size": 267312,
+      "old_entropy": 5.632,
+      "new_entropy": 5.632,
+      "old_sha256": "a4a3a6c8fe9b6901ceb5e5e77f0c303c8bb5aacd2fbb314216afb6f6eb44bdfa",
+      "new_sha256": "95d9f8ae19c021b20089999ed7f84502782cdf0ab72b07b4b7ed9f881516531b"
+    },
+    {
+      "path": "Contents/Resources/native/meetings-lid-monitor",
+      "kind": "macho",
+      "old_size": 112096,
+      "new_size": 112096,
+      "old_entropy": 4.415,
+      "new_entropy": 4.414,
+      "old_sha256": "38f729c1d1424c00897de4038f53103252bbd4c7b77bd774c847daa989ec9359",
+      "new_sha256": "e773c6e3591f5594200f3fdfc7e73ca1e4347ee486fb43f4b9265c6678cbe0f7"
+    },
+    {
+      "path": "Contents/Resources/native/remote-control-device-key.node",
+      "kind": "node_addon",
+      "old_size": 166720,
+      "new_size": 166720,
+      "old_entropy": 4.589,
+      "new_entropy": 4.59,
+      "old_sha256": "aa7fde052db7b57b7489ae1d545198e873d2d58b9dac8251f756783578fe7834",
+      "new_sha256": "1faadd62d1fa8d2e5a508c4dafcdbf7c37e67370bdc3a9c0f3ce153a0e1b4432"
+    },
+    {
+      "path": "Contents/Resources/native/shared-texture.node",
+      "kind": "node_addon",
+      "old_size": 110912,
+      "new_size": 110912,
+      "old_entropy": 4.149,
+      "new_entropy": 4.15,
+      "old_sha256": "158eb309697389ef50e2371b46ff2a38414f13be5a85ca928906c2c889ed96af",
+      "new_sha256": "d596282ca5bf0fb6852e1838b1c7ae5cc2fe3cfbdaf2dcb0b99890f035fbfc80"
+    },
+    {
+      "path": "Contents/Resources/native/sky.node",
+      "kind": "node_addon",
+      "old_size": 1506880,
+      "new_size": 1506880,
+      "old_entropy": 6.331,
+      "new_entropy": 6.331,
+      "old_sha256": "3c27b0ecc63977465b9b4df13f181812a90c75700d578a2b89ba021189dfbd5b",
+      "new_sha256": "342d4c02cb199a3bd28b72fdf1af54701b236bd1f44ee460e21a3b188862e15d"
+    },
+    {
+      "path": "Contents/Resources/native/sparkle.node",
+      "kind": "node_addon",
+      "old_size": 283216,
+      "new_size": 283216,
+      "old_entropy": 5.524,
+      "new_entropy": 5.525,
+      "old_sha256": "d0be1ef7c61e8135edaa79fb5181990d2d97634d78bf00bab8d48b179a13c13e",
+      "new_sha256": "70694232fa676d5a117cd24e5147cea0b5a2912070a51d219ac309587bd9039b"
+    },
+    {
+      "path": "Contents/Resources/native/system-audio-spectrum",
+      "kind": "macho",
+      "old_size": 119840,
+      "new_size": 119840,
+      "old_entropy": 4.751,
+      "new_entropy": 4.75,
+      "old_sha256": "585ee347ef0a792ee9b1e1ada20a032b5ba130b19831779455455293df402fe2",
+      "new_sha256": "3ce29fd7893bc51255bb9a18bec0d7dac3896c1cdaadf2575feb46b32e3433e4"
+    },
+    {
+      "path": "Contents/Resources/native/usb_webauthn.node",
+      "kind": "node_addon",
+      "old_size": 4819392,
+      "new_size": 4819392,
+      "old_entropy": 6.66,
+      "new_entropy": 6.66,
+      "old_sha256": "51890876f5635d035008cf9500a65afe3f7553229a5530d05c0a6d2e0e37e341",
+      "new_sha256": "e6539cd41dd85808ec8a9bc7aaa7612977590598c6e55e78a274045271e89d6b"
+    },
+    {
+      "path": "Contents/Resources/plugins/openai-bundled/plugins/browser/node_modules/classic-level/prebuilds/darwin-x64+arm64/classic-level.node",
+      "kind": "node_addon",
+      "old_size": 764016,
+      "new_size": 764016,
+      "old_entropy": 6.334,
+      "new_entropy": 6.334,
+      "old_sha256": "9755402f9d9bbae31e1458d49538d14e68c6594810b988be83836a7fcbfc7eeb",
+      "new_sha256": "3b0578e801fdf9979ebafb4b77c1bba47e98388811c2b5d230a6d577ca3107cc"
+    },
+    {
+      "path": "Contents/Resources/plugins/openai-bundled/plugins/chrome/extension-host/macos/arm64/ChatGPT for Chrome",
+      "kind": "macho",
+      "old_size": 933600,
+      "new_size": 933600,
+      "old_entropy": 6.66,
+      "new_entropy": 6.66,
+      "old_sha256": "9623ea8822a20655f9242c8e071023e4effb0537e19e1d48b4c817734ae841da",
+      "new_sha256": "bc8aa8994d254f7c367642fb415dc3f5dc2c995432eef5f71179406a37183ca6"
+    },
+    {
+      "path": "Contents/Resources/webview.asar",
+      "kind": "asar",
+      "old_size": 430526714,
+      "new_size": 430514292,
+      "old_entropy": 7.116,
+      "new_entropy": 7.116,
+      "old_sha256": "a86afd07a59a80f4f4f2c980f919725d1f862be4206926edbe06f2d278ecbaa1",
+      "new_sha256": "47ca92a55e959974bda927bb02f1229f0216e62399091733ec29ef09a50f92a2"
+    }
+  ]
+}
